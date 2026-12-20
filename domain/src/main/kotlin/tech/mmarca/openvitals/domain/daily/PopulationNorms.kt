@@ -23,6 +23,10 @@ enum class NormMetric {
     SYSTOLIC_PRESSURE,
     SPO2,
     RECOVERY,
+    /** Deep plus REM sleep, as a percentage of the time asleep. */
+    RESTORATIVE_SLEEP_PERCENT,
+    /** Spread of the sleep midpoint over the last nights, in minutes. */
+    SLEEP_REGULARITY,
 }
 
 /** The published reference a rating came from, so the screen can name it. */
@@ -41,9 +45,9 @@ enum class NormSource {
     ACE,
     /** American Heart Association blood pressure categories (2017). */
     AHA,
-    /** The usual clinical range for oxygen saturation at rest. */
+    /** The usual clinical ranges: oxygen saturation at rest, and the AASM-style adult sleep stage shares. */
     CLINICAL,
-    /** The app's own recovery bands. */
+    /** The app's own bands: recovery, and the regularity of the sleep schedule. */
     APP,
 }
 
@@ -136,6 +140,11 @@ private fun scaleFor(metric: NormMetric, profile: NormProfile): Pair<NormScale, 
     NormMetric.SPO2 -> NormScale(listOf(90.0, 94.0, 95.0, 97.0), higherIsBetter = true) to NormSource.CLINICAL
     // The recovery bands, split in five: red, low yellow, high yellow, green, high green.
     NormMetric.RECOVERY -> NormScale(listOf(34.0, 50.0, 67.0, 85.0), higherIsBetter = true) to NormSource.APP
+    // Typical adults: deep about 13-23% and REM about 20-25% of the night, so 35-50% together.
+    NormMetric.RESTORATIVE_SLEEP_PERCENT -> NormScale(listOf(25.0, 35.0, 40.0, 50.0), higherIsBetter = true) to
+        NormSource.CLINICAL
+    // Minutes the midpoint wanders: under half an hour is regular, an hour and a half or more is shift-like.
+    NormMetric.SLEEP_REGULARITY -> NormScale(listOf(30.0, 45.0, 60.0, 90.0), higherIsBetter = false) to NormSource.APP
 }
 
 /** The sex when the profile is an adult of 18 to 29, the band the age-dependent tables cover. */

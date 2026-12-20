@@ -4564,6 +4564,8 @@
     <string name="area_body_title">Body and nutrition</string>
     <string name="area_metric_sleep_duration">Hours slept</string>
     <string name="area_metric_sleep_score">Sleep score</string>
+    <string name="area_metric_restorative_sleep">Deep + REM sleep</string>
+    <string name="area_metric_sleep_regularity">Regularity</string>
     <string name="area_metric_resting_hr">Resting heart rate</string>
     <string name="area_metric_hrv">Heart rate variability</string>
     <string name="area_metric_vo2max">VO2 max</string>
@@ -4576,6 +4578,9 @@
     <string name="area_metric_calories_in">Calories eaten</string>
     <string name="area_metric_protein">Protein</string>
     <string name="area_no_data">No data today</string>
+    <string name="area_no_sleep_stages">No stages</string>
+    <string name="area_too_few_nights">Too few nights</string>
+    <string name="area_regularity_value">± %1$s min</string>
     <string name="area_bmi_value">BMI %1$s</string>
     <string name="area_hrv_baseline">Your average: %1$s</string>
     <string name="area_cardio_target">Weekly target: %1$s</string>
@@ -4615,4 +4620,10 @@
     <string name="area_tip_fat_bad">Outside the healthy range; a small calorie change and strength training help.</string>
     <string name="area_tip_fat_ok">Average. Strength training and enough protein bring it down.</string>
     <string name="area_tip_fat_good">Lean and healthy. Keep the protein and training up.</string>
+    <string name="area_tip_restorative_bad">Little deep and REM sleep. Skip alcohol and late caffeine, and keep the room cool and dark.</string>
+    <string name="area_tip_restorative_ok">In the typical range. A full night gives you more REM, which comes late.</string>
+    <string name="area_tip_restorative_good">Plenty of deep and REM sleep. Keep the habits that got you here.</string>
+    <string name="area_tip_regularity_bad">Your sleep times swing a lot. Pick a wake time and keep it every day.</string>
+    <string name="area_tip_regularity_ok">Fairly regular. Keep weekend bedtimes within an hour of weekdays.</string>
+    <string name="area_tip_regularity_good">A steady schedule. Your body clock thanks you.</string>
 </resources>

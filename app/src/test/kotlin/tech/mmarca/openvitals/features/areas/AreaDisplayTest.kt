@@ -8,6 +8,8 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.daily.NormProfile
 import tech.mmarca.openvitals.domain.daily.RatingLevel
+import tech.mmarca.openvitals.domain.daily.SleepQualityFigures
+import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 import tech.mmarca.openvitals.domain.model.DashboardData
 
 class AreaDisplayTest {
@@ -48,6 +50,34 @@ class AreaDisplayTest {
         assertThat(body.rating?.level).isEqualTo(RatingLevel.EXCELLENT)
         assertThat(steps.rating?.level).isEqualTo(RatingLevel.VERY_POOR)
         assertThat(steps.tipRes).isEqualTo(R.string.area_tip_steps_bad)
+    }
+
+    @Test fun `sleep tab rates deep plus REM and the regularity, and both open the sleep screen`() {
+        val figures = SleepQualityFigures(hasLastNight = true, restorativePercent = 42.0, midpointSpreadMinutes = 95.0)
+
+        val cards = buildAreaDisplay(AreaTab.SLEEP, DashboardData(date = today), youngMan, figures)
+            .cards.associateBy { it.metric }
+
+        val restorative = cards.getValue(AreaMetric.RESTORATIVE_SLEEP)
+        assertThat(restorative.rating?.level).isEqualTo(RatingLevel.GREAT)
+        assertThat(restorative.tipRes).isEqualTo(R.string.area_tip_restorative_good)
+        val regularity = cards.getValue(AreaMetric.SLEEP_REGULARITY)
+        assertThat(regularity.rating?.level).isEqualTo(RatingLevel.VERY_POOR)
+        assertThat(regularity.tipRes).isEqualTo(R.string.area_tip_regularity_bad)
+        assertThat(restorative.metric.widget).isEqualTo(DashboardWidgetId.SLEEP)
+        assertThat(regularity.metric.widget).isEqualTo(DashboardWidgetId.SLEEP)
+    }
+
+    @Test fun `a night without stages and too few nights say why they are empty`() {
+        val figures = SleepQualityFigures(hasLastNight = true)
+
+        val cards = buildAreaDisplay(AreaTab.SLEEP, DashboardData(date = today), youngMan, figures)
+            .cards.associateBy { it.metric }
+
+        assertThat(cards.getValue(AreaMetric.RESTORATIVE_SLEEP).emptyRes).isEqualTo(R.string.area_no_sleep_stages)
+        assertThat(cards.getValue(AreaMetric.SLEEP_REGULARITY).emptyRes).isEqualTo(R.string.area_too_few_nights)
+        val noNight = buildAreaDisplay(AreaTab.SLEEP, DashboardData(date = today), youngMan).cards
+        assertThat(noNight.first { it.metric == AreaMetric.RESTORATIVE_SLEEP }.emptyRes).isNull()
     }
 
     @Test fun `each tab shows at most four main metrics`() {

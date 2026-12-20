@@ -11,6 +11,7 @@ import tech.mmarca.openvitals.domain.daily.NormMetric
 import tech.mmarca.openvitals.domain.daily.NormProfile
 import tech.mmarca.openvitals.domain.daily.NormRating
 import tech.mmarca.openvitals.domain.daily.RatingLevel
+import tech.mmarca.openvitals.domain.daily.SleepQualityFigures
 import tech.mmarca.openvitals.domain.daily.rateAgainstPopulation
 import tech.mmarca.openvitals.domain.model.DashboardData
 
@@ -28,6 +29,8 @@ data class AreaCard(
     @param:StringRes val tipRes: Int? = null,
     /** The metric has a reference but the body profile lacks the age or sex it needs. */
     val needsProfile: Boolean = false,
+    /** Why [value] is missing when it is not simply an empty day: a night without stages, too few nights. */
+    @param:StringRes val emptyRes: Int? = null,
 )
 
 @Immutable
@@ -37,14 +40,24 @@ data class AreaDisplay(val tab: AreaTab, val cards: List<AreaCard>)
 fun normProfileOf(profile: BodyProfile, today: LocalDate): NormProfile =
     NormProfile(age = profile.birthYear?.let { today.year - it }, sex = profile.sex)
 
-fun buildAreaDisplay(tab: AreaTab, data: DashboardData, profile: NormProfile): AreaDisplay =
-    AreaDisplay(tab, tab.metrics.map { metric -> buildCard(metric, data, profile) })
+/** [sleep] carries the Sleep tab's figures that the dashboard does not read; the other tabs leave it empty. */
+fun buildAreaDisplay(
+    tab: AreaTab,
+    data: DashboardData,
+    profile: NormProfile,
+    sleep: SleepQualityFigures = SleepQualityFigures(),
+): AreaDisplay = AreaDisplay(tab, tab.metrics.map { metric -> buildCard(metric, data, profile, sleep) })
 
-private fun buildCard(metric: AreaMetric, data: DashboardData, profile: NormProfile): AreaCard {
-    val (value, secondary) = rawValues(metric, data)
+private fun buildCard(
+    metric: AreaMetric,
+    data: DashboardData,
+    profile: NormProfile,
+    sleep: SleepQualityFigures,
+): AreaCard {
+    val (value, secondary) = rawValues(metric, data, sleep)
     val rated = if (metric == AreaMetric.WEIGHT_BMI) secondary else value
     val norm = metric.norm
-    if (norm == null || rated == null) return AreaCard(metric, value, secondary)
+    if (norm == null || rated == null) return AreaCard(metric, value, secondary, emptyRes = emptyRes(metric, sleep))
     val rating = rateAgainstPopulation(norm, rated, profile)
         ?: return AreaCard(metric, value, secondary, needsProfile = true)
     return AreaCard(
@@ -57,23 +70,34 @@ private fun buildCard(metric: AreaMetric, data: DashboardData, profile: NormProf
     )
 }
 
-private fun rawValues(metric: AreaMetric, data: DashboardData): Pair<Double?, Double?> = when (metric) {
-    AreaMetric.SLEEP_DURATION -> data.sleep?.durationHours?.takeIf { it > 0.0 } to null
-    AreaMetric.SLEEP_SCORE -> data.sleepScore
-        .takeIf { it.confidence != SleepScoreConfidence.NO_DATA }?.score?.toDouble() to null
-    AreaMetric.RESTING_HEART_RATE -> data.restingHeartRateBpm.takeIf { it > 0 }?.toDouble() to null
-    AreaMetric.HRV -> data.hrvRmssdMs to data.hrvBaselineRmssdMs
-    AreaMetric.VO2_MAX -> data.latestVo2Max to null
-    AreaMetric.SPO2 -> data.latestSpO2Percent to null
-    AreaMetric.STEPS -> data.steps.takeIf { it > 0 }?.toDouble() to null
-    AreaMetric.CARDIO_LOAD -> data.weeklyCardioLoad?.currentScore?.toDouble() to
-        data.weeklyCardioLoad?.targetScore?.takeIf { it > 0 }?.toDouble()
-    AreaMetric.WORKOUTS -> data.workouts.size.takeIf { it > 0 }?.toDouble() to null
-    AreaMetric.WEIGHT_BMI -> data.weightKg to data.bmi
-    AreaMetric.BODY_FAT -> data.bodyFatPercent.takeIf { it > 0.0 } to null
-    AreaMetric.CALORIES_IN -> data.caloriesInKcal?.takeIf { it > 0.0 } to null
-    AreaMetric.PROTEIN -> data.proteinGrams?.takeIf { it > 0.0 } to null
+/** The empty-state text of the sleep figures; null where the card's usual "no data today" fits. */
+@StringRes
+private fun emptyRes(metric: AreaMetric, sleep: SleepQualityFigures): Int? = when (metric) {
+    AreaMetric.RESTORATIVE_SLEEP -> R.string.area_no_sleep_stages.takeIf { sleep.hasLastNight }
+    AreaMetric.SLEEP_REGULARITY -> R.string.area_too_few_nights
+    else -> null
 }
+
+private fun rawValues(metric: AreaMetric, data: DashboardData, sleep: SleepQualityFigures): Pair<Double?, Double?> =
+    when (metric) {
+        AreaMetric.SLEEP_DURATION -> data.sleep?.durationHours?.takeIf { it > 0.0 } to null
+        AreaMetric.SLEEP_SCORE -> data.sleepScore
+            .takeIf { it.confidence != SleepScoreConfidence.NO_DATA }?.score?.toDouble() to null
+        AreaMetric.RESTORATIVE_SLEEP -> sleep.restorativePercent to null
+        AreaMetric.SLEEP_REGULARITY -> sleep.midpointSpreadMinutes to null
+        AreaMetric.RESTING_HEART_RATE -> data.restingHeartRateBpm.takeIf { it > 0 }?.toDouble() to null
+        AreaMetric.HRV -> data.hrvRmssdMs to data.hrvBaselineRmssdMs
+        AreaMetric.VO2_MAX -> data.latestVo2Max to null
+        AreaMetric.SPO2 -> data.latestSpO2Percent to null
+        AreaMetric.STEPS -> data.steps.takeIf { it > 0 }?.toDouble() to null
+        AreaMetric.CARDIO_LOAD -> data.weeklyCardioLoad?.currentScore?.toDouble() to
+            data.weeklyCardioLoad?.targetScore?.takeIf { it > 0 }?.toDouble()
+        AreaMetric.WORKOUTS -> data.workouts.size.takeIf { it > 0 }?.toDouble() to null
+        AreaMetric.WEIGHT_BMI -> data.weightKg to data.bmi
+        AreaMetric.BODY_FAT -> data.bodyFatPercent.takeIf { it > 0.0 } to null
+        AreaMetric.CALORIES_IN -> data.caloriesInKcal?.takeIf { it > 0.0 } to null
+        AreaMetric.PROTEIN -> data.proteinGrams?.takeIf { it > 0.0 } to null
+    }
 
 @StringRes
 private fun comparisonRes(norm: NormMetric, sex: BiologicalSex?): Int = when (norm) {
@@ -105,4 +129,16 @@ private val Tips: Map<NormMetric, List<Int>> = mapOf(
     NormMetric.BMI to listOf(R.string.area_tip_bmi_bad, R.string.area_tip_bmi_ok, R.string.area_tip_bmi_good),
     NormMetric.BODY_FAT_PERCENT to
         listOf(R.string.area_tip_fat_bad, R.string.area_tip_fat_ok, R.string.area_tip_fat_good),
+    NormMetric.RESTORATIVE_SLEEP_PERCENT to
+        listOf(
+            R.string.area_tip_restorative_bad,
+            R.string.area_tip_restorative_ok,
+            R.string.area_tip_restorative_good,
+        ),
+    NormMetric.SLEEP_REGULARITY to
+        listOf(
+            R.string.area_tip_regularity_bad,
+            R.string.area_tip_regularity_ok,
+            R.string.area_tip_regularity_good,
+        ),
 )

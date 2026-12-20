@@ -4545,6 +4545,8 @@
     <string name="area_body_title">Corpo e nutrição</string>
     <string name="area_metric_sleep_duration">Horas dormidas</string>
     <string name="area_metric_sleep_score">Pontuação do sono</string>
+    <string name="area_metric_restorative_sleep">Sono profundo + REM</string>
+    <string name="area_metric_sleep_regularity">Regularidade</string>
     <string name="area_metric_resting_hr">FC em repouso</string>
     <string name="area_metric_hrv">Variabilidade da FC</string>
     <string name="area_metric_vo2max">VO2 máx</string>
@@ -4557,6 +4559,9 @@
     <string name="area_metric_calories_in">Calorias ingeridas</string>
     <string name="area_metric_protein">Proteína</string>
     <string name="area_no_data">Sem dados hoje</string>
+    <string name="area_no_sleep_stages">Sem fases</string>
+    <string name="area_too_few_nights">Poucos dados</string>
+    <string name="area_regularity_value">± %1$s min</string>
     <string name="area_bmi_value">IMC %1$s</string>
     <string name="area_hrv_baseline">Sua média: %1$s</string>
     <string name="area_cardio_target">Meta semanal: %1$s</string>
@@ -4596,4 +4601,10 @@
     <string name="area_tip_fat_bad">Fora da faixa saudável; um pequeno ajuste de calorias e musculação ajudam.</string>
     <string name="area_tip_fat_ok">Na média. Musculação e proteína suficiente ajudam a baixar.</string>
     <string name="area_tip_fat_good">Magro e saudável. Mantenha a proteína e os treinos.</string>
+    <string name="area_tip_restorative_bad">Pouco sono profundo e REM. Evite álcool e cafeína à noite, e deixe o quarto fresco e escuro.</string>
+    <string name="area_tip_restorative_ok">Dentro da faixa típica. Uma noite completa dá mais REM, que vem no fim do sono.</string>
+    <string name="area_tip_restorative_good">Bastante sono profundo e REM. Mantenha os hábitos que trouxeram você até aqui.</string>
+    <string name="area_tip_regularity_bad">Seus horários de sono variam muito. Escolha um horário para acordar e mantenha todos os dias.</string>
+    <string name="area_tip_regularity_ok">Razoavelmente regular. Deite no fim de semana até uma hora depois do horário da semana.</string>
+    <string name="area_tip_regularity_good">Horário estável. Seu relógio biológico agradece.</string>
 </resources>

@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.NormScale
@@ -87,7 +88,7 @@ fun AreaMetricCard(
                 card.rating?.let { RatingChip(it.level) }
             }
             Text(
-                text = formatAreaValue(card, unitFormatter) ?: stringResource(R.string.area_no_data),
+                text = areaValueText(card, unitFormatter) ?: stringResource(card.emptyRes ?: R.string.area_no_data),
                 style = MaterialTheme.typography.headlineSmall,
             )
             secondaryValue(card, unitFormatter)?.let { SecondaryLine(it) }
@@ -175,11 +176,23 @@ fun AreaLinkRow(title: String, onClick: () -> Unit) {
     }
 }
 
+/** The main figure; the regularity reads as a spread, "± N min". */
+@Composable
+private fun areaValueText(card: AreaCard, units: UnitFormatter): String? {
+    val value = card.value ?: return null
+    if (card.metric == AreaMetric.SLEEP_REGULARITY) {
+        return stringResource(R.string.area_regularity_value, units.count(value.roundToInt()))
+    }
+    return formatAreaValue(card, units)
+}
+
 private fun formatAreaValue(card: AreaCard, units: UnitFormatter): String? {
     val value = card.value ?: return null
     return when (card.metric) {
         AreaMetric.SLEEP_DURATION -> units.duration((value * MillisPerHour).toLong())
         AreaMetric.SLEEP_SCORE -> "${value.toInt()}/100"
+        AreaMetric.RESTORATIVE_SLEEP -> units.percent(value, decimals = 0).text
+        AreaMetric.SLEEP_REGULARITY -> units.count(value.roundToInt())
         AreaMetric.RESTING_HEART_RATE -> units.heartRate(value.toLong()).text
         AreaMetric.HRV -> units.hrv(value).text
         AreaMetric.VO2_MAX -> units.vo2Max(value).text

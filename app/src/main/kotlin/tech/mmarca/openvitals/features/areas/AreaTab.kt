@@ -14,7 +14,15 @@ enum class AreaTab(
     @param:StringRes val titleRes: Int,
     val metrics: List<AreaMetric>,
 ) {
-    SLEEP(R.string.area_sleep_title, listOf(AreaMetric.SLEEP_DURATION, AreaMetric.SLEEP_SCORE)),
+    SLEEP(
+        R.string.area_sleep_title,
+        listOf(
+            AreaMetric.SLEEP_DURATION,
+            AreaMetric.SLEEP_SCORE,
+            AreaMetric.RESTORATIVE_SLEEP,
+            AreaMetric.SLEEP_REGULARITY,
+        ),
+    ),
     HEART_RECOVERY(
         R.string.area_heart_title,
         listOf(AreaMetric.RESTING_HEART_RATE, AreaMetric.HRV, AreaMetric.VO2_MAX, AreaMetric.SPO2),
@@ -39,6 +47,18 @@ enum class AreaMetric(
 ) {
     SLEEP_DURATION(R.string.area_metric_sleep_duration, DashboardWidgetId.SLEEP, setOf(DashboardMetric.SLEEP), NormMetric.SLEEP_HOURS),
     SLEEP_SCORE(R.string.area_metric_sleep_score, DashboardWidgetId.SLEEP, setOf(DashboardMetric.SLEEP)),
+    RESTORATIVE_SLEEP(
+        R.string.area_metric_restorative_sleep,
+        DashboardWidgetId.SLEEP,
+        setOf(DashboardMetric.SLEEP),
+        NormMetric.RESTORATIVE_SLEEP_PERCENT,
+    ),
+    SLEEP_REGULARITY(
+        R.string.area_metric_sleep_regularity,
+        DashboardWidgetId.SLEEP,
+        setOf(DashboardMetric.SLEEP),
+        NormMetric.SLEEP_REGULARITY,
+    ),
     RESTING_HEART_RATE(
         R.string.area_metric_resting_hr,
         DashboardWidgetId.RESTING_HEART_RATE,
