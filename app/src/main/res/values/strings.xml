@@ -4527,4 +4527,14 @@
     <string name="journal_impact_detail">With: %1$d%% (%2$d days) · Without: %3$d%% (%4$d days)</string>
     <string name="journal_impact_needs_days">Needs more days: %1$d with, %2$d without, at least %3$d each.</string>
     <string name="journal_disclaimer">A difference here is a pattern in your own days, not proof of cause: other things change on the same days. Recovery here leaves out strain, so it can sit a few points from the Today tab.</string>
+    <string name="bottom_nav_stats">Stats</string>
+    <string name="stats_title">Statistics</string>
+    <string name="stats_summary_title">Day summary</string>
+    <string name="stats_summary_body">Every metric of a day on one customizable screen</string>
+    <string name="stats_group_sleep_recovery">Sleep and recovery</string>
+    <string name="stats_group_activity">Activity and training</string>
+    <string name="stats_group_heart_vitals">Heart and vitals</string>
+    <string name="stats_group_body">Body</string>
+    <string name="stats_group_nutrition">Nutrition and hydration</string>
+    <string name="stats_group_mind_health">Mind and health</string>
 </resources>

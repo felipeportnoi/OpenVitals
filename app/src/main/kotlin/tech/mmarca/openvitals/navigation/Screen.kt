@@ -102,6 +102,9 @@ sealed class Screen(
 
     /** The journal tab: a day's habits beside the next morning's recovery. */
     data object Journal : Screen("journal", R.string.journal_title)
+
+    /** The statistics tab: every metric, grouped, each opening its detail screen. */
+    data object Stats : Screen("stats", R.string.stats_title)
     data object StressDetails : Screen("daily_readiness/stress/{$STRESS_DATE_ARG}", R.string.screen_stress_tracking) {
         fun createRoute(date: String): String = "daily_readiness/stress/${Uri.encode(date)}"
     }
@@ -340,6 +343,7 @@ sealed class Screen(
                 Today,
                 Trends,
                 Journal,
+                Stats,
                 StressDetails,
                 BodyEnergyDetails,
                 TrainingReadinessDetails,

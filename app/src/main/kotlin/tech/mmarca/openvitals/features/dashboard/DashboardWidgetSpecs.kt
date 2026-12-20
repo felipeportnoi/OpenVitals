@@ -376,7 +376,7 @@ private fun CycleWidgetDisplay.toDisplayValue(unitFormatter: UnitFormatter): Dis
     }
 
 @Composable
-private fun dashboardWidgetTitle(widgetId: DashboardWidgetId): String =
+internal fun dashboardWidgetTitle(widgetId: DashboardWidgetId): String =
     stringResource(
         when (widgetId) {
             DashboardWidgetId.STEPS -> R.string.metric_steps

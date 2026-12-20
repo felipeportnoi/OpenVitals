@@ -472,6 +472,12 @@ A few yes/no questions about a day (a workout, caffeine after 2 pm, a screen in 
 
 Current files: [`features/journal/JournalViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalViewModel.kt), [`JournalDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalDisplayState.kt), [`JournalCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalCards.kt), [`JournalScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalScreen.kt).
 
+### Statistics (fourth tab)
+
+The bottom navigation is Today, Trends, Journal and Statistics: the main tabs keep only recovery, strain and sleep. The statistics tab lists every metric in groups (sleep and recovery, activity and training, heart and vitals, body, nutrition and hydration, mind and health), each row opening the metric's own detail screen through `dashboardTileDestination`. Its first entry is the day summary, the customizable dashboard below, which is now a pushed screen with a back arrow rather than a tab. `StatsGroups` holds the groups; `StatsGroupsTest` fails when a new dashboard tile is in no group, so a tile is placed or left out on purpose (`StatsExcludedWidgets`: the watch tile, and the daily cardio load, which opens the weekly one's screen).
+
+Current files: [`features/stats/StatsGroups.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/stats/StatsGroups.kt), [`StatsScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/stats/StatsScreen.kt).
+
 ### Dashboard
 
 The dashboard is intentionally different from the period-based detail screens.

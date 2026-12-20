@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.DonutLarge
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -53,6 +53,7 @@ import tech.mmarca.openvitals.features.dashboard.DashboardScreen
 import tech.mmarca.openvitals.features.today.TodayScreen
 import tech.mmarca.openvitals.features.today.TodayViewModel
 import tech.mmarca.openvitals.features.journal.JournalScreen
+import tech.mmarca.openvitals.features.stats.StatsScreen
 import tech.mmarca.openvitals.features.journal.JournalViewModel
 import tech.mmarca.openvitals.features.trends.TrendsScreen
 import tech.mmarca.openvitals.features.trends.TrendsViewModel
@@ -204,9 +205,9 @@ fun AppNavigation(
                 icon = Icons.Outlined.EditNote,
             ),
             OpenVitalsNavigationDestination(
-                route = Screen.Dashboard.route,
-                labelRes = R.string.bottom_nav_dashboard,
-                icon = Icons.Outlined.Dashboard,
+                route = Screen.Stats.route,
+                labelRes = R.string.bottom_nav_stats,
+                icon = Icons.Outlined.BarChart,
             ),
         )
     }
@@ -215,7 +216,7 @@ fun AppNavigation(
             Screen.Today.route,
             Screen.Trends.route,
             Screen.Journal.route,
-            Screen.Dashboard.route,
+            Screen.Stats.route,
         )
     }
     val isActivityEntryRoute =
@@ -409,6 +410,15 @@ fun AppNavigation(
 
             composable(Screen.Journal.route) {
                 JournalScreen(viewModel = hiltViewModel<JournalViewModel>())
+            }
+
+            composable(Screen.Stats.route) {
+                StatsScreen(
+                    onOpenMetric = { metric ->
+                        navController.navigate(dashboardTileDestination(metric, LocalDate.now()))
+                    },
+                    onOpenSummary = { navController.navigate(Screen.Dashboard.route) },
+                )
             }
 
             composable(Screen.Dashboard.route) {

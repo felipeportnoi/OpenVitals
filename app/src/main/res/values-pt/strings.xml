@@ -4506,4 +4506,14 @@
     <string name="journal_impact_detail">Com: %1$d%% (%2$d dias) · Sem: %3$d%% (%4$d dias)</string>
     <string name="journal_impact_needs_days">Faltam dias: %1$d com, %2$d sem, pelo menos %3$d de cada.</string>
     <string name="journal_disclaimer">Uma diferença aqui é um padrão nos seus próprios dias, não prova de causa: outras coisas mudam nos mesmos dias. A recuperação aqui não considera o esforço, por isso pode ficar alguns pontos diferente da aba Hoje.</string>
+    <string name="bottom_nav_stats">Estatísticas</string>
+    <string name="stats_title">Estatísticas</string>
+    <string name="stats_summary_title">Resumo do dia</string>
+    <string name="stats_summary_body">Todas as métricas de um dia numa tela personalizável</string>
+    <string name="stats_group_sleep_recovery">Sono e recuperação</string>
+    <string name="stats_group_activity">Atividade e treino</string>
+    <string name="stats_group_heart_vitals">Coração e sinais vitais</string>
+    <string name="stats_group_body">Corpo</string>
+    <string name="stats_group_nutrition">Nutrição e hidratação</string>
+    <string name="stats_group_mind_health">Mente e saúde</string>
 </resources>
