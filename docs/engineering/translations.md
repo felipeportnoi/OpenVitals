@@ -34,13 +34,15 @@ community translation.
 
 ## Shipping Policy
 
-Shipping app languages are English, Czech, Dutch, Spanish, French, Galician, German,
-Greek, Italian, Japanese, Estonian, Finnish, Polish, Portuguese, Russian,
-Ukrainian, and Simplified Chinese. Every one of them but Greek is fully
-translated, so new keys go to all of them. Greek (84% at 2.18.0) passed the
-picker threshold while its translators were still at work in Codeberg
-Translate; its remaining keys come from there. Arabic and Hebrew are collected
-but not yet offered.
+This fork ships two app languages: English (`values/`) and Brazilian
+Portuguese (`values-pt/`). The upstream catalogs (Czech, Dutch, Spanish, French,
+Galician, German, Greek, Italian, Japanese, Estonian, Finnish, Polish, Russian,
+Ukrainian, Simplified Chinese, Arabic, Hebrew) were removed, and the upstream
+European Portuguese was rewritten as Brazilian Portuguese. Every new key goes
+to both files. When merging from upstream, drop any `values-*` directory other
+than `values-pt`, and translate new upstream keys into Brazilian Portuguese.
+
+The rest of this page describes the upstream policy, kept for reference.
 
 New languages can be collected in Codeberg Translate before they are ready to
 ship. A new `values-<lang>/strings.xml` file can be merged once it is more than

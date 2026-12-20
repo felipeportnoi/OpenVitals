@@ -30,33 +30,32 @@ class AppLanguage private constructor(
     companion object {
         val SYSTEM = AppLanguage(null, "SYSTEM")
         val ENGLISH = AppLanguage("en", "ENGLISH")
-        val SPANISH = AppLanguage("es", "SPANISH")
-        val GERMAN = AppLanguage("de", "GERMAN")
-        val ITALIAN = AppLanguage("it", "ITALIAN")
-        val ESTONIAN = AppLanguage("et", "ESTONIAN")
         val PORTUGUESE = AppLanguage("pt", "PORTUGUESE")
 
         private val knownByLegacyName = listOf(
             SYSTEM,
             ENGLISH,
-            SPANISH,
-            GERMAN,
-            ITALIAN,
-            ESTONIAN,
             PORTUGUESE,
         ).associateBy { it.name }
 
         private val knownByLanguageTag = listOf(
             ENGLISH,
-            SPANISH,
-            GERMAN,
-            ITALIAN,
-            ESTONIAN,
             PORTUGUESE,
         ).associateBy { checkNotNull(it.languageTag) }
 
+        /**
+         * Languages this fork no longer ships (it keeps English and Brazilian Portuguese).
+         * A stored choice of one, by legacy name or tag, falls back to the device setting.
+         */
+        private val retiredStorageValues = setOf(
+            "SPANISH", "GERMAN", "ITALIAN", "ESTONIAN",
+            "es", "de", "it", "et", "ar", "cs", "el", "fi", "fr", "gl",
+            "iw", "he", "ja", "nl", "pl", "ru", "uk", "zh-CN",
+        )
+
         fun fromStorageValue(value: String?): AppLanguage =
             value
+                ?.takeUnless { stored -> stored in retiredStorageValues }
                 ?.let { stored -> knownByLegacyName[stored] ?: forLanguageTag(stored) }
                 ?: SYSTEM
 

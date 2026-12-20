@@ -52,25 +52,19 @@ greater-than-70% coverage per locale, placeholder safety, plural shape, and
 `translatable="false"` handling. `verifyCi` includes it, so Weblate pull requests
 must keep locale files more than 70% translated and placeholders intact.
 
-Current state: `verifyTranslations` passes; every offered locale is at 100%
-except Greek (84% at 2.18.0), and Arabic and Hebrew are under the threshold.
-A locale under the threshold only prints a note — the coverage floor decides
-whether a language is *offered* in the picker, not whether its file may exist,
-so a translator's first commit does not break CI. Galician looked like this
-before it was completed:
-
-```text
-note: app/src/main/res/values-gl/strings.xml is at 3.4% coverage and is not offered in the language picker until it passes 70%.
-```
+Current state: `verifyTranslations` passes. This fork ships only English and
+Brazilian Portuguese (`values-pt`, at 100%); the other upstream locales were
+removed. A locale under the threshold would only print a note — the coverage
+floor decides whether a language is *offered* in the picker, not whether its
+file may exist.
 
 What still fails the build for every locale file, offered or not, is placeholder
 and plural-shape safety. A locale may carry *more* CLDR plural categories than
 the English base (Czech and Spanish need `few`/`many`); those extra branches are
 checked against the base `other` branch so they cannot drop an argument.
 
-A new key goes to every `values-*/strings.xml` together with the base file, in
-the plural shape that locale needs; see [translations.md](translations.md).
-Weblate then refines the wording.
+A new key goes to `values/strings.xml` and `values-pt/strings.xml` (Brazilian
+Portuguese), in the plural shape each needs; see [translations.md](translations.md).
 
 For Apple Health importer work, there is also a desktop JVM smoke test that can exercise the Kotlin importer against a real local export without building or installing the app:
 

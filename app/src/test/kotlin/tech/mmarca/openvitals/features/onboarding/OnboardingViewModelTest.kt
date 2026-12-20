@@ -484,10 +484,10 @@ class OnboardingViewModelTest {
         val vm = viewModel(prefs = prefs)
         advanceUntilIdle()
 
-        vm.selectAppLanguage(AppLanguage.SPANISH)
+        vm.selectAppLanguage(AppLanguage.PORTUGUESE)
 
-        verify { prefs.appLanguage = AppLanguage.SPANISH }
-        assertEquals(AppLanguage.SPANISH, vm.uiState.value.appLanguage)
+        verify { prefs.appLanguage = AppLanguage.PORTUGUESE }
+        assertEquals(AppLanguage.PORTUGUESE, vm.uiState.value.appLanguage)
     }
 
     @Test fun `completeOnboarding stamps privacy policy and the done flag`() = runTest {

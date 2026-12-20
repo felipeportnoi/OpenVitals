@@ -89,14 +89,6 @@ class FlutterPrefsKeyTableTest {
     fun `app language maps dart names to kotlin storage values`() {
         assertThat(mappedMainValue("app_language", "english"))
             .isEqualTo(TargetValue.StringValue("en"))
-        assertThat(mappedMainValue("app_language", "spanish"))
-            .isEqualTo(TargetValue.StringValue("es"))
-        assertThat(mappedMainValue("app_language", "german"))
-            .isEqualTo(TargetValue.StringValue("de"))
-        assertThat(mappedMainValue("app_language", "italian"))
-            .isEqualTo(TargetValue.StringValue("it"))
-        assertThat(mappedMainValue("app_language", "estonian"))
-            .isEqualTo(TargetValue.StringValue("et"))
         assertThat(mappedMainValue("app_language", "system"))
             .isEqualTo(TargetValue.StringValue("SYSTEM"))
     }
@@ -107,6 +99,15 @@ class FlutterPrefsKeyTableTest {
             .isEqualTo(TargetValue.StringValue("en"))
         assertThat(mappedMainValue("app_language", "SYSTEM"))
             .isEqualTo(TargetValue.StringValue("SYSTEM"))
+    }
+
+    /** This fork ships English and Brazilian Portuguese only; the old Flutter choices fall to the device setting. */
+    @Test
+    fun `retired app languages are skipped`() {
+        listOf("spanish", "german", "italian", "estonian").forEach { name ->
+            assertThat(FlutterPrefsKeyTable.map("app_language", name))
+                .isInstanceOf(KeyMapping.Skip::class.java)
+        }
     }
 
     @Test

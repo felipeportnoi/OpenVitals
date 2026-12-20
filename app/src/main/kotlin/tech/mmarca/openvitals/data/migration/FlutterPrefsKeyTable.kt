@@ -178,10 +178,6 @@ object FlutterPrefsKeyTable {
     private val knownLanguages = listOf(
         AppLanguage.SYSTEM,
         AppLanguage.ENGLISH,
-        AppLanguage.SPANISH,
-        AppLanguage.GERMAN,
-        AppLanguage.ITALIAN,
-        AppLanguage.ESTONIAN,
     )
 
     // endregion

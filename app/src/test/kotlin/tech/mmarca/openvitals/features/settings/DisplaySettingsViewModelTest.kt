@@ -35,10 +35,10 @@ class DisplaySettingsViewModelTest {
         val prefs = prefs()
         val vm = viewModel(preferencesRepository = prefs)
 
-        vm.selectAppLanguage(AppLanguage.SPANISH)
+        vm.selectAppLanguage(AppLanguage.PORTUGUESE)
 
-        verify { prefs.appLanguage = AppLanguage.SPANISH }
-        assertEquals(AppLanguage.SPANISH, vm.uiState.value.appLanguage)
+        verify { prefs.appLanguage = AppLanguage.PORTUGUESE }
+        assertEquals(AppLanguage.PORTUGUESE, vm.uiState.value.appLanguage)
     }
 
     @Test fun `selectAppThemeMode persists preference and updates ui state`() = runTest {
