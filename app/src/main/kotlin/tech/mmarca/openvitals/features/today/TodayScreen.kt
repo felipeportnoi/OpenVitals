@@ -43,13 +43,13 @@ import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
 /** List positions of the cards a ring scrolls to. */
 private val ContentMaxWidth = 720.dp
 
-private const val RecoveryCardIndex = 2
-private const val StrainCardIndex = 3
-private const val SleepCardIndex = 4
+private const val RecoveryCardIndex = 3
+private const val StrainCardIndex = 4
+private const val SleepCardIndex = 5
 
 /**
- * The home screen: recovery, strain and sleep as three rings, and one card
- * for each under them. Everything else lives behind the other tabs.
+ * The home screen: recovery, strain and sleep as three rings, the day's
+ * coach recommendation, and one card for each ring under them. Everything else lives behind the other tabs.
  */
 @Composable
 fun TodayScreen(
@@ -151,6 +151,7 @@ private fun TodayContent(
                     modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.sm),
                 )
             }
+            item { display.coaching?.let { CoachCard(it, modifier = cardModifier) } }
             item { RecoveryCard(display, onClick = onOpenRecovery, modifier = cardModifier) }
             item {
                 StrainCard(

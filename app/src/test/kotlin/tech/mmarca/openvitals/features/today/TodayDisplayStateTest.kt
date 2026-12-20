@@ -4,10 +4,13 @@ import com.google.common.truth.Truth.assertThat
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SleepData
+import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.RecoveryBasis
 import tech.mmarca.openvitals.domain.model.DashboardData
 
@@ -51,6 +54,26 @@ class TodayDisplayStateTest {
     @Test fun `a night ending on another day is not last night`() {
         val display = buildTodayDisplay(inputs(sleep = listOf(night("2026-12-17T23:00:00Z", 8))))
         assertThat(display.sleep).isNull()
+    }
+
+    @Test fun `the coach reads a short night as sleep debt with a bedtime from the wake time`() {
+        val display = buildTodayDisplay(
+            inputs(
+                data = DashboardData(date = date, restingHeartRateBpm = 55, restingHeartRateBaselineBpm = 55),
+                sleep = listOf(night("2026-12-20T01:00:00Z", 5)),
+            ),
+        )
+        val coaching = display.coaching!!
+        assertThat(coaching.advice).isEqualTo(CoachAdvice.SLEEP_DEBT)
+        // Woke at 06:00 with an 8 h need.
+        assertThat(coaching.suggestedBedtime).isEqualTo(LocalTime.of(22, 0))
+        assertThat(coachCopy(coaching)!!.body).isEqualTo(R.string.today_coach_sleep_debt_body)
+    }
+
+    @Test fun `the coach has no advice without recovery`() {
+        val coaching = buildTodayDisplay(inputs()).coaching!!
+        assertThat(coaching.advice).isEqualTo(CoachAdvice.NO_DATA)
+        assertThat(coachCopy(coaching)).isNull()
     }
 
     private fun inputs(

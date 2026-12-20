@@ -6,11 +6,13 @@ import java.time.LocalDate
 import java.time.ZoneId
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SleepData
+import tech.mmarca.openvitals.domain.daily.DailyCoaching
 import tech.mmarca.openvitals.domain.daily.DailySleepSummary
 import tech.mmarca.openvitals.domain.daily.DayVitals
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.domain.daily.StrainScore
 import tech.mmarca.openvitals.domain.daily.calculateDayRings
+import tech.mmarca.openvitals.domain.daily.coachDay
 import tech.mmarca.openvitals.domain.daily.optimalStrainRange
 import tech.mmarca.openvitals.domain.model.DashboardData
 
@@ -33,6 +35,7 @@ data class TodayDisplay(
     val strainGap: StrainGap? = null,
     val optimalStrain: ClosedFloatingPointRange<Double>? = null,
     val sleep: DailySleepSummary? = null,
+    val coaching: DailyCoaching? = null,
 )
 
 /** What [buildTodayDisplay] reads. */
@@ -84,5 +87,12 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
         },
         optimalStrain = day.recovery?.let { optimalStrainRange(it.band) },
         sleep = day.sleep,
+        coaching = coachDay(
+            recoveryScore = day.recovery?.score,
+            previousDayStrain = day.previousDayStrain?.strain,
+            sleepPerformance = day.sleep?.performance,
+            wakeTime = day.sleep?.wakeTime?.atZone(inputs.zone)?.toLocalTime(),
+            sleepNeed = day.sleep?.need?.total,
+        ),
     )
 }

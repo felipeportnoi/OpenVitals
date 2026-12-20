@@ -33,6 +33,8 @@ data class DayRings(
     /** Heart rate readings inside the day. */
     val heartRateSampleCount: Int,
     val sleep: DailySleepSummary?,
+    /** The day before's strain, which adds to the night's need; null as [strain] is. */
+    val previousDayStrain: StrainScore? = null,
 )
 
 /** Days before a day that its resting heart rate and HRV baselines are taken over, as on the dashboard. */
@@ -65,11 +67,12 @@ fun calculateDayRings(
 
     return dates.map { date ->
         val dayVitals = vitals(date)
+        val previousDayStrain = strainOf(date.minusDays(1))
         val sleep = summarizeSleep(
             lastNight = nights[date],
             earlierNights = nights.filterKeys { it.isBefore(date) }.values.toList(),
             baselineNeed = sleepGoal,
-            previousDayStrain = strainOf(date.minusDays(1))?.strain,
+            previousDayStrain = previousDayStrain?.strain,
             zone = zone,
         )
         DayRings(
@@ -87,6 +90,7 @@ fun calculateDayRings(
             strain = strainOf(date),
             heartRateSampleCount = samplesByDay[date]?.size ?: 0,
             sleep = sleep,
+            previousDayStrain = previousDayStrain,
         )
     }
 }
