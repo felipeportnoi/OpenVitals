@@ -22,6 +22,7 @@ import tech.mmarca.openvitals.data.repository.contract.MedicationRepository
 import tech.mmarca.openvitals.data.repository.contract.VisitReminderRepository
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepNoteRepository
+import tech.mmarca.openvitals.data.repository.contract.JournalRepository
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileRepository
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapRepository
 import tech.mmarca.openvitals.features.devicesync.protocol.SyncRecordStore
@@ -44,6 +45,8 @@ import tech.mmarca.openvitals.features.devicesync.store.MedicationSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.OfflineMapFileKind
 import tech.mmarca.openvitals.features.devicesync.store.SleepNoteSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.SleepNoteSyncTypes
+import tech.mmarca.openvitals.features.devicesync.store.JournalAnswerSyncStore
+import tech.mmarca.openvitals.features.devicesync.store.JournalAnswerSyncTypes
 import tech.mmarca.openvitals.features.devicesync.store.SyncFileKind
 import tech.mmarca.openvitals.features.devicesync.store.VisitReminderSyncStore
 import tech.mmarca.openvitals.features.devicesync.store.VisitReminderSyncTypes
@@ -84,6 +87,7 @@ class DeviceSyncStores @Inject constructor(
     private val medications: MedicationRepository,
     private val visitReminders: VisitReminderRepository,
     private val sleepNotes: SleepNoteRepository,
+    private val journalAnswers: JournalRepository,
     private val beverageStore: BeverageStore,
     private val foodDao: FoodDao,
     private val mirrorDatabase: HealthMirrorDatabase,
@@ -125,7 +129,7 @@ class DeviceSyncStores @Inject constructor(
      */
     suspend fun typeAccess(): DeviceSyncTypeAccess? {
         val granted = runCatching { healthConnectManager.grantedPermissions() }.getOrNull() ?: return null
-        val own = CycleJournalSyncTypes.all + SleepNoteSyncTypes.all + MedicationSyncTypes.all + CatalogSyncTypes.all +
+        val own = CycleJournalSyncTypes.all + SleepNoteSyncTypes.all + JournalAnswerSyncTypes.all + MedicationSyncTypes.all + CatalogSyncTypes.all +
             ActivityExtrasSyncTypes.all + FileSyncTypes.all
         val readable = syncableTypePermissionSuffix.filterValues { healthReadPermission(it) in granted }.keys
         val writable = syncableTypePermissionSuffix.filterValues { healthWritePermission(it) in granted }.keys
@@ -198,6 +202,7 @@ class DeviceSyncStores @Inject constructor(
                 syncableRecordTypes.toSet() to healthConnectStore,
                 CycleJournalSyncTypes.all.toSet() to journalStore,
                 SleepNoteSyncTypes.all.toSet() to SleepNoteSyncStore(sleepNotes, windowStart, windowEnd),
+                JournalAnswerSyncTypes.all.toSet() to JournalAnswerSyncStore(journalAnswers, windowStart, windowEnd),
                 MedicationSyncTypes.all.toSet() to MedicationSyncStore(medications, windowStart, windowEnd),
                 MedicalRecordsSyncTypes.all.toSet() to medicalStore,
                 // After the visits they are for, though a reminder waits for its visit either way.

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.DonutLarge
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -51,6 +52,8 @@ import tech.mmarca.openvitals.features.caffeine.CaffeineViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardScreen
 import tech.mmarca.openvitals.features.today.TodayScreen
 import tech.mmarca.openvitals.features.today.TodayViewModel
+import tech.mmarca.openvitals.features.journal.JournalScreen
+import tech.mmarca.openvitals.features.journal.JournalViewModel
 import tech.mmarca.openvitals.features.trends.TrendsScreen
 import tech.mmarca.openvitals.features.trends.TrendsViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardViewModel
@@ -196,6 +199,11 @@ fun AppNavigation(
                 icon = Icons.Outlined.Insights,
             ),
             OpenVitalsNavigationDestination(
+                route = Screen.Journal.route,
+                labelRes = R.string.bottom_nav_journal,
+                icon = Icons.Outlined.EditNote,
+            ),
+            OpenVitalsNavigationDestination(
                 route = Screen.Dashboard.route,
                 labelRes = R.string.bottom_nav_dashboard,
                 icon = Icons.Outlined.Dashboard,
@@ -206,6 +214,7 @@ fun AppNavigation(
         setOf(
             Screen.Today.route,
             Screen.Trends.route,
+            Screen.Journal.route,
             Screen.Dashboard.route,
         )
     }
@@ -396,6 +405,10 @@ fun AppNavigation(
                     unitFormatter = unitFormatter,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
                 )
+            }
+
+            composable(Screen.Journal.route) {
+                JournalScreen(viewModel = hiltViewModel<JournalViewModel>())
             }
 
             composable(Screen.Dashboard.route) {

@@ -428,3 +428,17 @@ internal fun createSleepNotesTable(db: SupportSQLiteDatabase) {
         """.trimIndent()
     )
 }
+
+internal fun createJournalAnswersTable(db: SupportSQLiteDatabase) {
+    db.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `journal_answers` (
+            `epoch_day` INTEGER NOT NULL,
+            `factor` TEXT NOT NULL,
+            `answer` INTEGER,
+            `updated_at_millis` INTEGER NOT NULL,
+            PRIMARY KEY(`epoch_day`, `factor`)
+        )
+        """.trimIndent()
+    )
+}

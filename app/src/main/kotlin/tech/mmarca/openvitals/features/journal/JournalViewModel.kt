@@ -1,0 +1,176 @@
+package tech.mmarca.openvitals.features.journal
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import tech.mmarca.healthcalculations.model.DatePeriod
+import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.performance.LoadCoordinator
+import tech.mmarca.openvitals.core.presentation.ScreenError
+import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
+import tech.mmarca.openvitals.data.repository.contract.CaffeineRepository
+import tech.mmarca.openvitals.data.repository.contract.HeartRepository
+import tech.mmarca.openvitals.data.repository.contract.JournalRepository
+import tech.mmarca.openvitals.domain.daily.BaselineDays
+import tech.mmarca.openvitals.domain.daily.JournalFactor
+import tech.mmarca.openvitals.domain.daily.calculateDayRings
+import tech.mmarca.openvitals.domain.daily.dailyVitalsWithBaselines
+import tech.mmarca.openvitals.domain.daily.detectJournalFactors
+import tech.mmarca.openvitals.features.today.DailyRingSources
+
+@Immutable
+data class JournalUiState(
+    val selectedDate: LocalDate = LocalDate.now(),
+    val display: JournalDisplay? = null,
+    val isLoading: Boolean = true,
+    val error: ScreenError? = null,
+)
+
+/**
+ * The journal: a day's answers (a workout, late caffeine, a screen at night, a drink) and, over
+ * the last [JournalWindowDays] days, how the next morning's recovery differs with and without each.
+ * Workouts and caffeine come from Health Connect until answered by hand; recovery is the Today
+ * calculation without strain, so months of heart rate samples are not read.
+ */
+@HiltViewModel
+class JournalViewModel @Inject constructor(
+    private val journalRepository: JournalRepository,
+    private val heartRepository: HeartRepository,
+    private val activityRepository: ActivityRepository,
+    private val caffeineRepository: CaffeineRepository,
+    private val ringSources: DailyRingSources,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(JournalUiState())
+    val uiState: StateFlow<JournalUiState> = _uiState.asStateFlow()
+    private val loadCoordinator = LoadCoordinator()
+    private var userPinnedPastDay = false
+    private var resumedOnce = false
+
+    init {
+        load(_uiState.value.selectedDate)
+    }
+
+    fun refresh() = load(_uiState.value.selectedDate)
+
+    fun resume() {
+        if (!resumedOnce) {
+            resumedOnce = true
+            return
+        }
+        load(if (userPinnedPastDay) _uiState.value.selectedDate else LocalDate.now())
+    }
+
+    fun previousDay() = selectDate(_uiState.value.selectedDate.minusDays(1))
+
+    fun nextDay() {
+        val next = _uiState.value.selectedDate.plusDays(1)
+        if (!next.isAfter(LocalDate.now())) selectDate(next)
+    }
+
+    fun selectDate(date: LocalDate) {
+        val today = LocalDate.now()
+        val clamped = date.coerceAtMost(today)
+        userPinnedPastDay = clamped.isBefore(today)
+        load(clamped)
+    }
+
+    /** Records the user's answer for the selected day; null takes it back, to what was detected. */
+    fun answer(factor: JournalFactor, value: Boolean?) {
+        val date = _uiState.value.selectedDate
+        viewModelScope.launch {
+            runCatching { journalRepository.answer(date, factor, value, Instant.now()) }
+                .onSuccess { load(date) }
+                .onFailure { error ->
+                    if (error is CancellationException) throw error
+                    _uiState.value = _uiState.value.copy(error = error.toScreenError(R.string.screen_error_generic))
+                }
+        }
+    }
+
+    private fun load(date: LocalDate) {
+        _uiState.value = _uiState.value.copy(selectedDate = date, isLoading = true, error = null)
+        loadCoordinator.launch(viewModelScope) load@{
+            runCatching { loadDisplay(date) }
+                .onSuccess { display ->
+                    if (!isCurrent) return@load
+                    _uiState.value = _uiState.value.copy(display = display, isLoading = false)
+                }
+                .onFailure { error ->
+                    if (!isCurrent) return@load
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = error.toScreenError(R.string.screen_error_generic),
+                    )
+                }
+        }
+    }
+
+    private suspend fun loadDisplay(selectedDate: LocalDate): JournalDisplay = coroutineScope {
+        val today = LocalDate.now()
+        val first = today.minusDays(JournalWindowDays - 1)
+        val windowStart = minOf(first, selectedDate)
+        val baselineStart = windowStart.minusDays(BaselineDays)
+        val answers = async { journalRepository.answersBetween(windowStart, today) }
+        val restingHeartRate = async { heartRepository.loadDailyRestingHR(baselineStart, today) }
+        val hrv = async { heartRepository.loadDailyHRV(baselineStart, today) }
+        // A missing grant for workouts or nutrition only means nothing is detected.
+        val workouts = async { optional { activityRepository.loadWorkouts(windowStart, today) }.map { it.startTime } }
+        val caffeine = async {
+            optional { caffeineRepository.loadCaffeineData(DatePeriod(windowStart, today)).entries }.map { it.startTime }
+        }
+        val reads = ringSources.loadForRecovery(windowStart, today)
+        val dailyResting = restingHeartRate.await()
+        val dailyHrv = hrv.await()
+        val workoutStarts = workouts.await()
+        val caffeineTimes = caffeine.await()
+        val storedAnswers = answers.await()
+        withContext(Dispatchers.Default) {
+            val dates = generateSequence(windowStart) { it.plusDays(1) }.takeWhile { !it.isAfter(today) }.toList()
+            val recoveryByDate = calculateDayRings(
+                dates = dates,
+                vitals = dailyVitalsWithBaselines(dailyResting, dailyHrv),
+                heartRate = emptyList(),
+                zoneLowerBpm = null,
+                sleepSessions = reads.sleepSessions,
+                sleepGoal = reads.sleepGoal,
+                zone = reads.zone,
+            ).mapNotNull { day -> day.recovery?.let { day.date to it.score } }.toMap()
+            buildJournalDisplay(
+                JournalInputs(
+                    selectedDate = selectedDate,
+                    windowDates = dates,
+                    answers = storedAnswers,
+                    detected = detectJournalFactors(workoutStarts, caffeineTimes, reads.zone),
+                    recoveryByDate = recoveryByDate,
+                ),
+            )
+        }
+    }
+
+    private suspend fun <T> optional(read: suspend () -> List<T>): List<T> =
+        try {
+            read()
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (_: Exception) {
+            emptyList()
+        }
+}
+
+/** The days the impacts are worked out over. */
+const val JournalWindowDays = 90L

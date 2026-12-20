@@ -377,4 +377,16 @@ class OpenVitalsDatabaseMigrationTest {
         verify { db.execSQL("ALTER TABLE `medications` ADD COLUMN `supply_remind_at` REAL") }
         verify(exactly = 3) { db.execSQL(any()) }
     }
+
+    @Test
+    fun `migration 29 to 30 adds the journal answers table and copies nothing`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_29_30.migrate(db)
+
+        assertEquals(29, OpenVitalsDatabase.MIGRATION_29_30.startVersion)
+        assertEquals(30, OpenVitalsDatabase.MIGRATION_29_30.endVersion)
+        verify { db.execSQL(match { it.contains("CREATE TABLE IF NOT EXISTS `journal_answers`") }) }
+        verify(exactly = 1) { db.execSQL(any()) }
+    }
 }

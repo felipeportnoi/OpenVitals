@@ -4484,4 +4484,26 @@
     <string name="trends_averages_title">Médias do período</string>
     <string name="trends_recovery_days">Dias de recuperação</string>
     <string name="trends_recovery_days_value">%1$d verdes · %2$d amarelos · %3$d vermelhos</string>
+    <string name="bottom_nav_journal">Diário</string>
+    <string name="journal_title">Diário</string>
+    <string name="journal_day_title">O que aconteceu neste dia?</string>
+    <string name="journal_factor_workout">Treino</string>
+    <string name="journal_factor_late_caffeine">Cafeína depois das 14h</string>
+    <string name="journal_factor_night_screen">Tela na hora antes de dormir</string>
+    <string name="journal_factor_alcohol">Álcool</string>
+    <string name="journal_answer_yes">Sim</string>
+    <string name="journal_answer_no">Não</string>
+    <string name="journal_source_unanswered">Sem resposta</string>
+    <string name="journal_source_manual">Sua resposta · toque de novo para limpar</string>
+    <string name="journal_source_detected">Do Health Connect · toque para corrigir</string>
+    <string name="journal_impact_title">Efeito na recuperação da manhã seguinte</string>
+    <plurals name="journal_impact_subtitle">
+        <item quantity="one">Últimos %1$d dias, %2$d dia com recuperação na manhã seguinte.</item>
+        <item quantity="many">Últimos %1$d dias, %2$d dias com recuperação na manhã seguinte.</item>
+        <item quantity="other">Últimos %1$d dias, %2$d dias com recuperação na manhã seguinte.</item>
+    </plurals>
+    <string name="journal_impact_points">%1$+d pts</string>
+    <string name="journal_impact_detail">Com: %1$d%% (%2$d dias) · Sem: %3$d%% (%4$d dias)</string>
+    <string name="journal_impact_needs_days">Faltam dias: %1$d com, %2$d sem, pelo menos %3$d de cada.</string>
+    <string name="journal_disclaimer">Uma diferença aqui é um padrão nos seus próprios dias, não prova de causa: outras coisas mudam nos mesmos dias. A recuperação aqui não considera o esforço, por isso pode ficar alguns pontos diferente da aba Hoje.</string>
 </resources>

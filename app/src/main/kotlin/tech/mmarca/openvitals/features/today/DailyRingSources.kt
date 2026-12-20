@@ -63,6 +63,22 @@ class DailyRingSources @Inject constructor(
     }
 
     /**
+     * What recovery alone needs, for a long run of days: the sleep and the goal, without the
+     * heart rate samples that strain reads (months of them are too many). Without strain, a
+     * night's need has no strain extra, so its recovery can sit a few points from Today's.
+     */
+    suspend fun loadForRecovery(first: LocalDate, last: LocalDate): RingReads =
+        RingReads(
+            heartRate = emptyList(),
+            sleepSessions = sleepRepository.loadSleepSessions(first.minusDays(SleepHistoryDays), last),
+            observedMaxBpm = null,
+            sleepGoal = Duration.ofMinutes(
+                (dailyGoalPreferences.dailyGoalFor(MetricDailyGoalKey.SLEEP_HOURS) * 60.0).toLong(),
+            ),
+            zone = ZoneId.systemDefault(),
+        )
+
+    /**
      * The zones' lower bounds: the user's own limits when set, else the body
      * profile's basis, as the workout screen places them. [nightRestingBpm]
      * only judges whether the observed maximum is believable.

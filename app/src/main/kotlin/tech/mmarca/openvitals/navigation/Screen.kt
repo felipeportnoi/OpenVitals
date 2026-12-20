@@ -99,6 +99,9 @@ sealed class Screen(
 
     /** The trends tab: recovery, strain and sleep over a week or a month. */
     data object Trends : Screen("trends", R.string.trends_title)
+
+    /** The journal tab: a day's habits beside the next morning's recovery. */
+    data object Journal : Screen("journal", R.string.journal_title)
     data object StressDetails : Screen("daily_readiness/stress/{$STRESS_DATE_ARG}", R.string.screen_stress_tracking) {
         fun createRoute(date: String): String = "daily_readiness/stress/${Uri.encode(date)}"
     }
@@ -336,6 +339,7 @@ sealed class Screen(
                 Dashboard,
                 Today,
                 Trends,
+                Journal,
                 StressDetails,
                 BodyEnergyDetails,
                 TrainingReadinessDetails,

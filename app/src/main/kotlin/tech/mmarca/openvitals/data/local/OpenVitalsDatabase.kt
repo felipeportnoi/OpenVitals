@@ -19,6 +19,8 @@ import tech.mmarca.openvitals.data.local.cycle.PillIntakeEntity
 import tech.mmarca.openvitals.data.local.food.FoodDao
 import tech.mmarca.openvitals.data.local.food.FoodEntity
 import tech.mmarca.openvitals.data.local.food.FoodNutrientEntity
+import tech.mmarca.openvitals.data.local.journal.JournalAnswerDao
+import tech.mmarca.openvitals.data.local.journal.JournalAnswerEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentDao
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentEntity
 import tech.mmarca.openvitals.data.local.medical.MedicalDocumentRecordEntity
@@ -62,6 +64,7 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
         VisitReminderEntity::class,
         RunDynamicsMinuteEntity::class,
         SleepNoteEntity::class,
+        JournalAnswerEntity::class,
     ],
     version = OpenVitalsDatabase.VERSION,
     exportSchema = true,
@@ -93,10 +96,12 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun sleepNoteDao(): SleepNoteDao
 
+    abstract fun journalAnswerDao(): JournalAnswerDao
+
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 29
+        const val VERSION = 30
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -376,6 +381,16 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
         }
 
         /**
+         * The journal's answers (a workout, late caffeine, a screen at night, a drink) beside the
+         * next morning's recovery. Creation only: there was no journal before.
+         */
+        val MIGRATION_29_30 = object : Migration(29, 30) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createJournalAnswersTable(db)
+            }
+        }
+
+        /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
          */
@@ -409,6 +424,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_26_27,
                 MIGRATION_27_28,
                 MIGRATION_28_29,
+                MIGRATION_29_30,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */
