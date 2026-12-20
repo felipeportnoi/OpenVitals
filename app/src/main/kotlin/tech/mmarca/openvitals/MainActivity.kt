@@ -105,7 +105,7 @@ class MainActivity : AppCompatActivity() {
                         preferencesRepository.onboardingDone &&
                         healthRepository.availability() == HealthConnectAvailability.AVAILABLE
                     ) {
-                        Screen.Dashboard.route
+                        Screen.Today.route
                     } else {
                         Screen.Onboarding.route
                     }
@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
                             },
                             onOnboardingComplete = {
                                 preferencesRepository.onboardingDone = true
-                                startDestination = Screen.Dashboard.route
+                                startDestination = Screen.Today.route
                             },
                         )
                     }
@@ -228,6 +228,7 @@ private val FhirId = Regex("""[A-Za-z0-9\-.]{1,64}""")
 
 internal fun isSupportedOpenVitalsRoute(route: String): Boolean {
     if (route == Screen.Dashboard.route) return true
+    if (route == Screen.Today.route) return true
     if (route == Screen.ActivityEntry.createRoute()) return true
     // The start-activity widget: what the dashboard's "Start workout" opens.
     if (route == Screen.ActivityEntry.createRoute(mode = Screen.ActivityEntryMode.RECORD)) return true

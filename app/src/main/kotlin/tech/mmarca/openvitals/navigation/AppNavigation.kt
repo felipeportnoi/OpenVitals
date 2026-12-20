@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.DonutLarge
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -47,6 +48,8 @@ import tech.mmarca.openvitals.features.bodyenergy.BodyEnergyViewModel
 import tech.mmarca.openvitals.features.caffeine.CaffeineDrinkScreen
 import tech.mmarca.openvitals.features.caffeine.CaffeineViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardScreen
+import tech.mmarca.openvitals.features.today.TodayScreen
+import tech.mmarca.openvitals.features.today.TodayViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 import tech.mmarca.openvitals.features.heart.HeartViewModel
@@ -155,8 +158,8 @@ fun AppNavigation(
     }
 
     fun navigateToDashboardAfterActivitySave() {
-        navController.navigate(Screen.Dashboard.route) {
-            popUpTo(Screen.Dashboard.route)
+        navController.navigate(Screen.Today.route) {
+            popUpTo(Screen.Today.route)
             launchSingleTop = true
             restoreState = true
         }
@@ -168,6 +171,7 @@ fun AppNavigation(
             navController.previousBackStackEntry?.destination?.route?.substringBefore('?')
         if (
             previousRoute == Screen.Dashboard.route ||
+            previousRoute == Screen.Today.route ||
             previousRoute == Screen.Activity.route ||
             previousRoute == Screen.Metric.route
         ) {
@@ -179,6 +183,11 @@ fun AppNavigation(
     val topLevelDestinations = remember {
         listOf(
             OpenVitalsNavigationDestination(
+                route = Screen.Today.route,
+                labelRes = R.string.bottom_nav_today,
+                icon = Icons.Outlined.DonutLarge,
+            ),
+            OpenVitalsNavigationDestination(
                 route = Screen.Dashboard.route,
                 labelRes = R.string.bottom_nav_dashboard,
                 icon = Icons.Outlined.Dashboard,
@@ -187,6 +196,7 @@ fun AppNavigation(
     }
     val topLevelRoutes = remember {
         setOf(
+            Screen.Today.route,
             Screen.Dashboard.route,
         )
     }
@@ -232,6 +242,7 @@ fun AppNavigation(
                 // singleTop only for argument-less destinations: a parameterized
                 // route would reuse the top entry's ViewModel with old arguments.
                 launchSingleTop = externalNavigationRoute == Screen.Dashboard.route ||
+                    externalNavigationRoute == Screen.Today.route ||
                     externalNavigationRoute == Screen.HydrationEntry.route ||
                     externalNavigationRoute == Screen.ActivityEntry.createRoute()
             }
@@ -269,7 +280,7 @@ fun AppNavigation(
         onNavigate = { route ->
             if (route in topLevelRoutes) {
                 navController.navigate(route) {
-                    popUpTo(Screen.Dashboard.route) { saveState = true }
+                    popUpTo(Screen.Today.route) { saveState = true }
                     launchSingleTop = true
                     restoreState = true
                 }
@@ -306,7 +317,7 @@ fun AppNavigation(
                     )
                 }
             }
-            if (currentRoute == Screen.Dashboard.route) {
+            if (currentRoute == Screen.Dashboard.route || currentRoute == Screen.Today.route) {
                 OpenVitalsIconButton(
                     onClick = {
                         navController.navigate(Screen.Achievements.route) {
@@ -344,12 +355,29 @@ fun AppNavigation(
                 OnboardingScreen(
                     viewModel = onboardingViewModel,
                     onOnboardingComplete = {
-                        navController.navigate(Screen.Dashboard.route) {
+                        navController.navigate(Screen.Today.route) {
                             popUpTo(Screen.Onboarding.route) { inclusive = true }
                             launchSingleTop = true
                         }
                         onOnboardingComplete()
                     },
+                )
+            }
+
+            composable(Screen.Today.route) {
+                TodayScreen(
+                    viewModel = hiltViewModel<TodayViewModel>(),
+                    unitFormatter = unitFormatter,
+                    onOpenSleep = { date ->
+                        navController.navigate(dashboardTileDestination(DashboardWidgetId.SLEEP, date))
+                    },
+                    onOpenRecovery = { date ->
+                        navController.navigate(dashboardTileDestination(DashboardWidgetId.HRV, date))
+                    },
+                    onOpenStrain = { date ->
+                        navController.navigate(dashboardTileDestination(DashboardWidgetId.CARDIO_LOAD, date))
+                    },
+                    onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
                 )
             }
 

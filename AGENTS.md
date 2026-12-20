@@ -38,6 +38,8 @@ The codebase already has aligned period-based detail screens for:
 - activities
 - body
 
+The home tab is `features/today/`: recovery, strain and sleep as three rings (see "Today" in the architecture doc). Its formulas sit in `:domain` under `domain/daily` because this fork cannot push to `health-calculations`; that is the one deliberate exception to "One copy of each health calculation" below, and they move into the submodule once the fork has its own copy.
+
 The global Browse feature has been removed. Entries and sessions should be browsable from the relevant dashboard widget/detail screen instead of through a standalone app destination.
 
 These features already show the intended direction.
@@ -47,7 +49,7 @@ Beyond the metric screens, the app now carries a few subsystems that are not met
 - `features/devicesync/` — phone-to-phone Health Connect sync over Bluetooth Classic RFCOMM.
 - `features/backup/` — a password-encrypted backup file, written and restored through the same stores as phone sync (`DeviceSyncStores`). A new kind of data that should travel is a new `SyncRecordStore` there, and both carry it.
 - `health-calculations/` — a git submodule and composite build, like `openlink/`: the health calculations OpenVitals and OpenWatch share (energy, heart rate, training load, recovery, sleep, readiness, stress, the cycle, caffeine) with the models and settings they read, as plain Kotlin under `tech.mmarca.healthcalculations`. Its own `AGENTS.md` holds its rules.
-- `domain/` — the `:domain` Gradle module: the app-local pure code (`domain/model`, `domain/insights` (the drink catalogs), `domain/preferences`, `domain/dashboard`, `domain/report`, `domain/medical`, `domain/medication`, and `core/period`, `core/fit`, `core/geo`, `core/export`, `core/privacy`), with the same package names as the app. It exists so its lint and tests run beside the app's. Nothing in it may import `data/`, `healthconnect/`, `features/` or `ui/`; `domain/query` and `domain/usecase` stay in `:app` because they do.
+- `domain/` — the `:domain` Gradle module: the app-local pure code (`domain/model`, `domain/insights` (the drink catalogs), `domain/preferences`, `domain/dashboard`, `domain/report`, `domain/medical`, `domain/medication`, `domain/daily` (the Today rings), and `core/period`, `core/fit`, `core/geo`, `core/export`, `core/privacy`), with the same package names as the app. It exists so its lint and tests run beside the app's. Nothing in it may import `data/`, `healthconnect/`, `features/` or `ui/`; `domain/query` and `domain/usecase` stay in `:app` because they do.
 - `data/mirror/` — the local copy of Health Connect: a second Room database, the record format it stores, and (as the work lands) the engine that keeps it in step. Not a metric feature.
 - `data/migration/` — a one-time Flutter-to-Kotlin data importer that runs in two phases from `OpenVitalsApp.onCreate()`. Its ordering around `super.onCreate()` is load-bearing; read the architecture doc before touching startup.
 

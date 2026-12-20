@@ -25,6 +25,8 @@ enum class HealthConnectFeature {
     CYCLE,
     READINESS,
     BODY_ENERGY,
+    /** The home screen's recovery, strain and sleep rings. */
+    TODAY,
     MANUAL_ENTRY,
     DATA_IMPORT,
     CSV_IMPORT,
@@ -50,7 +52,7 @@ enum class HealthConnectFeature {
         MINDFULNESS -> manager.mindfulnessPermissions
         CYCLE -> manager.cyclePermissions
         READINESS -> manager.minimumOnboardingPermissions
-        BODY_ENERGY -> setOf(
+        BODY_ENERGY, TODAY -> setOf(
             HealthPermission.getReadPermission(HeartRateRecord::class),
             HealthPermission.getReadPermission(RestingHeartRateRecord::class),
             HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),

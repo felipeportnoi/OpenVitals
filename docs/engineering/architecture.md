@@ -162,7 +162,7 @@ Current files:
 Notes:
 
 - `OpenVitalsApp` owns the Hilt application component and locale bootstrap.
-- `MainActivity` owns the onboarding-complete preference and chooses the start destination.
+- `MainActivity` owns the onboarding-complete preference and chooses the start destination: Today once onboarding is done.
 - `AppNavigation` owns route registration and top-level destination selection; route composables obtain `@HiltViewModel` instances through `hiltViewModel()`.
 - `OpenVitalsAdaptiveScaffold` owns the Material 3 top app bar, `NavigationSuiteScaffold`, and contextual Add action.
 
@@ -392,7 +392,7 @@ Interpretation lives with the consumer: [`features/manualentry/activity/routeimp
 
 ## Module `:domain`
 
-The app-local code that nothing in the rest of the phone app sits below, in `domain/`: the packages `domain/model`, `domain/insights` (the drink catalogs), `domain/preferences`, `domain/dashboard`, `domain/report`, `domain/medical` and `domain/medication` (a tracked medication, its schedule versions, and which doses they make due), and the primitives `core/period`, `core/fit`, `core/geo`, `core/export` and `core/privacy`. Package names are unchanged, so an import does not say which module a class is in. `:app` depends on it. The calculations it held moved to [health-calculations](#health-calculations), which it takes as an `api` dependency.
+The app-local code that nothing in the rest of the phone app sits below, in `domain/`: the packages `domain/model`, `domain/insights` (the drink catalogs), `domain/preferences`, `domain/dashboard`, `domain/report`, `domain/medical`, `domain/medication` (a tracked medication, its schedule versions, and which doses they make due) and `domain/daily` (the Today rings; see [Today](#today-home-tab)), and the primitives `core/period`, `core/fit`, `core/geo`, `core/export` and `core/privacy`. Package names are unchanged, so an import does not say which module a class is in. `:app` depends on it. The calculations it held moved to [health-calculations](#health-calculations), which it takes as an `api` dependency.
 
 It is an Android library, not plain Kotlin: a few files use Health Connect record constants (`ExerciseTypeNames`, `PlannedExerciseSteps`) and the platform's locale data (`SystemUnitSystemProvider`, `AppLanguage`), and Android lint then still checks it. It has the app's build types (`ci`, `nightly`), so the app's `ci` variant takes the module's `ci` variant and the module's tests and lint run on that one compile. Nothing in it is injected: it holds no Hilt module, and its classes are constructed by the app's repositories and the app's `di/` modules.
 
@@ -441,6 +441,22 @@ There is no Room table and no DataStore here. What sync persists is Health Conne
 There is no Room table and no DataStore here, and nothing is cached: a backup is read from the file each time. See [Backup](../features/backup.md) for the format and the behaviour.
 
 ## Screen Families
+
+### Today (home tab)
+
+The start destination and the first bottom-navigation tab. It shows three rings for one day, recovery (0-100 %), strain (0-21) and sleep (asleep against the night's need), with one card for each under them; everything else stays behind the other tabs. It is a daily snapshot navigated by day, like the dashboard, not a period-based detail screen.
+
+- Recovery: HRV against its baseline (50 %), resting heart rate against its baseline (25 %) and sleep performance (25 %); without HRV, resting heart rate and sleep at 50 % each. Bands: red 0-33, yellow 34-66, green 67-100.
+- Strain: minutes in the five heart rate zones (`HeartRateZones`, on the user's own limits or the body profile's basis), weighted 0-1-2-3-4 by zone and squashed onto 0-21.
+- Sleep: the need is the sleep goal plus up to 45 minutes for the day before's strain plus a third of the last three nights' shortfall (at most 90 minutes); the card adds the stages and a 0-100 consistency from the spread of the last seven bedtimes and wake times.
+
+The formulas are in `:domain`, package `domain/daily` (`DailyRings.kt`, `DailySleep.kt`), not in `health-calculations`: this fork cannot push to that repository. Nothing else computes these numbers, so there is still one copy of each; they move into the submodule unchanged once the fork carries its own copy of it. The constants are app heuristics, not a validated model.
+
+Current files:
+
+- [`features/today/TodayViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayViewModel.kt): reads the dashboard day (sleep, resting heart rate, HRV and their baselines), the heart rate of the day and the day before, and the last eight days' sleep sessions
+- [`features/today/TodayDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayDisplayState.kt): `buildTodayDisplay`, the pure step from those reads to the rings
+- [`features/today/TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt), [`TodayRings.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayRings.kt), [`TodayCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayCards.kt)
 
 ### Dashboard
 
