@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: December 16, 2026
+Last updated: December 20, 2026
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
@@ -163,6 +163,8 @@ Health Connect remains the source of truth for the health data it has a record t
 - Files: a recording in progress or not yet saved, a staged Apple Health export, offline map packs and elevation tiles you imported, medical documents you chose to keep, the last sync report, the last Apple Health import report, and the last crash report.
 
 If reminders are enabled, Android may restore the local reminder schedule after a device restart. OpenVitals uses the notification permission for reminders, active recording notifications and sync notifications.
+
+If you allow Usage access in Android Settings, the journal reads when this phone's screen turned on and off, to count the minutes it was on in the hour before each night's sleep and answer the question about a screen before bed. It reads only those screen events, not which apps you used, works the minutes out each time the journal opens, and stores nothing. Without Usage access the question stays one you answer yourself. You can take Usage access back at any time in Android Settings.
 
 OpenVitals opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; the crash report and the import and sync reports stay behind. The shipping app manifest removes inherited Android network permissions, including `INTERNET`.
 

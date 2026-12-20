@@ -1,5 +1,10 @@
 package tech.mmarca.openvitals.features.journal
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -45,6 +51,8 @@ private val ContentMaxWidth = 720.dp
 fun JournalScreen(viewModel: JournalViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    // Also re-checks Usage access on the way back from its settings page.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resume() }
 
     WithHealthConnectFeatureScreen(
@@ -65,6 +73,8 @@ fun JournalScreen(viewModel: JournalViewModel) {
                 display != null -> JournalContent(
                     date = state.selectedDate,
                     display = display,
+                    screenUseAccess = state.screenUseAccess,
+                    onOpenUsageAccess = { context.openUsageAccessSettings() },
                     onPreviousDay = viewModel::previousDay,
                     onNextDay = viewModel::nextDay,
                     onOpenCalendar = { showDatePicker = true },
@@ -90,6 +100,8 @@ fun JournalScreen(viewModel: JournalViewModel) {
 private fun JournalContent(
     date: LocalDate,
     display: JournalDisplay,
+    screenUseAccess: Boolean,
+    onOpenUsageAccess: () -> Unit,
     onPreviousDay: () -> Unit,
     onNextDay: () -> Unit,
     onOpenCalendar: () -> Unit,
@@ -115,6 +127,9 @@ private fun JournalContent(
                 )
             }
             item { JournalDayCard(display.rows, onAnswer, modifier = cardModifier) }
+            if (!screenUseAccess) {
+                item { ScreenUseGrantCard(onGrant = onOpenUsageAccess, modifier = cardModifier) }
+            }
             item { JournalImpactCard(display.impacts, display.daysWithRecovery, modifier = cardModifier) }
             item {
                 Text(
@@ -124,6 +139,20 @@ private fun JournalContent(
                     modifier = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.sm),
                 )
             }
+        }
+    }
+}
+
+/** Opens Usage access, on this app's own page where the system offers one, else on the list. */
+private fun Context.openUsageAccessSettings() {
+    val withPackage = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.fromParts("package", packageName, null))
+    try {
+        startActivity(withPackage)
+    } catch (_: ActivityNotFoundException) {
+        try {
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            // No Usage access page on this phone: the card stays, and the question stays manual.
         }
     }
 }

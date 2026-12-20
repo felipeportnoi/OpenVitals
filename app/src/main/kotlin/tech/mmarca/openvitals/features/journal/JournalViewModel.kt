@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -27,9 +29,13 @@ import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.JournalRepository
 import tech.mmarca.openvitals.domain.daily.BaselineDays
 import tech.mmarca.openvitals.domain.daily.JournalFactor
+import tech.mmarca.openvitals.domain.daily.NightScreenWindow
+import tech.mmarca.openvitals.domain.daily.ScreenStateChange
+import tech.mmarca.openvitals.domain.daily.ScreenStateLookback
 import tech.mmarca.openvitals.domain.daily.calculateDayRings
 import tech.mmarca.openvitals.domain.daily.dailyVitalsWithBaselines
 import tech.mmarca.openvitals.domain.daily.detectJournalFactors
+import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
 import tech.mmarca.openvitals.features.today.DailyRingSources
 
 @Immutable
@@ -38,12 +44,15 @@ data class JournalUiState(
     val display: JournalDisplay? = null,
     val isLoading: Boolean = true,
     val error: ScreenError? = null,
+    /** Whether Usage access is granted, so the screen before bed can be detected; checked on each load. */
+    val screenUseAccess: Boolean = true,
 )
 
 /**
  * The journal: a day's answers (a workout, late caffeine, a screen at night, a drink) and, over
  * the last [JournalWindowDays] days, how the next morning's recovery differs with and without each.
- * Workouts and caffeine come from Health Connect until answered by hand; recovery is the Today
+ * Workouts and caffeine come from Health Connect, and the screen before bed from the phone's own
+ * screen events once Usage access is granted, until answered by hand; recovery is the Today
  * calculation without strain, so months of heart rate samples are not read.
  */
 @HiltViewModel
@@ -53,6 +62,7 @@ class JournalViewModel @Inject constructor(
     private val activityRepository: ActivityRepository,
     private val caffeineRepository: CaffeineRepository,
     private val ringSources: DailyRingSources,
+    private val screenUseSource: ScreenUseSource,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(JournalUiState())
@@ -103,7 +113,12 @@ class JournalViewModel @Inject constructor(
     }
 
     private fun load(date: LocalDate) {
-        _uiState.value = _uiState.value.copy(selectedDate = date, isLoading = true, error = null)
+        _uiState.value = _uiState.value.copy(
+            selectedDate = date,
+            isLoading = true,
+            error = null,
+            screenUseAccess = screenUseSource.hasAccess(),
+        )
         loadCoordinator.launch(viewModelScope) load@{
             runCatching { loadDisplay(date) }
                 .onSuccess { display ->
@@ -134,11 +149,13 @@ class JournalViewModel @Inject constructor(
             optional { caffeineRepository.loadCaffeineData(DatePeriod(windowStart, today)).entries }.map { it.startTime }
         }
         val reads = ringSources.loadForRecovery(windowStart, today)
+        val screenChanges = async { optional { screenChangesFor(windowStart, reads.zone) } }
         val dailyResting = restingHeartRate.await()
         val dailyHrv = hrv.await()
         val workoutStarts = workouts.await()
         val caffeineTimes = caffeine.await()
         val storedAnswers = answers.await()
+        val changes = screenChanges.await()
         withContext(Dispatchers.Default) {
             val dates = generateSequence(windowStart) { it.plusDays(1) }.takeWhile { !it.isAfter(today) }.toList()
             val recoveryByDate = calculateDayRings(
@@ -155,11 +172,25 @@ class JournalViewModel @Inject constructor(
                     selectedDate = selectedDate,
                     windowDates = dates,
                     answers = storedAnswers,
-                    detected = detectJournalFactors(workoutStarts, caffeineTimes, reads.zone),
+                    detected = detectJournalFactors(
+                        workoutStarts = workoutStarts,
+                        caffeineTimes = caffeineTimes,
+                        zone = reads.zone,
+                        nightScreenMinutes = nightScreenMinutesByEvening(reads.sleepSessions, changes, reads.zone),
+                    ),
                     recoveryByDate = recoveryByDate,
                 ),
             )
         }
+    }
+
+    /** The phone's screen changes from before the window's first evening until now; empty without access. */
+    private suspend fun screenChangesFor(windowStart: LocalDate, zone: ZoneId): List<ScreenStateChange> {
+        if (!screenUseSource.hasAccess()) return emptyList()
+        val from = windowStart.atTime(LocalTime.NOON).atZone(zone).toInstant()
+            .minus(NightScreenWindow)
+            .minus(ScreenStateLookback)
+        return screenUseSource.screenChanges(from, Instant.now())
     }
 
     private suspend fun <T> optional(read: suspend () -> List<T>): List<T> =

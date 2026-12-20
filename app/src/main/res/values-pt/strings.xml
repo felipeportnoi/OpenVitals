@@ -4547,6 +4547,9 @@
     <string name="journal_impact_detail">Com: %1$d%% (%2$d dias) · Sem: %3$d%% (%4$d dias)</string>
     <string name="journal_impact_needs_days">Faltam dias: %1$d com, %2$d sem, pelo menos %3$d de cada.</string>
     <string name="journal_disclaimer">Uma diferença aqui é um padrão nos seus próprios dias, não prova de causa: outras coisas mudam nos mesmos dias. A recuperação aqui não considera o esforço, por isso pode ficar alguns pontos diferente da aba Hoje.</string>
+    <string name="journal_source_detected_screen">Do uso de tela deste celular · toque para corrigir</string>
+    <string name="journal_screen_use_grant">Para marcar sozinho o uso de tela antes de dormir, libere o Acesso ao uso para o Be Healthy. Ele soma os minutos de tela ligada na hora antes de você dormir (%1$d ou mais conta como sim), só neste celular, e não guarda nada.</string>
+    <string name="journal_screen_use_grant_action">Abrir Acesso ao uso</string>
     <string name="bottom_nav_stats">Estatísticas</string>
     <string name="stats_title">Estatísticas</string>
     <string name="stats_summary_title">Resumo do dia</string>

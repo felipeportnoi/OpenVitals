@@ -4566,6 +4566,9 @@
     <string name="journal_impact_detail">With: %1$d%% (%2$d days) · Without: %3$d%% (%4$d days)</string>
     <string name="journal_impact_needs_days">Needs more days: %1$d with, %2$d without, at least %3$d each.</string>
     <string name="journal_disclaimer">A difference here is a pattern in your own days, not proof of cause: other things change on the same days. Recovery here leaves out strain, so it can sit a few points from the Today tab.</string>
+    <string name="journal_source_detected_screen">From this phone\'s screen use · tap to correct</string>
+    <string name="journal_screen_use_grant">To mark screen use before bed by itself, allow Usage access for Be Healthy. It adds up the minutes the screen was on in the hour before you fall asleep (%1$d or more counts as yes), on this phone only, and keeps nothing.</string>
+    <string name="journal_screen_use_grant_action">Open Usage access</string>
     <string name="bottom_nav_stats">Stats</string>
     <string name="stats_title">Statistics</string>
     <string name="stats_summary_title">Day summary</string>

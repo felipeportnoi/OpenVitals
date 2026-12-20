@@ -14,12 +14,13 @@ import kotlin.math.roundToInt
 /**
  * One question about a day. [storageKey] is what the database and a sync
  * hold, so it never changes once shipped. A [detectable] factor is answered
- * from Health Connect until the user answers it by hand.
+ * from Health Connect (or, for [NIGHT_SCREEN], the phone's screen use once
+ * Usage access is granted) until the user answers it by hand.
  */
 enum class JournalFactor(val storageKey: String, val detectable: Boolean) {
     WORKOUT("workout", detectable = true),
     LATE_CAFFEINE("late_caffeine", detectable = true),
-    NIGHT_SCREEN("night_screen", detectable = false),
+    NIGHT_SCREEN("night_screen", detectable = true),
     ALCOHOL("alcohol", detectable = false),
     ;
 
@@ -53,12 +54,15 @@ val LateCaffeineFrom: LocalTime = LocalTime.of(14, 0)
  * factors on each day: a workout when a session starts that day, otherwise
  * none; late caffeine when a drink is logged from [LateCaffeineFrom] on, no
  * late caffeine when drinks are logged only earlier, and nothing when none
- * is logged, since most people do not log their coffee.
+ * is logged, since most people do not log their coffee; a screen night from
+ * [nightScreenMinutes] (see [nightScreenMinutesByEvening]), and nothing for
+ * a day missing from it.
  */
 fun detectJournalFactors(
     workoutStarts: List<Instant>,
     caffeineTimes: List<Instant>,
     zone: ZoneId,
+    nightScreenMinutes: Map<LocalDate, Long> = emptyMap(),
 ): (LocalDate, JournalFactor) -> Boolean? {
     val workoutDays = workoutStarts.map { it.atZone(zone).toLocalDate() }.toSet()
     val caffeineByDay = caffeineTimes.groupBy({ it.atZone(zone).toLocalDate() }) { it.atZone(zone).toLocalTime() }
@@ -66,7 +70,8 @@ fun detectJournalFactors(
         when (factor) {
             JournalFactor.WORKOUT -> date in workoutDays
             JournalFactor.LATE_CAFFEINE -> caffeineByDay[date]?.any { !it.isBefore(LateCaffeineFrom) }
-            JournalFactor.NIGHT_SCREEN, JournalFactor.ALCOHOL -> null
+            JournalFactor.NIGHT_SCREEN -> nightScreenMinutes[date]?.let(::isNightScreen)
+            JournalFactor.ALCOHOL -> null
         }
     }
 }

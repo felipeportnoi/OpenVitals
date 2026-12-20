@@ -20,6 +20,8 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.daily.JournalFactor
 import tech.mmarca.openvitals.domain.daily.JournalImpact
 import tech.mmarca.openvitals.domain.daily.JournalSource
+import tech.mmarca.openvitals.domain.daily.NightScreenMinutes
+import tech.mmarca.openvitals.ui.components.InlineGrantPrompt
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -68,6 +70,7 @@ private fun JournalQuestionRow(row: JournalRow, onAnswer: (JournalFactor, Boolea
                     when {
                         value == null -> R.string.journal_source_unanswered
                         manual -> R.string.journal_source_manual
+                        row.factor == JournalFactor.NIGHT_SCREEN -> R.string.journal_source_detected_screen
                         else -> R.string.journal_source_detected
                     },
                 ),
@@ -84,6 +87,19 @@ private fun JournalQuestionRow(row: JournalRow, onAnswer: (JournalFactor, Boolea
                 label = { Text(stringResource(label)) },
             )
         }
+    }
+}
+
+/** Usage access is missing: the screen before bed stays a question until the user allows it. */
+@Composable
+internal fun ScreenUseGrantCard(onGrant: () -> Unit, modifier: Modifier = Modifier) {
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+        InlineGrantPrompt(
+            message = stringResource(R.string.journal_screen_use_grant, NightScreenMinutes.toInt()),
+            actionLabel = stringResource(R.string.journal_screen_use_grant_action),
+            onGrant = onGrant,
+            modifier = Modifier.padding(Spacing.lg),
+        )
     }
 }
 
