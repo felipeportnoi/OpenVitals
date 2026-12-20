@@ -53,6 +53,8 @@ fun MetricDetailScaffold(
     periodOverride: (DatePeriod) -> DatePeriod = { it },
     periodTitle: @Composable ((DatePeriod) -> String)? = null,
     showTimeRangeSelector: Boolean = true,
+    /** The ranges the selector offers. */
+    availableRanges: List<TimeRange> = TimeRange.entries,
     syncPaused: Boolean = false,
     sectionListState: MetricDetailSectionListState? = null,
     headerItems: LazyListScope.() -> Unit = {},
@@ -133,6 +135,7 @@ fun MetricDetailScaffold(
                             selected = selectedRange,
                             onSelect = onSelectRange,
                             modifier = Modifier.padding(vertical = 8.dp),
+                            ranges = availableRanges,
                         )
                     }
                 }

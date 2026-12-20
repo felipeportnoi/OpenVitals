@@ -4498,4 +4498,12 @@
     <string name="today_sleep_consistency_missing">Needs 3 nights</string>
     <string name="today_sleep_missing">No sleep recorded for last night</string>
     <string name="today_disclaimer">Recovery, strain and sleep are estimates made on this phone from Health Connect data. Not medical advice.</string>
+    <string name="bottom_nav_trends">Trends</string>
+    <string name="trends_title">Trends</string>
+    <string name="trends_average_percent">Avg %1$d%%</string>
+    <string name="trends_average_value">Avg %1$s</string>
+    <string name="trends_sleep_hours">Hours asleep</string>
+    <string name="trends_averages_title">Period averages</string>
+    <string name="trends_recovery_days">Recovery days</string>
+    <string name="trends_recovery_days_value">%1$d green · %2$d yellow · %3$d red</string>
 </resources>

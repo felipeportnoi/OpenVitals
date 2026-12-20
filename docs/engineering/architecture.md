@@ -450,13 +450,20 @@ The start destination and the first bottom-navigation tab. It shows three rings 
 - Strain: minutes in the five heart rate zones (`HeartRateZones`, on the user's own limits or the body profile's basis), weighted 0-1-2-3-4 by zone and squashed onto 0-21.
 - Sleep: the need is the sleep goal plus up to 45 minutes for the day before's strain plus a third of the last three nights' shortfall (at most 90 minutes); the card adds the stages and a 0-100 consistency from the spread of the last seven bedtimes and wake times.
 
-The formulas are in `:domain`, package `domain/daily` (`DailyRings.kt`, `DailySleep.kt`), not in `health-calculations`: this fork cannot push to that repository. Nothing else computes these numbers, so there is still one copy of each; they move into the submodule unchanged once the fork carries its own copy of it. The constants are app heuristics, not a validated model.
+The formulas are in `:domain`, package `domain/daily` (`DailyRings.kt`, `DailySleep.kt`, and `DailyRingsSeries.kt`, which runs them over a list of days for this screen and the trends), not in `health-calculations`: this fork cannot push to that repository. Nothing else computes these numbers, so there is still one copy of each; they move into the submodule unchanged once the fork carries its own copy of it. The constants are app heuristics, not a validated model.
 
 Current files:
 
 - [`features/today/TodayViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayViewModel.kt): reads the dashboard day (sleep, resting heart rate, HRV and their baselines), the heart rate of the day and the day before, and the last eight days' sleep sessions
 - [`features/today/TodayDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayDisplayState.kt): `buildTodayDisplay`, the pure step from those reads to the rings
+- [`features/today/DailyRingSources.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/DailyRingSources.kt): the reads and settings Today and the trends share (heart rate, sleep sessions, zones, sleep goal)
 - [`features/today/TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt), [`TodayRings.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayRings.kt), [`TodayCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayCards.kt)
+
+### Trends (second tab)
+
+Recovery, strain and sleep day by day over a week or a month, with the period's averages and its count of green, yellow and red days. It is a period screen on `MetricDetailScaffold` and the shared `MetricBarChart`, offering only `WEEK` and `MONTH` (the scaffold's `availableRanges`): a year of heart rate samples is too much to read for strain. The days come from the same `calculateDayRings` as Today; resting heart rate and HRV are each day's daily values against the median of the 28 days before, the dashboard's baseline rule, read once for the period (`loadDailyRestingHR`, `loadDailyHRV`). Today's HRV comes from the dashboard's overnight read, so one day's recovery can differ slightly between the two screens.
+
+Current files: [`features/trends/TrendsViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/trends/TrendsViewModel.kt), [`TrendsDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/trends/TrendsDisplayState.kt), [`TrendsScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/trends/TrendsScreen.kt).
 
 ### Dashboard
 

@@ -7,6 +7,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.DonutLarge
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -50,6 +51,8 @@ import tech.mmarca.openvitals.features.caffeine.CaffeineViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardScreen
 import tech.mmarca.openvitals.features.today.TodayScreen
 import tech.mmarca.openvitals.features.today.TodayViewModel
+import tech.mmarca.openvitals.features.trends.TrendsScreen
+import tech.mmarca.openvitals.features.trends.TrendsViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 import tech.mmarca.openvitals.features.heart.HeartViewModel
@@ -188,6 +191,11 @@ fun AppNavigation(
                 icon = Icons.Outlined.DonutLarge,
             ),
             OpenVitalsNavigationDestination(
+                route = Screen.Trends.route,
+                labelRes = R.string.bottom_nav_trends,
+                icon = Icons.Outlined.Insights,
+            ),
+            OpenVitalsNavigationDestination(
                 route = Screen.Dashboard.route,
                 labelRes = R.string.bottom_nav_dashboard,
                 icon = Icons.Outlined.Dashboard,
@@ -197,6 +205,7 @@ fun AppNavigation(
     val topLevelRoutes = remember {
         setOf(
             Screen.Today.route,
+            Screen.Trends.route,
             Screen.Dashboard.route,
         )
     }
@@ -317,7 +326,7 @@ fun AppNavigation(
                     )
                 }
             }
-            if (currentRoute == Screen.Dashboard.route || currentRoute == Screen.Today.route) {
+            if (currentRoute in topLevelRoutes) {
                 OpenVitalsIconButton(
                     onClick = {
                         navController.navigate(Screen.Achievements.route) {
@@ -378,6 +387,14 @@ fun AppNavigation(
                         navController.navigate(dashboardTileDestination(DashboardWidgetId.CARDIO_LOAD, date))
                     },
                     onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
+                )
+            }
+
+            composable(Screen.Trends.route) {
+                TrendsScreen(
+                    viewModel = hiltViewModel<TrendsViewModel>(),
+                    unitFormatter = unitFormatter,
+                    dateTimeFormatterProvider = dateTimeFormatterProvider,
                 )
             }
 

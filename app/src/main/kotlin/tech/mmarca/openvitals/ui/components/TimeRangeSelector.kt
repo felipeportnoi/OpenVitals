@@ -23,6 +23,8 @@ fun TimeRangeSelector(
     selected: TimeRange,
     onSelect: (TimeRange) -> Unit,
     modifier: Modifier = Modifier,
+    /** The ranges offered; a screen that cannot serve one leaves it out. */
+    ranges: List<TimeRange> = TimeRange.entries,
 ) {
     Row(
         modifier = modifier
@@ -32,7 +34,7 @@ fun TimeRangeSelector(
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        TimeRange.entries.forEach { range ->
+        ranges.forEach { range ->
             val isSelected = range == selected
             OpenVitalsSurface(
                 modifier = Modifier

@@ -2,21 +2,16 @@ package tech.mmarca.openvitals.features.today
 
 import androidx.compose.runtime.Immutable
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import tech.mmarca.healthcalculations.insights.HeartRateZones
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.domain.daily.DailySleepSummary
-import tech.mmarca.openvitals.domain.daily.RecoveryInputs
+import tech.mmarca.openvitals.domain.daily.DayVitals
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.domain.daily.StrainScore
-import tech.mmarca.openvitals.domain.daily.calculateRecovery
-import tech.mmarca.openvitals.domain.daily.calculateStrain
-import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
+import tech.mmarca.openvitals.domain.daily.calculateDayRings
 import tech.mmarca.openvitals.domain.daily.optimalStrainRange
-import tech.mmarca.openvitals.domain.daily.summarizeSleep
 import tech.mmarca.openvitals.domain.model.DashboardData
 
 /** Why the strain ring is empty. */
@@ -60,59 +55,34 @@ data class TodayInputs(
  * day before's strain adds to tonight's sleep need.
  */
 fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
-    val dayStart = inputs.date.atStartOfDay(inputs.zone).toInstant()
-    val dayEnd = inputs.date.plusDays(1).atStartOfDay(inputs.zone).toInstant()
-    val previousStart = inputs.date.minusDays(1).atStartOfDay(inputs.zone).toInstant()
-
-    val strain = inputs.zoneLowerBpm?.let { bounds -> strainBetween(inputs.heartRate, bounds, dayStart, dayEnd) }
-    val previousStrain = inputs.zoneLowerBpm?.let { bounds ->
-        strainBetween(inputs.heartRate, bounds, previousStart, dayStart)
-    }
-
-    val nights = mainSleepPerNight(inputs.sleepSessions, inputs.zone)
-    val lastNight = nights[inputs.date]
-    val earlierNights = nights.filterKeys { it.isBefore(inputs.date) }.values.toList()
-    val sleep = summarizeSleep(
-        lastNight = lastNight,
-        earlierNights = earlierNights,
-        baselineNeed = inputs.sleepGoal,
-        previousDayStrain = previousStrain?.strain,
-        zone = inputs.zone,
-    )
-
     val data = inputs.data
     val restingHeartRate = data.restingHeartRateBpm.takeIf { it > 0 }
-    val recovery = calculateRecovery(
-        RecoveryInputs(
-            hrvRmssdMs = data.hrvRmssdMs,
-            hrvBaselineRmssdMs = data.hrvBaselineRmssdMs,
-            restingHeartRateBpm = restingHeartRate,
-            restingHeartRateBaselineBpm = data.restingHeartRateBaselineBpm,
-            sleepPerformance = sleep?.performance,
-        ),
+    val vitals = DayVitals(
+        restingHeartRateBpm = restingHeartRate,
+        restingHeartRateBaselineBpm = data.restingHeartRateBaselineBpm,
+        hrvRmssdMs = data.hrvRmssdMs,
+        hrvBaselineRmssdMs = data.hrvBaselineRmssdMs,
     )
-    val samplesToday = inputs.heartRate.count { !it.time.isBefore(dayStart) && it.time.isBefore(dayEnd) }
+    val day = calculateDayRings(
+        dates = listOf(inputs.date),
+        vitals = { vitals },
+        heartRate = inputs.heartRate,
+        zoneLowerBpm = inputs.zoneLowerBpm,
+        sleepSessions = inputs.sleepSessions,
+        sleepGoal = inputs.sleepGoal,
+        zone = inputs.zone,
+    ).single()
     return TodayDisplay(
-        recovery = recovery,
+        recovery = day.recovery,
         hrvRmssdMs = data.hrvRmssdMs,
         restingHeartRateBpm = restingHeartRate,
-        strain = strain?.takeIf { samplesToday >= 2 },
+        strain = day.strain,
         strainGap = when {
-            samplesToday < 2 -> StrainGap.NO_HEART_RATE
+            day.heartRateSampleCount < 2 -> StrainGap.NO_HEART_RATE
             inputs.zoneLowerBpm == null -> StrainGap.NO_ZONES
             else -> null
         },
-        optimalStrain = recovery?.let { optimalStrainRange(it.band) },
-        sleep = sleep,
+        optimalStrain = day.recovery?.let { optimalStrainRange(it.band) },
+        sleep = day.sleep,
     )
-}
-
-private fun strainBetween(
-    samples: List<HeartRateSample>,
-    lowerBpm: List<Int>,
-    start: Instant,
-    end: Instant,
-): StrainScore {
-    val window = samples.filter { !it.time.isBefore(start) && it.time.isBefore(end) }
-    return calculateStrain(HeartRateZones.timeInZones(window, lowerBpm))
 }

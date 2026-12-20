@@ -4,10 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -16,19 +13,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
-import tech.mmarca.healthcalculations.insights.HeartRateZoneBasis
-import tech.mmarca.healthcalculations.insights.HeartRateZones
-import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
-import tech.mmarca.openvitals.data.repository.contract.BodyEnergyCalibrationPreferences
-import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
-import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
-import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
-import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
@@ -50,13 +39,9 @@ data class TodayUiState(
 @HiltViewModel
 class TodayViewModel @Inject constructor(
     private val loadDashboardDayUseCase: LoadDashboardDayUseCase,
-    private val heartRepository: HeartRepository,
-    private val sleepRepository: SleepRepository,
+    private val ringSources: DailyRingSources,
     private val periodPreferences: PeriodPreferences,
     private val sleepWindowPreferences: SleepWindowPreferences,
-    private val dailyGoalPreferences: DailyGoalPreferences,
-    private val bodyProfilePreferences: BodyProfilePreferences,
-    private val calibrationPreferences: BodyEnergyCalibrationPreferences,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TodayUiState())
@@ -118,10 +103,6 @@ class TodayViewModel @Inject constructor(
     }
 
     private suspend fun loadDisplay(date: LocalDate): TodayDisplay = coroutineScope {
-        val zone = ZoneId.systemDefault()
-        val dayEnd = minOf(date.plusDays(1).atStartOfDay(zone).toInstant(), Instant.now())
-        val previousStart = date.minusDays(1).atStartOfDay(zone).toInstant()
-
         val data = async {
             loadDashboardDayUseCase(
                 DashboardQuery(
@@ -133,44 +114,23 @@ class TodayViewModel @Inject constructor(
                 ),
             )
         }
-        val heartRate = async { heartRepository.loadHeartRateSamples(previousStart, dayEnd) }
-        val sleepSessions = async {
-            sleepRepository.loadSleepSessions(date.minusDays(SleepHistoryDays), date)
-        }
-        val observedMax = async {
-            runCatching { heartRepository.loadMaxHeartRate(dayEnd.minus(ObservedMaxWindow), dayEnd) }.getOrNull()
-        }
-
+        val reads = async { ringSources.load(date, date) }
         val dayData = data.await()
-        val zoneLowerBpm = zoneLowerBounds(
-            observedMaxBpm = observedMax.await()?.toInt(),
-            nightRestingBpm = dayData.restingHeartRateBpm.takeIf { it > 0 }?.toInt(),
-        )
+        val ringReads = reads.await()
         val inputs = TodayInputs(
             date = date,
             data = dayData,
-            heartRate = heartRate.await(),
-            sleepSessions = sleepSessions.await(),
-            zoneLowerBpm = zoneLowerBpm,
-            sleepGoal = Duration.ofMinutes(
-                (dailyGoalPreferences.dailyGoalFor(MetricDailyGoalKey.SLEEP_HOURS) * 60.0).toLong(),
+            heartRate = ringReads.heartRate,
+            sleepSessions = ringReads.sleepSessions,
+            zoneLowerBpm = ringSources.zoneLowerBounds(
+                observedMaxBpm = ringReads.observedMaxBpm,
+                nightRestingBpm = dayData.restingHeartRateBpm.takeIf { it > 0 }?.toInt(),
             ),
-            zone = zone,
+            sleepGoal = ringReads.sleepGoal,
+            zone = ringReads.zone,
         )
         // Each pass over the heart rate walks every sample of two days.
         withContext(Dispatchers.Default) { buildTodayDisplay(inputs) }
-    }
-
-    /** The user's own limits when set, else the zones of the body profile, as the workout screen places them. */
-    private fun zoneLowerBounds(observedMaxBpm: Int?, nightRestingBpm: Int?): List<Int>? {
-        val calibration = calibrationPreferences.bodyEnergyCalibration()
-        val manual = calibration.manualZoneThresholdsBpm.takeIf { calibration.useManualZones }
-        val basis = HeartRateZoneBasis.of(
-            bodyProfilePreferences.bodyProfile(),
-            observedMaxBpm = observedMaxBpm,
-            nightRestingBpm = nightRestingBpm,
-        )
-        return HeartRateZones.boundsOf(manual, basis)?.lowerBpm
     }
 }
 
@@ -179,9 +139,3 @@ private val TodayMetrics = setOf(
     DashboardMetric.RESTING_HEART_RATE,
     DashboardMetric.HRV,
 )
-
-/** Nights before the last one read for the sleep debt and consistency. */
-private const val SleepHistoryDays = 7L
-
-/** How far back the observed maximum heart rate is looked for. */
-private val ObservedMaxWindow: Duration = Duration.ofDays(365)
