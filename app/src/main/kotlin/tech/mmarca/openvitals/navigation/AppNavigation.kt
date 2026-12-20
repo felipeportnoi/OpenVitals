@@ -6,9 +6,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DonutLarge
-import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -54,6 +55,10 @@ import tech.mmarca.openvitals.features.today.TodayScreen
 import tech.mmarca.openvitals.features.today.TodayViewModel
 import tech.mmarca.openvitals.features.journal.JournalScreen
 import tech.mmarca.openvitals.features.stats.StatsScreen
+import tech.mmarca.openvitals.features.areas.AreaNavigation
+import tech.mmarca.openvitals.features.areas.AreaScreen
+import tech.mmarca.openvitals.features.areas.AreaTab
+import tech.mmarca.openvitals.features.areas.AreaViewModel
 import tech.mmarca.openvitals.features.journal.JournalViewModel
 import tech.mmarca.openvitals.features.trends.TrendsScreen
 import tech.mmarca.openvitals.features.trends.TrendsViewModel
@@ -195,28 +200,34 @@ fun AppNavigation(
                 icon = Icons.Outlined.DonutLarge,
             ),
             OpenVitalsNavigationDestination(
-                route = Screen.Trends.route,
-                labelRes = R.string.bottom_nav_trends,
-                icon = Icons.Outlined.Insights,
+                route = Screen.AreaSleep.route,
+                labelRes = R.string.bottom_nav_area_sleep,
+                icon = Icons.Outlined.Bedtime,
             ),
             OpenVitalsNavigationDestination(
-                route = Screen.Journal.route,
-                labelRes = R.string.bottom_nav_journal,
-                icon = Icons.Outlined.EditNote,
+                route = Screen.AreaHeart.route,
+                labelRes = R.string.bottom_nav_area_heart,
+                icon = Icons.Outlined.FavoriteBorder,
             ),
             OpenVitalsNavigationDestination(
-                route = Screen.Stats.route,
-                labelRes = R.string.bottom_nav_stats,
-                icon = Icons.Outlined.BarChart,
+                route = Screen.AreaActivity.route,
+                labelRes = R.string.bottom_nav_area_activity,
+                icon = Icons.AutoMirrored.Outlined.DirectionsRun,
+            ),
+            OpenVitalsNavigationDestination(
+                route = Screen.AreaBody.route,
+                labelRes = R.string.bottom_nav_area_body,
+                icon = Icons.Outlined.MonitorWeight,
             ),
         )
     }
     val topLevelRoutes = remember {
         setOf(
             Screen.Today.route,
-            Screen.Trends.route,
-            Screen.Journal.route,
-            Screen.Stats.route,
+            Screen.AreaSleep.route,
+            Screen.AreaHeart.route,
+            Screen.AreaActivity.route,
+            Screen.AreaBody.route,
         )
     }
     val isActivityEntryRoute =
@@ -398,6 +409,24 @@ fun AppNavigation(
                     },
                     onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
                 )
+            }
+
+            val areaNavigation = AreaNavigation(
+                onOpenMetric = { metric -> navController.navigate(dashboardTileDestination(metric, LocalDate.now())) },
+                onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
+                onOpenStats = { navController.navigate(Screen.Stats.route) },
+                onOpenTrends = { navController.navigate(Screen.Trends.route) },
+                onOpenJournal = { navController.navigate(Screen.Journal.route) },
+            )
+            AreaRoutes.forEach { (screen, tab) ->
+                composable(screen.route) {
+                    AreaScreen(
+                        tab = tab,
+                        viewModel = hiltViewModel<AreaViewModel>(key = tab.name),
+                        unitFormatter = unitFormatter,
+                        navigation = areaNavigation,
+                    )
+                }
             }
 
             composable(Screen.Trends.route) {
@@ -935,3 +964,10 @@ private fun metricTitleRes(metricId: DashboardWidgetId): Int =
         DashboardWidgetId.MEDICATIONS -> R.string.medications_title
     }
 
+/** Each area tab's route and the area it shows. */
+private val AreaRoutes: List<Pair<Screen, AreaTab>> = listOf(
+    Screen.AreaSleep to AreaTab.SLEEP,
+    Screen.AreaHeart to AreaTab.HEART_RECOVERY,
+    Screen.AreaActivity to AreaTab.ACTIVITY,
+    Screen.AreaBody to AreaTab.BODY_NUTRITION,
+)

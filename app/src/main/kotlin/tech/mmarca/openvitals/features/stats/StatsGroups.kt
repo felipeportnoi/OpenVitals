@@ -11,7 +11,7 @@ data class StatsGroup(
 )
 
 /**
- * Every metric the app shows, grouped. The main tabs keep only recovery, strain and sleep; the
+ * Every metric the app shows, grouped. The area tabs keep only the main metrics; the
  * rest is here. Each dashboard tile is in exactly one group, but for the watch tile (device
  * state, not a metric) and the daily cardio load, which opens the same screen as the weekly one.
  */

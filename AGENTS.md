@@ -38,7 +38,7 @@ The codebase already has aligned period-based detail screens for:
 - activities
 - body
 
-The home tab is `features/today/`: recovery, strain and sleep as three rings (see "Today" in the architecture doc). Beside it are `features/trends/` (the rings over a week or a month) `features/journal/` (a day's habits beside the next morning's recovery) and `features/stats/` (every metric, grouped; the dashboard is its first entry, no longer a tab). Its formulas sit in `:domain` under `domain/daily` because this fork cannot push to `health-calculations`; that is the one deliberate exception to "One copy of each health calculation" below, and they move into the submodule once the fork has its own copy.
+The home tab is `features/today/`: recovery, strain and sleep as three rings (see "Today" in the architecture doc). Beside it are four area tabs from `features/areas/` (Sleep, Heart and recovery, Activity, Body and nutrition: each area's main metrics rated against the user's population on five levels). `features/trends/` (the rings over a week or a month), `features/journal/` (a day's habits beside the next morning's recovery) and `features/stats/` (every metric, grouped; the dashboard is its first entry) are no longer tabs: the area screens link to them. Its formulas sit in `:domain` under `domain/daily` because this fork cannot push to `health-calculations`; that is the one deliberate exception to "One copy of each health calculation" below, and they move into the submodule once the fork has its own copy.
 
 The global Browse feature has been removed. Entries and sessions should be browsable from the relevant dashboard widget/detail screen instead of through a standalone app destination.
 

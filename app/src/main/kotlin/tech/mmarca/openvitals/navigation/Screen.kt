@@ -103,8 +103,14 @@ sealed class Screen(
     /** The journal tab: a day's habits beside the next morning's recovery. */
     data object Journal : Screen("journal", R.string.journal_title)
 
-    /** The statistics tab: every metric, grouped, each opening its detail screen. */
+    /** Every metric, grouped, each opening its detail screen. Reached from the area tabs. */
     data object Stats : Screen("stats", R.string.stats_title)
+
+    /** The area tabs: an area's main metrics against the user's population. */
+    data object AreaSleep : Screen("area/sleep", R.string.area_sleep_title)
+    data object AreaHeart : Screen("area/heart", R.string.area_heart_title)
+    data object AreaActivity : Screen("area/activity", R.string.area_activity_title)
+    data object AreaBody : Screen("area/body", R.string.area_body_title)
     data object StressDetails : Screen("daily_readiness/stress/{$STRESS_DATE_ARG}", R.string.screen_stress_tracking) {
         fun createRoute(date: String): String = "daily_readiness/stress/${Uri.encode(date)}"
     }
@@ -344,6 +350,10 @@ sealed class Screen(
                 Trends,
                 Journal,
                 Stats,
+                AreaSleep,
+                AreaHeart,
+                AreaActivity,
+                AreaBody,
                 StressDetails,
                 BodyEnergyDetails,
                 TrainingReadinessDetails,

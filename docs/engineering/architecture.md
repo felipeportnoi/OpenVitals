@@ -460,19 +460,25 @@ Current files:
 - [`features/today/DailyRingSources.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/DailyRingSources.kt): the reads and settings Today and the trends share (heart rate, sleep sessions, zones, sleep goal)
 - [`features/today/TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt), [`TodayRings.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayRings.kt), [`TodayCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayCards.kt)
 
-### Trends (second tab)
+### Area tabs (Sleep, Heart, Activity, Body)
+
+The bottom bar is Today and four area tabs: Sleep, Heart and recovery, Activity, Body and nutrition. Each shows only the area's main metrics for today (at most four cards), each rated against the user's population (age from the body profile's birth year, and sex) on five levels, from very poor to excellent, with a scale bar and a one-line tip per side of the scale. The ratings come from `rateAgainstPopulation` in `domain/daily/PopulationNorms.kt`; a metric with no reference (HRV, sleep score, cardio load, intake) shows its figure alone, and one whose reference needs a missing age or sex asks for the body profile. A card opens the metric's detail screen through `dashboardTileDestination`. Every area ends with a row to Statistics; Heart and recovery also links Trends and Journal, which are no longer tabs.
+
+Current files: [`features/areas/AreaTab.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaTab.kt) (the tabs and their metrics), [`AreaDisplay.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaDisplay.kt) (`buildAreaDisplay`, the pure step), [`AreaViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaViewModel.kt) (one per tab, keyed by the tab), [`AreaScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaScreen.kt), [`AreaCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaCards.kt), [`AreaScale.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaScale.kt).
+
+### Trends (reached from Heart and recovery)
 
 Recovery, strain and sleep day by day over a week or a month, with the period's averages and its count of green, yellow and red days. It is a period screen on `MetricDetailScaffold` and the shared `MetricBarChart`, offering only `WEEK` and `MONTH` (the scaffold's `availableRanges`): a year of heart rate samples is too much to read for strain. The days come from the same `calculateDayRings` as Today; resting heart rate and HRV are each day's daily values against the median of the 28 days before, the dashboard's baseline rule, read once for the period (`loadDailyRestingHR`, `loadDailyHRV`). Today's HRV comes from the dashboard's overnight read, so one day's recovery can differ slightly between the two screens.
 
 Current files: [`features/trends/TrendsViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/trends/TrendsViewModel.kt), [`TrendsDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/trends/TrendsDisplayState.kt), [`TrendsScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/trends/TrendsScreen.kt).
 
-### Journal (third tab)
+### Journal (reached from Heart and recovery)
 
 A few yes/no questions about a day (a workout, caffeine after 2 pm, a screen in the hour before bed, alcohol), and, over the last 90 days, how the next morning's recovery differs between days with and without each. A day's habits show in the night that follows it, so a day is set against the recovery of the day after. A difference shows once each side has three days. Workouts (a session starting that day) and late caffeine (a drink logged from 2 pm; nothing logged means unknown, not none) come from Health Connect until the user answers by hand; tapping an answer given by hand again takes it back. A missing grant for workouts or nutrition only means nothing is detected. Recovery here is `calculateDayRings` without heart rate samples, since months of them are too many to read, so a night's need has no strain extra and a day can sit a few points from Today. The rules live in `domain/daily/Journal.kt`; the answers in `journal_answers`.
 
 Current files: [`features/journal/JournalViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalViewModel.kt), [`JournalDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalDisplayState.kt), [`JournalCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalCards.kt), [`JournalScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalScreen.kt).
 
-### Statistics (fourth tab)
+### Statistics (reached from every area tab)
 
 The bottom navigation is Today, Trends, Journal and Statistics: the main tabs keep only recovery, strain and sleep. The statistics tab lists every metric in groups (sleep and recovery, activity and training, heart and vitals, body, nutrition and hydration, mind and health), each row opening the metric's own detail screen through `dashboardTileDestination`. Its first entry is the day summary, the customizable dashboard below, which is now a pushed screen with a back arrow rather than a tab. `StatsGroups` holds the groups; `StatsGroupsTest` fails when a new dashboard tile is in no group, so a tile is placed or left out on purpose (`StatsExcludedWidgets`: the watch tile, and the daily cardio load, which opens the weekly one's screen).
 
