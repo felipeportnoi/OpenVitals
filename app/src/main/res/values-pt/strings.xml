@@ -3368,6 +3368,25 @@
     <string name="food_catalog_section_desserts">Doces e sobremesas</string>
     <string name="food_catalog_section_other">Outros alimentos</string>
     <string name="food_new_food_action">Novo alimento</string>
+    <string name="food_paste_action">Colar do Claude</string>
+    <string name="food_paste_title">Colar do Claude</string>
+    <string name="food_paste_help">Copie as instruções, envie ao Claude com o que você comeu e cole a resposta dele aqui. Cada linha vira um registro.</string>
+    <string name="food_paste_copy_prompt">Copiar instruções para o Claude</string>
+    <string name="food_paste_prompt_copied">Instruções copiadas</string>
+    <string name="food_paste_field">Resposta do Claude</string>
+    <string name="food_paste_total">Total: %1$s</string>
+    <string name="food_paste_macros">%1$s · P %2$s g · C %3$s g · G %4$s g</string>
+    <string name="food_paste_prompt">Vou te dizer o que comi. Estime a porção e os macros de cada alimento e responda SOMENTE com uma linha por alimento, exatamente neste formato, sem nenhum outro texto:\n%1$s\nUse gramas, kcal para energia, P para proteína, C para carboidratos e G para gordura. Não adicione linha de total.\n\nO que eu comi:</string>
+    <plurals name="food_paste_save">
+        <item quantity="one">Salvar %1$d item</item>
+        <item quantity="many">Salvar %1$d itens</item>
+        <item quantity="other">Salvar %1$d itens</item>
+    </plurals>
+    <plurals name="food_paste_skipped">
+        <item quantity="one">%1$d linha não pôde ser lida</item>
+        <item quantity="many">%1$d linhas não puderam ser lidas</item>
+        <item quantity="other">%1$d linhas não puderam ser lidas</item>
+    </plurals>
     <string name="food_new_food_title">Novo alimento</string>
     <string name="food_edit_food_title">Editar alimento</string>
     <string name="food_log_food_title">Registrar %1$s</string>

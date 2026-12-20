@@ -1348,6 +1348,23 @@
     <string name="food_catalog_section_desserts">Sweets and desserts</string>
     <string name="food_catalog_section_other">Other foods</string>
     <string name="food_new_food_action">New food</string>
+    <string name="food_paste_action">Paste from Claude</string>
+    <string name="food_paste_title">Paste from Claude</string>
+    <string name="food_paste_help">Copy the instructions, send them to Claude with what you ate, then paste Claude\'s reply here. Each line becomes one entry.</string>
+    <string name="food_paste_copy_prompt">Copy instructions for Claude</string>
+    <string name="food_paste_prompt_copied">Instructions copied</string>
+    <string name="food_paste_field">Claude\'s reply</string>
+    <string name="food_paste_total">Total: %1$s</string>
+    <string name="food_paste_macros">%1$s · P %2$s g · C %3$s g · F %4$s g</string>
+    <string name="food_paste_prompt">I will tell you what I ate. Estimate the portion and the macros of each food and answer ONLY with one line per food, in exactly this format, with no other text:\n%1$s\nUse grams, kcal for energy, P for protein, C for carbohydrates and G for fat. Do not add a total line.\n\nWhat I ate:</string>
+    <plurals name="food_paste_save">
+        <item quantity="one">Save %1$d item</item>
+        <item quantity="other">Save %1$d items</item>
+    </plurals>
+    <plurals name="food_paste_skipped">
+        <item quantity="one">%1$d line could not be read</item>
+        <item quantity="other">%1$d lines could not be read</item>
+    </plurals>
     <string name="food_new_food_title">New food</string>
     <string name="food_edit_food_title">Edit food</string>
     <string name="food_log_food_title">Log %1$s</string>

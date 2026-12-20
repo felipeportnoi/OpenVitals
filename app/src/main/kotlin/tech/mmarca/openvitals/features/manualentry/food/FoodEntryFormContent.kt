@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.LunchDining
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -41,6 +42,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.resolve
+import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.CustomFood
 import tech.mmarca.openvitals.domain.model.FoodCategory
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
@@ -49,6 +51,7 @@ import tech.mmarca.openvitals.features.manualentry.ManualEntryWritePermissionCal
 import tech.mmarca.openvitals.ui.components.AccentIconChip
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsSurface
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.NutritionColor
@@ -75,9 +78,11 @@ internal fun FoodTracker(
     onDeleteCustomFood: (CustomFood) -> Unit,
     onRequestWritePermission: () -> Unit,
     modifier: Modifier = Modifier,
+    onLogPastedItems: (List<PastedMealItem>, Instant) -> Unit = { _, _ -> },
 ) {
     val canInteract = !state.isSavingEntry && !state.isCheckingPermission
     var addingNewFood by remember { mutableStateOf(false) }
+    var pastingMeal by remember { mutableStateOf(false) }
     var editingFood by remember { mutableStateOf<CustomFood?>(null) }
     var loggingFood by remember { mutableStateOf<CustomFood?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -95,6 +100,7 @@ internal fun FoodTracker(
                 unitFormatter = unitFormatter,
                 canInteract = canInteract,
                 onNewFood = { addingNewFood = true },
+                onPasteMeal = { pastingMeal = true },
                 onRequestWritePermission = onRequestWritePermission,
             )
         }
@@ -135,6 +141,17 @@ internal fun FoodTracker(
         }
     }
 
+    if (pastingMeal) {
+        FoodPasteDialog(
+            unitFormatter = unitFormatter,
+            enabled = !state.isSavingEntry,
+            onDismiss = { pastingMeal = false },
+            onSave = { items, entryTime ->
+                pastingMeal = false
+                onLogPastedItems(items, entryTime)
+            },
+        )
+    }
     if (addingNewFood) {
         FoodDialog(
             titleRes = R.string.food_new_food_title,
@@ -184,6 +201,7 @@ private fun FoodTrackerCard(
     unitFormatter: UnitFormatter,
     canInteract: Boolean,
     onNewFood: () -> Unit,
+    onPasteMeal: () -> Unit,
     onRequestWritePermission: () -> Unit,
 ) {
     OpenVitalsCard(
@@ -232,6 +250,24 @@ private fun FoodTrackerCard(
                 )
                 Text(
                     text = stringResource(R.string.food_new_food_action),
+                    modifier = Modifier.padding(start = FoodRowGap),
+                )
+            }
+
+            OpenVitalsOutlinedButton(
+                onClick = onPasteMeal,
+                enabled = canInteract && state.canWrite,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("food_paste_meal"),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentPaste,
+                    contentDescription = null,
+                    modifier = Modifier.size(FoodActionIconSize),
+                )
+                Text(
+                    text = stringResource(R.string.food_paste_action),
                     modifier = Modifier.padding(start = FoodRowGap),
                 )
             }
