@@ -299,6 +299,12 @@ out. `scripts/ci-submodule-pointers.sh` checks every submodule and is a job of t
 (`submodule-pointers` in `verify.yml`), so a pull request that points at an unmerged library
 branch stays red until the library is merged.
 
+## Fork APK (Obtainium)
+
+This fork publishes its own APK from `.github/workflows/fork-apk.yml`: every push to `main` or to a `claude/**` branch builds the release type as `tech.mmarca.openvitals.fork` (the `OPENVITALS_RELEASE_APPLICATION_ID_SUFFIX` environment variable, so it installs beside the upstream app), with version code `baseVersionCode + run number` and version name `<baseVersionName>-fork.<run number>`, and publishes it as the GitHub release `fork-<run number>`. Obtainium follows the repository's latest release.
+
+It signs with the fork's own key, from the repository secrets `FORK_KEYSTORE_BASE64` (the PKCS12 keystore, base64), `FORK_KEYSTORE_PASSWORD` and `FORK_KEY_ALIAS`; without them the job fails with that message. Keep a copy of the keystore: an APK signed with any other key cannot update the installed app. The job does not run on `Hale-MTU/OpenVitals`.
+
 ## Release Checklist
 
 For a versioned prerelease:

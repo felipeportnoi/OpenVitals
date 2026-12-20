@@ -1,0 +1,94 @@
+# The fork's own APK, for installing and updating through Obtainium.
+#
+# Every push to main or to a claude/** branch builds the release type, signed
+# with the fork's key, as tech.mmarca.openvitals.fork (so it installs beside the
+# upstream app), and publishes it as a GitHub release tagged fork-<run number>.
+# Obtainium follows this repository's latest release; no token is needed while
+# the repository is public.
+#
+# The key comes from three repository secrets (Settings > Secrets and
+# variables > Actions):
+#   FORK_KEYSTORE_BASE64   the PKCS12 keystore, base64
+#   FORK_KEYSTORE_PASSWORD its password (store and key share it)
+#   FORK_KEY_ALIAS         the key's alias
+# Every release must be signed with the same key, or Android refuses the update.
+name: fork-apk
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-apk
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  apk:
+    # Only on the fork: upstream has its own release pipeline.
+    if: github.repository != 'Hale-MTU/OpenVitals'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The OpenLink and health-calculations libraries are submodules the app builds from.
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-user-home" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Build the signed APK
+        env:
+          FORK_KEYSTORE_BASE64: ${{ secrets.FORK_KEYSTORE_BASE64 }}
+          FORK_KEYSTORE_PASSWORD: ${{ secrets.FORK_KEYSTORE_PASSWORD }}
+          FORK_KEY_ALIAS: ${{ secrets.FORK_KEY_ALIAS }}
+        run: |
+          set -eu
+          if [ -z "$FORK_KEYSTORE_BASE64" ] || [ -z "$FORK_KEYSTORE_PASSWORD" ] || [ -z "$FORK_KEY_ALIAS" ]; then
+            echo "::error::Add the FORK_KEYSTORE_BASE64, FORK_KEYSTORE_PASSWORD and FORK_KEY_ALIAS repository secrets."
+            exit 1
+          fi
+          # Outside the workspace, so the keystore never lands in an artifact.
+          keystore="$RUNNER_TEMP/fork-release.p12"
+          printf '%s' "$FORK_KEYSTORE_BASE64" | base64 -d > "$keystore"
+          export OPENVITALS_RELEASE_STORE_FILE="$keystore"
+          export OPENVITALS_RELEASE_STORE_PASSWORD="$FORK_KEYSTORE_PASSWORD"
+          export OPENVITALS_RELEASE_KEY_PASSWORD="$FORK_KEYSTORE_PASSWORD"
+          export OPENVITALS_RELEASE_KEY_ALIAS="$FORK_KEY_ALIAS"
+          export OPENVITALS_RELEASE_APPLICATION_ID_SUFFIX=".fork"
+          export OPENVITALS_APK_ABI_FILTERS="arm64-v8a,armeabi-v7a"
+          # Above every upstream code the base carries, and rising with each run.
+          base=$(sed -n 's/^val baseVersionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
+          base_name=$(sed -n 's/^val baseVersionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          test -n "$base" && test -n "$base_name"
+          export OPENVITALS_VERSION_CODE=$((base + GITHUB_RUN_NUMBER))
+          export OPENVITALS_VERSION_NAME="${base_name}-fork.${GITHUB_RUN_NUMBER}"
+          echo "VERSION_NAME=$OPENVITALS_VERSION_NAME" >> "$GITHUB_ENV"
+          scripts/ci-android-gradle.sh :app:assembleRelease
+          apk=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          test -n "$apk"
+          mkdir -p out
+          cp "$apk" "out/openvitals-fork-${OPENVITALS_VERSION_NAME}.apk"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag="fork-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" out/*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "OpenVitals fork $VERSION_NAME" \
+            --notes "Built from ${GITHUB_REF_NAME} at ${GITHUB_SHA}." \
+            --latest

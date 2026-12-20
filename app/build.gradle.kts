@@ -57,6 +57,11 @@ val apkAbiFilters = System.getenv("OPENVITALS_APK_ABI_FILTERS")
     ?.filter { it.isNotEmpty() }
     ?.toSet()
     ?: emptySet()
+// A fork's own builds install beside the upstream app: its release type takes this
+// suffix (".fork" in fork-apk.yml). Unset, the id is unchanged.
+val releaseApplicationIdSuffix = System.getenv("OPENVITALS_RELEASE_APPLICATION_ID_SUFFIX")
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
 val versionCodeOverride = providers.environmentVariable("OPENVITALS_VERSION_CODE")
     .map { it.toInt() }
 val versionNameOverride = providers.environmentVariable("OPENVITALS_VERSION_NAME")
@@ -156,6 +161,7 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            releaseApplicationIdSuffix?.let { applicationIdSuffix = it }
             isMinifyEnabled = true
             // Drop unused resources (the only dynamic lookup, getIdentifier in
             // ActivityRecordingFocusMode, targets the "android" package).
