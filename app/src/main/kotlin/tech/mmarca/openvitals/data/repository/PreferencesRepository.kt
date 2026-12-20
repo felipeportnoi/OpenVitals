@@ -33,6 +33,7 @@ import tech.mmarca.openvitals.domain.preferences.ActivityRecordingDashboardTempl
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.domain.preferences.ActivitySplitDistance
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
+import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
@@ -114,13 +115,14 @@ class PreferencesRepository @Inject constructor(
     private val _unitSystem = MutableStateFlow(_unitSystemPreference.value.resolve(systemUnitSystem::current))
     private val _unitOverrides = MutableStateFlow(readUnitOverrides())
     private val _appLanguage = MutableStateFlow(readAppLanguage())
-    private val _appThemeMode = MutableStateFlow(readAppThemeMode())
-    private val _dynamicColor = MutableStateFlow(readDynamicColor())
-    private val _chartAggregationMode = MutableStateFlow(readChartAggregationMode())
-    private val _bloodPressureGuideline = MutableStateFlow(readBloodPressureGuideline())
+    private val _appThemeMode = MutableStateFlow(readEnum(KEY_APP_THEME_MODE, AppThemeMode.SYSTEM))
+    private val _dynamicColor = MutableStateFlow(prefs.getBoolean(KEY_DYNAMIC_COLOR, false))
+    private val _appColorTheme = MutableStateFlow(AppColorTheme.fromStorageValue(prefs.getString(KEY_APP_COLOR_THEME, null)))
+    private val _chartAggregationMode = MutableStateFlow(readEnum(KEY_CHART_AGGREGATION_MODE, ChartAggregationMode.OFF))
+    private val _bloodPressureGuideline = MutableStateFlow(readEnum(KEY_BLOOD_PRESSURE_GUIDELINE, BloodPressureGuideline.ACC_AHA_2017))
     private val _homeWidgetRefreshInterval = MutableStateFlow(readHomeWidgetRefreshInterval())
     private val _sleepWindow = MutableStateFlow(readSleepWindow())
-    private val _activityWeekMode = MutableStateFlow(readActivityWeekMode())
+    private val _activityWeekMode = MutableStateFlow(readEnum(KEY_ACTIVITY_WEEK_MODE, ActivityWeekMode.MONDAY_TO_SUNDAY))
     private val _activitySplitDistanceMeters = MutableStateFlow(readActivitySplitDistanceMeters())
     private val _showOpenVitalsCalculatedCalories = MutableStateFlow(readShowOpenVitalsCalculatedCalories())
     private val _nutritionAverageBasis = MutableStateFlow(readNutritionAverageBasis())
@@ -138,6 +140,7 @@ class PreferencesRepository @Inject constructor(
     val appLanguageFlow: StateFlow<AppLanguage> = _appLanguage.asStateFlow()
     val appThemeModeFlow: StateFlow<AppThemeMode> = _appThemeMode.asStateFlow()
     val dynamicColorFlow: StateFlow<Boolean> = _dynamicColor.asStateFlow()
+    val appColorThemeFlow: StateFlow<AppColorTheme> = _appColorTheme.asStateFlow()
     val chartAggregationModeFlow: StateFlow<ChartAggregationMode> = _chartAggregationMode.asStateFlow()
     override val bloodPressureGuidelineFlow: StateFlow<BloodPressureGuideline> = _bloodPressureGuideline.asStateFlow()
     override val sleepWindowFlow: StateFlow<SleepWindow> = _sleepWindow.asStateFlow()
@@ -227,6 +230,13 @@ class PreferencesRepository @Inject constructor(
         set(value) {
             prefs.edit { putBoolean(KEY_DYNAMIC_COLOR, value) }
             _dynamicColor.value = value
+        }
+
+    var appColorTheme: AppColorTheme
+        get() = _appColorTheme.value
+        set(value) {
+            prefs.edit { putString(KEY_APP_COLOR_THEME, value.storageValue) }
+            _appColorTheme.value = value
         }
 
     var chartAggregationMode: ChartAggregationMode
@@ -983,26 +993,12 @@ class PreferencesRepository @Inject constructor(
     private fun unitOverrideKey(quantity: UnitQuantity): String =
         KEY_UNIT_OVERRIDE_PREFIX + quantity.storageKey
 
+    /** A stored name this version does not know, or none, reads as [default]. */
+    private inline fun <reified E : Enum<E>> readEnum(key: String, default: E): E =
+        prefs.getString(key, null)?.let { value -> enumValues<E>().firstOrNull { it.name == value } } ?: default
+
     private fun readAppLanguage(): AppLanguage =
         AppLanguage.fromStorageValue(prefs.getString(KEY_APP_LANGUAGE, null))
-
-    private fun readAppThemeMode(): AppThemeMode =
-        prefs.getString(KEY_APP_THEME_MODE, null)
-            ?.let { value -> runCatching { AppThemeMode.valueOf(value) }.getOrNull() }
-            ?: AppThemeMode.SYSTEM
-
-    private fun readDynamicColor(): Boolean =
-        prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
-
-    private fun readChartAggregationMode(): ChartAggregationMode =
-        prefs.getString(KEY_CHART_AGGREGATION_MODE, null)
-            ?.let { value -> runCatching { ChartAggregationMode.valueOf(value) }.getOrNull() }
-            ?: ChartAggregationMode.OFF
-
-    private fun readBloodPressureGuideline(): BloodPressureGuideline =
-        prefs.getString(KEY_BLOOD_PRESSURE_GUIDELINE, null)
-            ?.let { value -> runCatching { BloodPressureGuideline.valueOf(value) }.getOrNull() }
-            ?: BloodPressureGuideline.ACC_AHA_2017
 
     private fun readHomeWidgetRefreshInterval(): HomeWidgetRefreshInterval =
         HomeWidgetRefreshInterval.fromMinutes(
@@ -1024,11 +1020,6 @@ class PreferencesRepository @Inject constructor(
                 ActivitySplitDistance.defaultMeters.toFloat(),
             ).toDouble(),
         )
-
-    private fun readActivityWeekMode(): ActivityWeekMode =
-        prefs.getString(KEY_ACTIVITY_WEEK_MODE, null)
-            ?.let { value -> runCatching { ActivityWeekMode.valueOf(value) }.getOrNull() }
-            ?: ActivityWeekMode.MONDAY_TO_SUNDAY
 
     private fun readShowOpenVitalsCalculatedCalories(): Boolean =
         prefs.getBoolean(KEY_SHOW_OPENVITALS_CALCULATED_CALORIES, false)
@@ -1295,6 +1286,7 @@ class PreferencesRepository @Inject constructor(
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_APP_THEME_MODE = "app_theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        private const val KEY_APP_COLOR_THEME = "app_color_theme"
         private const val KEY_CHART_AGGREGATION_MODE = "chart_aggregation_mode"
         private const val KEY_BLOOD_PRESSURE_GUIDELINE = "blood_pressure_guideline"
         private const val KEY_HOME_WIDGET_REFRESH_MINUTES = "home_widget_refresh_minutes"

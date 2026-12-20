@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.features.settings
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import android.content.Intent
+import android.os.Build
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -102,6 +103,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.preferences.ActivityRecordingPreferences
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
+import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
@@ -522,6 +524,8 @@ internal fun ThemeModeCard(
     onSelect: (AppThemeMode) -> Unit,
     dynamicColor: Boolean,
     onDynamicColorChange: (Boolean) -> Unit,
+    colorTheme: AppColorTheme,
+    onColorThemeSelect: (AppColorTheme) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OpenVitalsCard(
@@ -569,6 +573,9 @@ internal fun ThemeModeCard(
                 onCheckedChange = onDynamicColorChange,
                 modifier = Modifier.padding(top = 12.dp),
             )
+            // Dynamic color, where Android has it, replaces the palette.
+            val paletteShown = !dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+            ColorThemePicker(selected = colorTheme, onSelect = onColorThemeSelect, enabled = paletteShown)
         }
     }
 }

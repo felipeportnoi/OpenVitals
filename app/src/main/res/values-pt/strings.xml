@@ -1860,7 +1860,16 @@
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_dynamic_color_title">Cor dinâmica (Material You)</string>
-    <string name="settings_dynamic_color_body">Aplique ao Be Healthy as cores do fundo da tela do Android. Desativado usa a paleta azul e verde-azulado da marco Be Healthy.</string>
+    <string name="settings_dynamic_color_body">Aplique ao Be Healthy as cores do fundo da tela do Android. Desativada, usa a paleta de cores escolhida abaixo.</string>
+    <string name="settings_color_theme_title">Paleta de cores</string>
+    <string name="settings_color_theme_body">A cor de destaque de botões e controles. A cor dinâmica a substitui enquanto estiver ativada.</string>
+    <string name="settings_color_theme_swatch">Paleta %1$s</string>
+    <string name="settings_color_theme_default">Padrão</string>
+    <string name="settings_color_theme_ocean">Oceano</string>
+    <string name="settings_color_theme_forest">Floresta</string>
+    <string name="settings_color_theme_sunset">Pôr do sol</string>
+    <string name="settings_color_theme_grape">Uva</string>
+    <string name="settings_color_theme_graphite">Grafite</string>
     <string name="settings_chart_aggregation_title">Agregar gráficos</string>
     <string name="settings_chart_aggregation_body">Mostrar uma linha de média com uma banda mín./máx. por intervalo de tempo em vez dos dados brutos.</string>
     <string name="settings_chart_aggregation_off">Desativado (dados brutos)</string>

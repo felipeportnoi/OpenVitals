@@ -55,6 +55,14 @@ surfaces, light `#FCFCFF` and dark `#1A1C1E`. Dynamic colour re-tints the chrome
 but leaves the accents fixed, so the static surfaces stay the constraint; AMOLED
 only ever increases contrast.
 
+The accent palette setting (`AppColorTheme`: Default, Ocean, Forest, Sunset,
+Grape, Graphite, in `ui/theme/ColorPalettes.kt`) works the same way: it changes
+only the primary, secondary and tertiary roles of the static schemes and keeps
+their backgrounds and surfaces, so this floor holds under every palette. It is
+stored beside the theme mode (`app_color_theme`), travels in a backup, and
+dynamic colour replaces it while on. `ColorPalettesTest` holds text on every
+accent role to 4.5:1.
+
 This app shipped the stock Material-500 swatches until 2026-08-04. Measured
 against its own surfaces, **eight of sixteen fell below 3:1**, floors/amber
 worst at **1.59:1**. The audited palette clears 3:1 on both, worst case 3.09 —

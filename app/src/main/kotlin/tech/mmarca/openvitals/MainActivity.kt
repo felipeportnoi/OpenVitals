@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val appThemeMode by preferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle()
             val dynamicColor by preferencesRepository.dynamicColorFlow.collectAsStateWithLifecycle()
+            val appColorTheme by preferencesRepository.appColorThemeFlow.collectAsStateWithLifecycle()
             val blockScreenshots by screenshotPreferences.blockScreenshotsFlow.collectAsStateWithLifecycle()
             val appDarkTheme = appThemeMode.isDarkTheme(isSystemInDarkTheme())
 
@@ -99,6 +100,7 @@ class MainActivity : AppCompatActivity() {
             OpenVitalsTheme(
                 themeMode = appThemeMode,
                 dynamicColor = dynamicColor,
+                colorTheme = appColorTheme,
             ) {
                 val resolvedStartDestination = startDestination ?: run {
                     if (

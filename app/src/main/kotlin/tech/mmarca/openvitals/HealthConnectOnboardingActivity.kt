@@ -32,6 +32,7 @@ class HealthConnectOnboardingActivity : AppCompatActivity() {
         setContent {
             val appThemeMode by preferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle()
             val dynamicColor by preferencesRepository.dynamicColorFlow.collectAsStateWithLifecycle()
+            val appColorTheme by preferencesRepository.appColorThemeFlow.collectAsStateWithLifecycle()
             val appDarkTheme = appThemeMode.isDarkTheme(isSystemInDarkTheme())
 
             LaunchedEffect(appDarkTheme) {
@@ -52,6 +53,7 @@ class HealthConnectOnboardingActivity : AppCompatActivity() {
             OpenVitalsTheme(
                 themeMode = appThemeMode,
                 dynamicColor = dynamicColor,
+                colorTheme = appColorTheme,
             ) {
                 val viewModel = hiltViewModel<OnboardingViewModel>()
                 OnboardingScreen(

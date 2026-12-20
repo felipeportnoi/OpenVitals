@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
+import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.openvitals.domain.preferences.ChartAggregationMode
@@ -28,6 +29,7 @@ data class DisplaySettingsUiState(
     val unitOverrides: Map<UnitQuantity, UnitSystem> = emptyMap(),
     val appThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
+    val appColorTheme: AppColorTheme = AppColorTheme.DEFAULT,
     val chartAggregationMode: ChartAggregationMode = ChartAggregationMode.OFF,
     val dashboardSortEmptyTilesLast: Boolean = true,
     val homeWidgetRefreshInterval: HomeWidgetRefreshInterval = HomeWidgetRefreshInterval.DEFAULT,
@@ -60,6 +62,7 @@ class DisplaySettingsViewModel @Inject constructor(
         unitOverrides = preferencesRepository.unitOverridesFlow.value,
         appThemeMode = preferencesRepository.appThemeMode,
         dynamicColor = preferencesRepository.dynamicColor,
+        appColorTheme = preferencesRepository.appColorTheme,
         chartAggregationMode = preferencesRepository.chartAggregationMode,
         dashboardSortEmptyTilesLast = preferencesRepository.dashboardSortEmptyTilesLast,
         homeWidgetRefreshInterval = preferencesRepository.homeWidgetRefreshInterval,
@@ -94,6 +97,11 @@ class DisplaySettingsViewModel @Inject constructor(
     fun setDynamicColor(enabled: Boolean) {
         preferencesRepository.dynamicColor = enabled
         _uiState.value = _uiState.value.copy(dynamicColor = enabled)
+    }
+
+    fun selectAppColorTheme(colorTheme: AppColorTheme) {
+        preferencesRepository.appColorTheme = colorTheme
+        _uiState.value = _uiState.value.copy(appColorTheme = colorTheme)
     }
 
     fun setChartAggregationMode(mode: ChartAggregationMode) {

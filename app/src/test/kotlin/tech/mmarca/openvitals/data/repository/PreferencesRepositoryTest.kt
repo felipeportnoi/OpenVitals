@@ -26,6 +26,7 @@ import tech.mmarca.openvitals.domain.model.MindfulnessBellSound
 import tech.mmarca.openvitals.domain.model.MindfulnessReminderConfig
 import tech.mmarca.openvitals.domain.model.MindfulnessTimerConfig
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
+import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
@@ -364,6 +365,18 @@ class PreferencesRepositoryTest {
         assertEquals(AppThemeMode.AMOLED, reloaded.appThemeMode)
         assertEquals(20, reloaded.sleepWindow.startHour)
         assertEquals(9, reloaded.sleepWindow.endHour)
+    }
+
+    @Test fun `the color palette defaults, round-trips and falls back on a name it does not know`() {
+        val (repo, prefs) = newRepo()
+        assertEquals(AppColorTheme.DEFAULT, repo.appColorTheme)
+
+        repo.appColorTheme = AppColorTheme.FOREST
+
+        assertEquals("FOREST", prefs.getString("app_color_theme", null))
+        assertEquals(AppColorTheme.FOREST, repo.appColorThemeFlow.value)
+        assertEquals(AppColorTheme.FOREST, reload(prefs).appColorTheme)
+        assertEquals(AppColorTheme.DEFAULT, newRepo(mapOf("app_color_theme" to "NEON")).first.appColorTheme)
     }
 
     @Test fun `home widget refresh interval defaults to 30 minutes and round-trips as minutes`() {

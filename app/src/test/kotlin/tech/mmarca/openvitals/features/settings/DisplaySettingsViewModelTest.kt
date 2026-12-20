@@ -15,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
+import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.openvitals.domain.preferences.ChartAggregationMode
@@ -124,6 +125,16 @@ class DisplaySettingsViewModelTest {
         assertEquals(HomeWidgetRefreshInterval.EVERY_15_MINUTES, vm.uiState.value.homeWidgetRefreshInterval)
     }
 
+    @Test fun `selectAppColorTheme persists preference and updates ui state`() = runTest {
+        val prefs = prefs()
+        val vm = viewModel(preferencesRepository = prefs)
+
+        vm.selectAppColorTheme(AppColorTheme.GRAPE)
+
+        verify { prefs.appColorTheme = AppColorTheme.GRAPE }
+        assertEquals(AppColorTheme.GRAPE, vm.uiState.value.appColorTheme)
+    }
+
     @Test fun `selectActivityWeekMode persists preference and updates ui state`() = runTest {
         val prefs = prefs()
         val vm = viewModel(preferencesRepository = prefs)
@@ -163,6 +174,8 @@ class DisplaySettingsViewModelTest {
             every { prefs.appThemeMode = any() } just runs
             every { prefs.dynamicColor } returns false
             every { prefs.dynamicColor = any() } just runs
+            every { prefs.appColorTheme } returns AppColorTheme.DEFAULT
+            every { prefs.appColorTheme = any() } just runs
             every { prefs.chartAggregationMode } returns ChartAggregationMode.OFF
             every { prefs.chartAggregationMode = any() } just runs
             every { prefs.dashboardSortEmptyTilesLast } returns true

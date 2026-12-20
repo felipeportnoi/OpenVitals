@@ -2339,7 +2339,16 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_dynamic_color_title">Dynamic color (Material You)</string>
-    <string name="settings_dynamic_color_body">Tint Be Healthy from your Android wallpaper. Off uses the Be Healthy blue and teal brand palette.</string>
+    <string name="settings_dynamic_color_body">Tint Be Healthy from your Android wallpaper. Off uses the color palette chosen below.</string>
+    <string name="settings_color_theme_title">Color palette</string>
+    <string name="settings_color_theme_body">The accent color of buttons and controls. Dynamic color replaces it while it is on.</string>
+    <string name="settings_color_theme_swatch">%1$s palette</string>
+    <string name="settings_color_theme_default">Default</string>
+    <string name="settings_color_theme_ocean">Ocean</string>
+    <string name="settings_color_theme_forest">Forest</string>
+    <string name="settings_color_theme_sunset">Sunset</string>
+    <string name="settings_color_theme_grape">Grape</string>
+    <string name="settings_color_theme_graphite">Graphite</string>
     <string name="settings_chart_aggregation_title">Aggregate charts</string>
     <string name="settings_chart_aggregation_body">Show an average line with a min/max band per time bucket instead of the raw data.</string>
     <string name="settings_chart_aggregation_off">Off (raw data)</string>

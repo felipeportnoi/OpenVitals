@@ -49,7 +49,8 @@ class OfflineMapHandoffActivity : AppCompatActivity() {
         setContent {
             val themeMode by preferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle()
             val dynamicColor by preferencesRepository.dynamicColorFlow.collectAsStateWithLifecycle()
-            OpenVitalsTheme(themeMode = themeMode, dynamicColor = dynamicColor) {
+            val colorTheme by preferencesRepository.appColorThemeFlow.collectAsStateWithLifecycle()
+            OpenVitalsTheme(themeMode = themeMode, dynamicColor = dynamicColor, colorTheme = colorTheme) {
                 var request by remember { mutableStateOf<OfflineMapHandoffRequest?>(null) }
                 LaunchedEffect(Unit) {
                     request = withContext(dispatchers.io) { load(caller, offered) }

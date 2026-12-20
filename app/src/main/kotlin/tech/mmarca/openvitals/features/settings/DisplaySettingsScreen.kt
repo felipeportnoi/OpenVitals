@@ -61,6 +61,8 @@ private fun LazyListScope.displaySettingsCards(
             onSelect = viewModel::selectAppThemeMode,
             dynamicColor = state.dynamicColor,
             onDynamicColorChange = viewModel::setDynamicColor,
+            colorTheme = state.appColorTheme,
+            onColorThemeSelect = viewModel::selectAppColorTheme,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }
