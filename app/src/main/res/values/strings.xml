@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenVitals</string>
+    <string name="app_name">Be Healthy</string>
 
     <string name="cd_back">Back</string>
     <string name="cd_settings">Settings</string>
@@ -83,7 +83,7 @@
     <string name="screen_error_gps_recording_unavailable">GPS recording is not available.</string>
     <string name="screen_error_activity_import_unavailable">Activity file import is not available.</string>
     <string name="screen_error_no_active_recording">No active activity recording was found.</string>
-    <string name="screen_error_entry_not_editable">Only OpenVitals entries can be edited.</string>
+    <string name="screen_error_entry_not_editable">Only Be Healthy entries can be edited.</string>
     <string name="not_available">Not available</string>
     <string name="not_recorded">Not recorded</string>
     <string name="no_data">No data</string>
@@ -100,11 +100,11 @@
     <string name="chart_body_energy_influences">Charged %1$d, drained %2$d</string>
     <string name="loading">Loading...</string>
 
-    <string name="home_metric_widget_description">OpenVitals metric</string>
+    <string name="home_metric_widget_description">Be Healthy metric</string>
     <string name="home_metric_widget_config_title">Choose metric</string>
     <string name="home_metric_widget_config_prompt">Choose the metric for the widget:</string>
     <string name="home_metric_widget_no_metrics">No metrics available.</string>
-    <string name="home_metric_widget_permission_needed">Grant permission in OpenVitals</string>
+    <string name="home_metric_widget_permission_needed">Grant permission in Be Healthy</string>
     <string name="home_metric_widget_update_failed">Unable to update</string>
     <string name="home_metric_widget_open_for_details">Open for details</string>
     <string name="home_metric_widget_not_configured">Select a metric</string>
@@ -118,9 +118,9 @@
     <string name="home_quick_beverage_widget_tap_to_log">Tap to log</string>
     <string name="home_quick_beverage_widget_saved">Saved now</string>
     <string name="home_quick_beverage_widget_saved_nutrition">Saved as nutrition</string>
-    <string name="home_daily_readiness_widget_description">OpenVitals daily readiness</string>
-    <string name="home_body_energy_widget_description">OpenVitals body energy</string>
-    <string name="home_today_vitals_widget_description">OpenVitals today vitals</string>
+    <string name="home_daily_readiness_widget_description">Be Healthy daily readiness</string>
+    <string name="home_body_energy_widget_description">Be Healthy body energy</string>
+    <string name="home_today_vitals_widget_description">Be Healthy today vitals</string>
     <string name="home_widget_today_title">Today</string>
     <string name="home_widget_hrv_short">HRV</string>
     <string name="home_widget_body_energy_charged">Charged</string>
@@ -165,9 +165,9 @@
     <string name="manual_entry_add_widgets">Add entry widgets</string>
     <string name="manual_entry_all_widgets_added">All entry widgets are already shown.</string>
     <string name="mindfulness_entry_subtitle">Mindfulness sessions are saved directly to Health Connect.</string>
-    <string name="mindfulness_entry_permission_needed">For the summary, OpenVitals only asks for view permissions. To add mindfulness entries, we need write permission. OpenVitals will not store these sessions; entries are saved in Health Connect.</string>
+    <string name="mindfulness_entry_permission_needed">For the summary, Be Healthy only asks for view permissions. To add mindfulness entries, we need write permission. Be Healthy will not store these sessions; entries are saved in Health Connect.</string>
     <string name="activity_entry_subtitle">Create a Health Connect activity session. Imported route or activity details are written only when you save.</string>
-    <string name="activity_entry_permission_needed">For the summary, OpenVitals only asks for view permissions. To add activities, we need Health Connect write permissions for sessions, routes, distance, elevation, calories, and recorded sensor metrics such as heart rate; treadmill entries ask for steps when needed. OpenVitals will not store these entries; they are saved in Health Connect.</string>
+    <string name="activity_entry_permission_needed">For the summary, Be Healthy only asks for view permissions. To add activities, we need Health Connect write permissions for sessions, routes, distance, elevation, calories, and recorded sensor metrics such as heart rate; treadmill entries ask for steps when needed. Be Healthy will not store these entries; they are saved in Health Connect.</string>
     <string name="activity_entry_hub_plans_empty">No plans for today yet. Build one under Manage plans.</string>
     <string name="activity_entry_hub_log_from_plan">Log</string>
     <string name="activity_entry_hub_log_manually">Log manually</string>
@@ -330,7 +330,7 @@
     <string name="activity_entry_error_total_calories">Enter total calories greater than 0.</string>
     <string name="activity_entry_error_total_calories_below_active">Total calories cannot be lower than active calories.</string>
     <string name="activity_entry_location_permission_needed">Precise location permission is required to record GPS activities.</string>
-    <string name="activity_entry_notification_permission_needed">Notification permission is required so OpenVitals can show an ongoing recording notification.</string>
+    <string name="activity_entry_notification_permission_needed">Notification permission is required so Be Healthy can show an ongoing recording notification.</string>
     <string name="activity_entry_activity_recognition_permission_needed">Activity recognition permission is required to count treadmill steps.</string>
     <string name="activity_entry_route_import_failed">Could not import activity file: %1$s</string>
     <string name="activity_entry_route_import_while_recording">A recording is running. Finish or discard it before you import a file.</string>
@@ -504,19 +504,19 @@
     <string name="mindfulness_reminder_notification_body">Your goal is %1$s today. Take a mindful pause when you can.</string>
     <string name="mindfulness_reminder_notification_progress">%1$s / %2$s</string>
     <string name="body_entry_subtitle">%1$s entries are saved directly to Health Connect.</string>
-    <string name="body_entry_permission_needed">To add %1$s entries, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="body_entry_permission_needed">To add %1$s entries, Be Healthy needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="body_entry_value_label">%1$s (%2$s)</string>
     <string name="body_entry_add_selected">Add %1$s</string>
     <string name="body_entry_invalid_value">Enter a valid value for this measurement.</string>
     <string name="body_entry_write_failed">Could not save body measurement: %1$s</string>
     <string name="body_entry_nothing_to_save">Enter at least one value.</string>
     <string name="body_composition_entry_subtitle">Enter what your scale shows and leave the rest blank. Every value is saved to Health Connect with the same time.</string>
-    <string name="body_composition_entry_permission_needed">To save these values, OpenVitals needs Health Connect write permission for each of them. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="body_composition_entry_permission_needed">To save these values, Be Healthy needs Health Connect write permission for each of them. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="body_composition_entry_save">Save measurements</string>
     <string name="body_composition_entry_invalid_values">Check the highlighted values.</string>
     <string name="body_composition_entry_percent_needs_weight">Enter your weight to save a value as a percentage.</string>
     <string name="nutrition_entry_subtitle">Entries are saved directly to Health Connect. Fill in only the amounts you have.</string>
-    <string name="nutrition_entry_permission_needed">To add nutrition entries, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="nutrition_entry_permission_needed">To add nutrition entries, Be Healthy needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="nutrition_entry_add">Log nutrition entry</string>
     <string name="nutrition_entry_add_another_nutrient">Add another nutrient</string>
     <string name="nutrition_entry_no_values">Enter at least one amount.</string>
@@ -524,7 +524,7 @@
     <string name="nutrition_entry_write_failed">Could not save nutrition: %1$s</string>
     <string name="screen_sleep_entry">Sleep entry</string>
     <string name="sleep_entry_subtitle">For a night or a nap that no device tracked. It is saved to Health Connect without sleep stages.</string>
-    <string name="sleep_entry_permission_needed">To save sleep, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="sleep_entry_permission_needed">To save sleep, Be Healthy needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="sleep_entry_wake_date_label">Day you woke up</string>
     <string name="sleep_entry_fell_asleep_label">Fell asleep</string>
     <string name="sleep_entry_woke_up_label">Woke up</string>
@@ -533,12 +533,12 @@
     <string name="sleep_entry_write_failed">Could not save sleep: %1$s</string>
     <string name="sleep_entry_delete_body">The entry is removed from Health Connect. This can\'t be undone.</string>
     <string name="vitals_entry_subtitle">%1$s entries are saved directly to Health Connect.</string>
-    <string name="vitals_entry_permission_needed">To add %1$s entries, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="vitals_entry_permission_needed">To add %1$s entries, Be Healthy needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="vitals_entry_value_label">%1$s (%2$s)</string>
     <string name="vitals_entry_systolic_label">Systolic (mmHg)</string>
     <string name="vitals_entry_diastolic_label">Diastolic (mmHg)</string>
     <string name="vitals_entry_pulse_label">Pulse (bpm, optional)</string>
-    <string name="vitals_entry_pulse_permission_needed">To save the pulse with a reading, OpenVitals needs Health Connect write permission for heart rate. The pulse is saved as a heart rate record at the time of the reading.</string>
+    <string name="vitals_entry_pulse_permission_needed">To save the pulse with a reading, Be Healthy needs Health Connect write permission for heart rate. The pulse is saved as a heart rate record at the time of the reading.</string>
     <string name="vitals_entry_invalid_pulse">Enter a pulse between 20 and 300 bpm, or leave it empty.</string>
     <string name="vitals_entry_add_selected">Add %1$s</string>
     <string name="vitals_entry_invalid_value">Enter a valid value for this vital.</string>
@@ -725,7 +725,7 @@
     <string name="workout_plan_copied_to_today">Plan copied to today</string>
     <string name="workout_plan_deleted">Plan deleted</string>
     <string name="workout_plan_action_failed">That did not work. Try again.</string>
-    <string name="workout_plan_read_only_other_app">Created by another app. OpenVitals can start or copy it, but not edit it.</string>
+    <string name="workout_plan_read_only_other_app">Created by another app. Be Healthy can start or copy it, but not edit it.</string>
     <string name="workout_plan_unavailable_on_device">Health Connect on this device does not support workout plans.</string>
     <string name="workout_plan_discard_title">Discard changes?</string>
     <string name="workout_plan_discard_body">Your edits to this plan have not been saved.</string>
@@ -935,7 +935,7 @@
     <string name="sleep_note_edit">Edit note</string>
     <string name="sleep_note_dialog_title">Note on this sleep</string>
     <string name="sleep_note_placeholder">What might have shaped this sleep?</string>
-    <string name="sleep_note_kept_in_app">Kept in OpenVitals, not in Health Connect: other apps don’t see it.</string>
+    <string name="sleep_note_kept_in_app">Kept in Be Healthy, not in Health Connect: other apps don’t see it.</string>
     <string name="sleep_note_save_failed">The note couldn’t be saved. Try again.</string>
     <string name="sleep_note_length" translatable="false">%1$d / %2$d</string>
     <string name="message_partial_stages">This night was only partly staged, so the sleep graph isn’t shown.</string>
@@ -950,7 +950,7 @@
     <string name="dashboard_sleep_score_subtitle">%1$s &#8226; %2$s</string>
     <string name="sleep_score_calculation_title">How it is calculated</string>
     <string name="sleep_score_day_numbers_title">Today values</string>
-    <string name="sleep_score_calculation_summary">OpenVitals scores objective sleep health from duration, quality, and overnight recovery — the same three pillars Garmin describes, grounded in NSF and AASM sleep-science references. It does not diagnose sleep disorders.</string>
+    <string name="sleep_score_calculation_summary">Be Healthy scores objective sleep health from duration, quality, and overnight recovery — the same three pillars Garmin describes, grounded in NSF and AASM sleep-science references. It does not diagnose sleep disorders.</string>
     <string name="sleep_score_formula">Sleep score = duration 40 + quality 40 + overnight recovery 20</string>
     <string name="sleep_score_formula_body">Duration uses age-banded NSF recommendations (adults 7–9 h; older adults 7–8 h). Quality combines sleep efficiency, wake after sleep onset / continuity, and restorative deep + REM balance when stages are available. Overnight recovery compares night HRV RMSSD with your recent personal baseline.</string>
     <string name="sleep_score_components_body">Missing stage or HRV inputs stay neutral and lower confidence rather than inventing values. Sleep midpoint regularity is shown for context but is not a scored pillar. Consumer stage estimates vary, so stage balance is a modest share of quality.</string>
@@ -986,7 +986,7 @@
     <string name="sleep_efficiency_calculation_summary">Sleep efficiency is the percentage of the sleep window spent asleep. Higher values usually mean less time awake in bed.</string>
     <string name="sleep_efficiency_formula">Sleep efficiency = total sleep time / time in bed x 100</string>
     <string name="sleep_efficiency_formula_body">Total sleep time is the sum of Health Connect sleep stages when stages are available. Time in bed is the main sleep session start-to-end window.</string>
-    <string name="sleep_efficiency_data_body">When sleep stages are missing, Health Connect may only provide a session duration. OpenVitals can still show an estimate, but confidence is low because awake time in bed may be hidden.</string>
+    <string name="sleep_efficiency_data_body">When sleep stages are missing, Health Connect may only provide a session duration. Be Healthy can still show an estimate, but confidence is low because awake time in bed may be hidden.</string>
     <string name="sleep_efficiency_not_diagnostic">Sleep efficiency is a sleep-continuity signal, not a diagnosis. Persistently low values can be worth discussing with a clinician.</string>
     <string name="sleep_efficiency_quality_no_data">Insufficient sleep data for efficiency.</string>
     <string name="sleep_efficiency_quality_stage_based">Uses Health Connect sleep stages for total sleep time.</string>
@@ -1007,11 +1007,11 @@
     <string name="cardio_load_calculation_title">How it is calculated</string>
     <string name="cardio_load_day_numbers_title">Today values</string>
     <string name="cardio_load_references_title">Backed links</string>
-    <string name="cardio_load_calculation_summary">OpenVitals uses HR-based TRIMP when heart-rate data is available, then falls back to movement only when HR is not usable.</string>
+    <string name="cardio_load_calculation_summary">Be Healthy uses HR-based TRIMP when heart-rate data is available, then falls back to movement only when HR is not usable.</string>
     <string name="cardio_load_formula">TRIMP = minutes x HRR x a x e^(b x HRR)</string>
-    <string name="cardio_load_formula_body">HRR is heart-rate reserve: (heart rate - resting heart rate) / (max heart rate - resting heart rate). OpenVitals sums this over available heart-rate intervals for the day.</string>
+    <string name="cardio_load_formula_body">HRR is heart-rate reserve: (heart rate - resting heart rate) / (max heart rate - resting heart rate). Be Healthy sums this over available heart-rate intervals for the day.</string>
     <string name="cardio_load_formula_weighting">a = 0.64 and b = 1.92 for men, a = 0.86 and b = 1.67 for women (Banister). If your body profile has no sex, the values for men are used.</string>
-    <string name="cardio_load_max_hr_body">Your maximum heart rate comes from your body profile. If none is set, OpenVitals uses the highest heart rate it has measured, when that is high enough to count. Otherwise it estimates the maximum from your age: 206 - 0.88 x age for women (Gulati), 208 - 0.7 x age for everyone else (Tanaka).</string>
+    <string name="cardio_load_max_hr_body">Your maximum heart rate comes from your body profile. If none is set, Be Healthy uses the highest heart rate it has measured, when that is high enough to count. Otherwise it estimates the maximum from your age: 206 - 0.88 x age for women (Gulati), 208 - 0.7 x age for everyone else (Tanaka).</string>
     <string name="cardio_load_mapping_body">When recorded activities exist, heart-rate samples are mapped by timestamp into each activity start and end window. Without activity windows, only elevated heart-rate intervals are counted. If HR is not usable, movement and active calories are shown as a low-confidence fallback.</string>
     <string name="cardio_load_method">Method</string>
     <string name="cardio_load_trimp_score">TRIMP score</string>
@@ -1150,8 +1150,8 @@
     <string name="interpretation_bp_source_esc">Source: European Society of Cardiology 2024 office blood pressure categories.</string>
     <string name="interpretation_bp_source_ish">Source: International Society of Hypertension 2020 office blood pressure categories.</string>
     <string name="interpretation_bp_explanation_title">How it is classified</string>
-    <string name="interpretation_bp_explanation_summary">OpenVitals names your latest reading with the %1$s categories. A reading takes the highest category that either number reaches. You can change the guideline in Settings, under Vitals.</string>
-    <string name="interpretation_bp_explanation_note">Values are in mmHg, for adult readings taken in a clinic. Home readings often run lower. OpenVitals flags any reading above 180 or above 120, whichever guideline you choose.</string>
+    <string name="interpretation_bp_explanation_summary">Be Healthy names your latest reading with the %1$s categories. A reading takes the highest category that either number reaches. You can change the guideline in Settings, under Vitals.</string>
+    <string name="interpretation_bp_explanation_note">Values are in mmHg, for adult readings taken in a clinic. Home readings often run lower. Be Healthy flags any reading above 180 or above 120, whichever guideline you choose.</string>
     <string name="interpretation_bp_show_categories">Show categories</string>
     <string name="interpretation_bp_hide_categories">Hide categories</string>
     <string name="interpretation_bp_bounds_lowest">Systolic below %1$d and diastolic below %2$d</string>
@@ -1274,7 +1274,7 @@
     <string name="hydration_reminder_notification_body_unknown">Time for a drink. Today\'s total could not be read just now.</string>
     <string name="hydration_tracker_title">Log beverage</string>
     <string name="hydration_tracker_subtitle">Saved directly to Health Connect</string>
-    <string name="hydration_tracker_permission_needed">For the summary, OpenVitals only asks for view permissions. To add this manual entry, we need write permission. OpenVitals will not store this data; entries are saved in Health Connect.</string>
+    <string name="hydration_tracker_permission_needed">For the summary, Be Healthy only asks for view permissions. To add this manual entry, we need write permission. Be Healthy will not store this data; entries are saved in Health Connect.</string>
     <string name="hydration_nutrition_permission_needed">Grant nutrition write permission to save drink nutrients in Health Connect.</string>
     <string name="hydration_custom_drinks_title">Saved drinks</string>
     <string name="hydration_catalog_drinks_title">Drink catalog</string>
@@ -1333,7 +1333,7 @@
     <string name="hydration_write_failed">Could not save hydration entry: %1$s</string>
     <string name="food_tracker_title">Log food</string>
     <string name="food_tracker_subtitle">Saved directly to Health Connect</string>
-    <string name="food_tracker_permission_needed">To add food entries, OpenVitals needs Health Connect nutrition write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="food_tracker_permission_needed">To add food entries, Be Healthy needs Health Connect nutrition write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="food_today_energy">Today: %1$s</string>
     <string name="food_catalog_search">Search foods</string>
     <string name="food_catalog_empty">No saved foods yet. Create one with New food.</string>
@@ -1421,7 +1421,7 @@
     <string name="dashboard_action_start_workout">Start workout</string>
     <string name="dashboard_activities_today">Activities</string>
     <string name="dashboard_delete_activity_title">Delete activity?</string>
-    <string name="dashboard_delete_activity_message">Delete this %1$s activity from OpenVitals?</string>
+    <string name="dashboard_delete_activity_message">Delete this %1$s activity from Be Healthy?</string>
     <string name="dashboard_readiness_title">Daily readiness</string>
     <string name="dashboard_readiness_score">Readiness</string>
     <string name="dashboard_readiness_body_energy">Body energy</string>
@@ -1438,7 +1438,7 @@
     <string name="dashboard_readiness_recovery_mode_body">Activity goals are reduced so you can focus on rest.</string>
     <string name="dashboard_readiness_why">Why this recommendation</string>
     <string name="stress_details_how_tracked">How this is tracked</string>
-    <string name="stress_details_how_tracked_body">OpenVitals estimates physiological stress locally from HRV versus your baseline, resting heart rate versus your baseline, and average heart rate compared with resting heart rate. It is a strain estimate, not a diagnosis or a mental-stress detector.</string>
+    <string name="stress_details_how_tracked_body">Be Healthy estimates physiological stress locally from HRV versus your baseline, resting heart rate versus your baseline, and average heart rate compared with resting heart rate. It is a strain estimate, not a diagnosis or a mental-stress detector.</string>
     <string name="stress_details_scale">Scale: 0-25 resting, 26-50 low, 51-75 medium, 76-100 high.</string>
     <string name="stress_details_inputs">Inputs used</string>
     <string name="stress_details_no_inputs">No usable HRV or heart-rate baseline signals were available.</string>
@@ -1450,7 +1450,7 @@
     <string name="readiness_details_signals_used">Signals used</string>
     <string name="readiness_details_guidance">What this means</string>
     <string name="readiness_details_caveats">Caveats</string>
-    <string name="readiness_details_caveat_local">This is a local rule-based estimate from the data currently available in OpenVitals.</string>
+    <string name="readiness_details_caveat_local">This is a local rule-based estimate from the data currently available in Be Healthy.</string>
     <string name="readiness_details_caveat_not_medical">It is not a diagnosis, medical advice, coaching, or injury prediction.</string>
     <string name="readiness_details_caveat_missing_data">Missing permissions, sparse samples, or missing baselines lower confidence.</string>
     <string name="readiness_details_score_strong">Strong</string>
@@ -1508,12 +1508,12 @@
     <string name="onboarding_privacy_title">Privacy first</string>
     <string name="onboarding_privacy_body">No account required. Data stays on your device. No cloud upload, no analytics, no ads.</string>
     <string name="health_disclaimer_title">Health disclaimer</string>
-    <string name="health_disclaimer_body">OpenVitals is for general wellness and informational use only. It is not a medical device and does not provide medical advice. It does not diagnose, treat, cure, or prevent any disease or medical condition. Always consult a qualified healthcare professional for medical advice, diagnosis, or treatment. Medical records are shown as they were received. OpenVitals does not interpret them.</string>
+    <string name="health_disclaimer_body">Be Healthy is for general wellness and informational use only. It is not a medical device and does not provide medical advice. It does not diagnose, treat, cure, or prevent any disease or medical condition. Always consult a qualified healthcare professional for medical advice, diagnosis, or treatment. Medical records are shown as they were received. Be Healthy does not interpret them.</string>
     <string name="onboarding_health_connect_title">Powered by Health Connect</string>
     <string name="onboarding_health_connect_body">Reads from the secure on-device Android health store and saves entries you create back to Health Connect. Works with all data imported into Health Connect.</string>
     <string name="onboarding_unable_open_permissions">Unable to open Health Connect permissions.</string>
     <string name="onboarding_health_connect_not_supported">Health Connect is not supported on this device.</string>
-    <string name="onboarding_health_connect_needs_play_store">This device is running Android 13 with the standalone Health Connect app installed. Sadly, this version depends on Google Play Store services, which are missing on this device, so Health Connect rejects requests before OpenVitals can read your data. OpenVitals cannot fix or bypass this device-side Health Connect issue. The only way to solve it is to install Google Play services or upgrade to Android 14 or higher, where Health Connect is part of the operating system and does not need Google services.</string>
+    <string name="onboarding_health_connect_needs_play_store">This device is running Android 13 with the standalone Health Connect app installed. Sadly, this version depends on Google Play Store services, which are missing on this device, so Health Connect rejects requests before Be Healthy can read your data. Be Healthy cannot fix or bypass this device-side Health Connect issue. The only way to solve it is to install Google Play services or upgrade to Android 14 or higher, where Health Connect is part of the operating system and does not need Google services.</string>
     <string name="onboarding_health_connect_update">Health Connect needs to be installed or updated to use this app.</string>
     <string name="onboarding_install_health_connect">Install Health Connect</string>
     <string name="onboarding_status_not_supported">Not supported</string>
@@ -1538,15 +1538,15 @@
     <string name="onboarding_category_mindfulness_desc">Health Connect will ask for:\n* Mindfulness sessions</string>
     <string name="onboarding_category_mindfulness_unavailable">Mindfulness sessions require a newer Health Connect version.</string>
     <string name="onboarding_category_additional_data_access">Additional data access</string>
-    <string name="onboarding_category_additional_data_access_desc">In Health Connect permissions, open OpenVitals &gt; Additional access and set:\n* Access past data: Enable\n* Access data in the background: Enable\n* Access exercise routes: Always</string>
-    <string name="onboarding_category_additional_data_access_manual_note">%1$s\n\nIf Access exercise routes is missing from the access dialog, open Health Connect settings for OpenVitals and set it under Additional access.</string>
+    <string name="onboarding_category_additional_data_access_desc">In Health Connect permissions, open Be Healthy &gt; Additional access and set:\n* Access past data: Enable\n* Access data in the background: Enable\n* Access exercise routes: Always</string>
+    <string name="onboarding_category_additional_data_access_manual_note">%1$s\n\nIf Access exercise routes is missing from the access dialog, open Health Connect settings for Be Healthy and set it under Additional access.</string>
     <string name="onboarding_category_vitals">Vitals</string>
     <string name="onboarding_category_vitals_desc">Health Connect will ask for:\n* Blood pressure\n* Oxygen saturation\n* Respiratory rate\n* Body temperature\n* VO2 max\n* Blood glucose\n* Skin temperature, when supported</string>
     <string name="onboarding_category_cycle_tracking">Cycle tracking</string>
     <string name="onboarding_category_cycle_tracking_desc">Health Connect will ask for sensitive cycle data:\n* Menstruation flow\n* Menstruation periods\n* Ovulation tests\n* Cervical mucus\n* Basal body temperature\n* Intermenstrual bleeding\n* Sexual activity</string>
     <!-- Onboarding wizard (redesigned flow) -->
-    <string name="onboarding_step_categories_title">Choose what OpenVitals can read</string>
-    <string name="onboarding_step_categories_body">Each one opens Health Connect so you can confirm it. OpenVitals asks to read and to save, so entries you create here go back to Health Connect too.</string>
+    <string name="onboarding_step_categories_title">Choose what Be Healthy can read</string>
+    <string name="onboarding_step_categories_body">Each one opens Health Connect so you can confirm it. Be Healthy asks to read and to save, so entries you create here go back to Health Connect too.</string>
     <string name="onboarding_hc_category_activity">Activity</string>
     <string name="onboarding_hc_category_activity_desc">Read and save:\n\u2022 Steps and distance\n\u2022 Workouts\n\u2022 Calories burned\n\u2022 Floors climbed and elevation\n\u2022 Wheelchair pushes\n\u2022 Speed, power and cadence\n\u2022 VO2 max</string>
     <string name="onboarding_hc_category_body">Body measurements</string>
@@ -1562,7 +1562,7 @@
     <string name="onboarding_hc_category_mindfulness">Mindfulness</string>
     <string name="onboarding_hc_category_mindfulness_desc">Read and save mindfulness sessions.</string>
     <string name="onboarding_hc_category_additional">Additional access</string>
-    <string name="onboarding_hc_category_additional_desc">Past data and background access let OpenVitals fill in history and keep up to date without being opened.</string>
+    <string name="onboarding_hc_category_additional_desc">Past data and background access let Be Healthy fill in history and keep up to date without being opened.</string>
     <string name="onboarding_step_mindfulness_title">Mindfulness</string>
     <string name="onboarding_step_mindfulness_body">Log mindfulness sessions and see them alongside the rest of your data.</string>
     <string name="onboarding_mindfulness_opt_in_title">Include mindfulness</string>
@@ -1584,7 +1584,7 @@
 
     <string name="settings_all_requestable_granted">All requestable permissions granted</string>
     <string name="settings_manual_permissions_title">Manual permissions required</string>
-    <string name="settings_manual_permissions_body">Some Health Connect permissions cannot be granted from the normal request dialog. Open Health Connect and enable them for OpenVitals.</string>
+    <string name="settings_manual_permissions_body">Some Health Connect permissions cannot be granted from the normal request dialog. Open Health Connect and enable them for Be Healthy.</string>
     <string name="settings_open_health_permissions">Open Health Connect permissions</string>
     <string name="settings_display_group_title">Display</string>
     <string name="settings_display_group_summary">Language, units, theme, and charts</string>
@@ -1676,7 +1676,7 @@
     <string name="report_saved_toast">Report saved</string>
     <string name="report_save_failed_toast">Could not save the report</string>
     <string name="report_error_body">Building the report failed. Try again.</string>
-    <string name="report_pdf_generated_at">Generated %1$s with OpenVitals</string>
+    <string name="report_pdf_generated_at">Generated %1$s with Be Healthy</string>
     <string name="report_pdf_range_line">%1$s – %2$s · %3$s</string>
     <string name="report_pdf_stat_average">Average</string>
     <string name="report_pdf_stat_min">Min</string>
@@ -1691,7 +1691,7 @@
     <string name="report_pdf_status_skipped">Skipped — the report was cancelled while building.</string>
     <string name="report_pdf_status_missing_permission">Not included — read access was not granted.</string>
     <string name="report_pdf_notice_missing_permissions">Not included (no read access): %1$s</string>
-    <string name="report_pdf_notice_truncated">Limited to the last %1$d days — OpenVitals has no permission to read older history.</string>
+    <string name="report_pdf_notice_truncated">Limited to the last %1$d days — Be Healthy has no permission to read older history.</string>
     <string name="report_pdf_notice_cancelled">This report was cancelled while building; later sections may be missing.</string>
     <string name="report_pdf_page_of">Page %1$d of %2$d</string>
     <string name="report_pdf_caption_sum">Total %1$s · daily average %2$s</string>
@@ -1755,12 +1755,12 @@
     <string name="settings_debug_diagnostics_group_title">Debug diagnostics</string>
     <string name="settings_debug_diagnostics_group_body">Save diagnostics logs for troubleshooting</string>
     <string name="settings_health_connect_sync_title">Sync with Health Connect</string>
-    <string name="settings_health_connect_sync_body">When on, OpenVitals reads and writes health data according to your permissions. When off, sync pauses without revoking access.</string>
+    <string name="settings_health_connect_sync_body">When on, Be Healthy reads and writes health data according to your permissions. When off, sync pauses without revoking access.</string>
     <string name="settings_health_connect_manage_access">Manage access</string>
     <string name="health_connect_access_insufficient_title">Choose data to share</string>
-    <string name="health_connect_access_insufficient_body">OpenVitals needs Health Connect access to show this information. Set up the data you want to share to continue.</string>
+    <string name="health_connect_access_insufficient_body">Be Healthy needs Health Connect access to show this information. Set up the data you want to share to continue.</string>
     <string name="health_connect_access_double_cancel_title">Permissions need attention</string>
-    <string name="health_connect_access_double_cancel_body">Health Connect permissions were not granted. Open Health Connect settings to choose which data to share with OpenVitals.</string>
+    <string name="health_connect_access_double_cancel_body">Health Connect permissions were not granted. Open Health Connect settings to choose which data to share with Be Healthy.</string>
     <string name="health_connect_sync_paused">Health Connect sync is paused</string>
     <string name="health_connect_sync_in_progress">Syncing with Health Connect…</string>
     <string name="health_connect_rate_limited_retrying_in">Health Connect is busy. Retrying in %1$s</string>
@@ -1769,7 +1769,7 @@
     <string name="data_source_synced_label">%1$s (synced)</string>
     <string name="dashboard_health_connect_sync_paused_body">Turn sync back on in Settings to refresh your dashboard.</string>
     <string name="health_connect_promote_activity_title">Unlock activity insights</string>
-    <string name="health_connect_promote_activity_body">Allow activity data to see steps, distance, workouts, and trends in OpenVitals.</string>
+    <string name="health_connect_promote_activity_body">Allow activity data to see steps, distance, workouts, and trends in Be Healthy.</string>
     <string name="health_connect_promote_activities_title">See your workouts</string>
     <string name="health_connect_promote_activities_body">Allow exercise session access to browse activities synced through Health Connect.</string>
     <string name="health_connect_promote_calories_title">Track calories burned</string>
@@ -1813,7 +1813,7 @@
     <string name="medical_records_none">No records</string>
     <string name="medical_records_no_access">No access</string>
     <string name="medical_records_count_failed">Couldn\'t count records</string>
-    <string name="medical_records_declined_note">Showing only records OpenVitals added. Records from other apps need access.</string>
+    <string name="medical_records_declined_note">Showing only records Be Healthy added. Records from other apps need access.</string>
     <string name="medical_records_tile_browse">Tap to browse</string>
     <string name="medical_records_unavailable">Medical records need Android 14 or newer and an up-to-date Health Connect.</string>
     <string name="medical_records_empty_category">No records here yet</string>
@@ -1940,9 +1940,9 @@
     <string name="medical_import_pick_body">Choose a file with medical records: a FHIR file (one resource, a Bundle, or NDJSON), a CDA document (XML, as patient portals hand out), an Apple Health export with clinical records, an Estonian health portal export (zip), or a SMART Health Card (a .smart-health-card file, or a photo, screenshot or PDF of its QR code). Other PDFs, scans and photos of documents are not supported yet. You can also scan a card\'s QR code with the camera.</string>
     <string name="medical_import_choose_file">Choose a file</string>
     <string name="medical_import_allow_access">Allow access</string>
-    <string name="medical_import_needs_write">OpenVitals needs permission to add medical records to Health Connect.</string>
+    <string name="medical_import_needs_write">Be Healthy needs permission to add medical records to Health Connect.</string>
     <string name="medical_import_reading">Reading the file…</string>
-    <string name="medical_import_error_not_supported">OpenVitals can\'t read this file. It found no FHIR records, CDA document or SMART Health Card in it. Other PDFs, scans and photos of documents are not supported yet.</string>
+    <string name="medical_import_error_not_supported">Be Healthy can\'t read this file. It found no FHIR records, CDA document or SMART Health Card in it. Other PDFs, scans and photos of documents are not supported yet.</string>
     <string name="medical_import_error_too_large">This file is larger than 8 MB.</string>
     <string name="medical_import_error_unreadable">This file could not be read.</string>
     <string name="medical_import_error_no_records">This file holds nothing Health Connect stores.</string>
@@ -1956,8 +1956,8 @@
     <string name="medical_import_include_anyway">Import anyway</string>
     <string name="medical_import_patient_mismatch_title">This file names someone else</string>
     <string name="medical_import_patient_several_title">This file names more than one person</string>
-    <string name="medical_import_patient_unknown_title">OpenVitals can\'t check who this file is about</string>
-    <string name="medical_import_patient_body">OpenVitals keeps one person\'s records: yours. Import only records about you.</string>
+    <string name="medical_import_patient_unknown_title">Be Healthy can\'t check who this file is about</string>
+    <string name="medical_import_patient_body">Be Healthy keeps one person\'s records: yours. Import only records about you.</string>
     <string name="medical_import_patient_in_file">In the file: %1$s</string>
     <string name="medical_import_patient_here">Already here: %1$s</string>
     <string name="medical_import_patient_born">%1$s, born %2$s</string>
@@ -1998,7 +1998,7 @@
     <string name="medical_export_title">Export medical records</string>
     <string name="medical_export_building">Preparing the file…</string>
     <string name="medical_export_warning">The file holds your medical records. Share it only with people and apps you trust.</string>
-    <string name="medical_export_own_only">Without read access, these hold only the records OpenVitals added: %1$s.</string>
+    <string name="medical_export_own_only">Without read access, these hold only the records Be Healthy added: %1$s.</string>
     <string name="medical_export_left_out">Left out, with no access: %1$s.</string>
     <string name="medical_export_empty">There are no records to export.</string>
     <string name="medical_export_share">Share</string>
@@ -2010,10 +2010,10 @@
     <string name="medical_record_delete_body">It is removed from Health Connect. This can\'t be undone.</string>
     <string name="medical_record_delete_failed">Couldn\'t delete the record.</string>
     <string name="medical_record_open_health_connect">Open Health Connect</string>
-    <string name="medical_sources_title">Added by OpenVitals</string>
-    <string name="medical_sources_row_body">See and delete the records OpenVitals imported</string>
+    <string name="medical_sources_title">Added by Be Healthy</string>
+    <string name="medical_sources_row_body">See and delete the records Be Healthy imported</string>
     <string name="medical_sources_intro">Each source holds the records from one provider or file. Deleting a source removes it and all its records from Health Connect.</string>
-    <string name="medical_sources_empty">OpenVitals hasn\'t added any medical records.</string>
+    <string name="medical_sources_empty">Be Healthy hasn\'t added any medical records.</string>
     <string name="medical_sources_delete_action">Delete %1$s</string>
     <string name="medical_sources_delete_title">Delete %1$s?</string>
     <string name="medical_sources_delete_body_unknown">All its records are removed from Health Connect. This can\'t be undone.</string>
@@ -2057,7 +2057,7 @@
     <string name="medical_entry_owner_body">Records you add say whose they are. Your name goes in once, with your birth date if you want.</string>
     <string name="medical_entry_given_name">Given name</string>
     <string name="medical_entry_family_name">Family name</string>
-    <string name="medical_entry_source_name">Entered in OpenVitals</string>
+    <string name="medical_entry_source_name">Entered in Be Healthy</string>
     <string name="medical_entry_add_visit">Add visit</string>
     <string name="medical_entry_edit_visit">Edit visit</string>
     <string name="medical_entry_add_procedure">Add procedure</string>
@@ -2209,7 +2209,7 @@
     <string name="medical_report_none_recorded">%1$s: none recorded</string>
     <string name="medical_report_none_in_range">%1$s: none in this range</string>
     <string name="medical_report_failed">Couldn\'t be read: %1$s.</string>
-    <string name="medical_report_disclaimer">Medical records are shown as they were received. OpenVitals does not interpret them.</string>
+    <string name="medical_report_disclaimer">Medical records are shown as they were received. Be Healthy does not interpret them.</string>
     <string name="medical_report_option_body">Allergies, conditions and medications as recorded, and vaccines and lab results in the range. It uses the medical access you already gave.</string>
     <string name="medical_documents_title">Saved documents</string>
     <string name="medical_documents_keep">Keep a copy of this document on the phone</string>
@@ -2260,10 +2260,10 @@
     <string name="medical_import_scan_hint">Point the camera at the QR code of a SMART Health Card.</string>
     <string name="medical_import_scan_partial">Part %1$d of %2$d read. Now scan the next QR code.</string>
     <string name="medical_import_scan_not_card">This QR code is not a SMART Health Card.</string>
-    <string name="medical_import_error_camera_denied">OpenVitals needs the camera to scan a QR code. You can allow it in the phone\'s settings, or pick a photo of the code instead.</string>
-    <string name="medical_record_converted">Converted by OpenVitals from an older FHIR version (DSTU2).</string>
+    <string name="medical_import_error_camera_denied">Be Healthy needs the camera to scan a QR code. You can allow it in the phone\'s settings, or pick a photo of the code instead.</string>
+    <string name="medical_record_converted">Converted by Be Healthy from an older FHIR version (DSTU2).</string>
     <string name="medical_import_card_title">SMART Health Card</string>
-    <string name="medical_import_card_unverified">OpenVitals can\'t check this card\'s signature, because that needs the internet. Its records are marked as not verified.</string>
+    <string name="medical_import_card_unverified">Be Healthy can\'t check this card\'s signature, because that needs the internet. Its records are marked as not verified.</string>
     <string name="medical_record_card_unverified">From a SMART Health Card. Its signature was not checked.</string>
     <string name="medical_import_skip_card_incomplete">Part of a card split over several QR codes; the other parts are not in the file</string>
     <string name="medical_documents_keep_each">Keep the PDF of each document on the phone</string>
@@ -2285,19 +2285,19 @@
     <string name="health_connect_promote_readiness_title">Improve readiness insights</string>
     <string name="health_connect_promote_readiness_body">Allow additional Health Connect data to refine daily readiness scores.</string>
     <string name="health_connect_new_permissions_title">New data available</string>
-    <string name="health_connect_new_permissions_body">OpenVitals can now read additional health data types. Grant access to use the new features.</string>
+    <string name="health_connect_new_permissions_body">Be Healthy can now read additional health data types. Grant access to use the new features.</string>
     <string name="health_connect_new_permissions_action">Review permissions</string>
     <string name="privacy_reconsent_title">Privacy policy updated</string>
     <string name="privacy_reconsent_body">Our privacy policy has changed. Review and accept to continue syncing with Health Connect.</string>
     <string name="privacy_reconsent_action">Review policy</string>
     <!-- OpenWatch move notice (ui/components) -->
     <string name="openwatch_move_title">Watches and scales moved to OpenWatch</string>
-    <string name="openwatch_move_body">Garmin and Wear OS watches and the Xiaomi scale now sync through OpenWatch, a separate app from the same project. OpenVitals keeps the dashboard and reads everything OpenWatch writes to Health Connect, so the app is smaller and faster to open.\n\nTo keep syncing a watch or scale, install OpenWatch and pair it there. Nothing you recorded is lost: it stays in Health Connect.</string>
+    <string name="openwatch_move_body">Garmin and Wear OS watches and the Xiaomi scale now sync through OpenWatch, a separate app from the same project. Be Healthy keeps the dashboard and reads everything OpenWatch writes to Health Connect, so the app is smaller and faster to open.\n\nTo keep syncing a watch or scale, install OpenWatch and pair it there. Nothing you recorded is lost: it stays in Health Connect.</string>
     <string name="openwatch_move_action_get">Get OpenWatch</string>
     <string name="openwatch_move_no_browser">No app on this phone can open the link. OpenWatch is at %1$s</string>
     <string name="openwatch_url" translatable="false">https://github.com/Hale-MTU/OpenWatch</string>
     <string name="settings_debug_logs_title">Diagnostics logs</string>
-    <string name="settings_debug_logs_body">Share or save OpenVitals logs as a text file. Every line is kept so Health Connect and sync issues can be traced; device addresses, identifiers, file locations, dates and error details are masked. Read it before you share it.</string>
+    <string name="settings_debug_logs_body">Share or save Be Healthy logs as a text file. Every line is kept so Health Connect and sync issues can be traced; device addresses, identifiers, file locations, dates and error details are masked. Read it before you share it.</string>
     <string name="settings_debug_logs_share">Share logs</string>
     <string name="settings_debug_logs_share_chooser_title">Share diagnostics logs</string>
     <string name="settings_debug_logs_share_failed">Could not share diagnostics logs</string>
@@ -2306,10 +2306,10 @@
     <string name="settings_debug_logs_save_failed">Could not save diagnostics logs</string>
     <string name="settings_privacy_policy_link">View privacy policy</string>
     <string name="settings_app_lock_title">App lock</string>
-    <string name="settings_app_lock_body">Require device unlock to open OpenVitals.</string>
+    <string name="settings_app_lock_body">Require device unlock to open Be Healthy.</string>
     <string name="settings_block_screenshots_title">Block screenshots</string>
-    <string name="settings_block_screenshots_body">Keep OpenVitals out of screenshots and screen recordings. The recent apps list shows no preview either.</string>
-    <string name="app_lock_locked_title">OpenVitals is locked</string>
+    <string name="settings_block_screenshots_body">Keep Be Healthy out of screenshots and screen recordings. The recent apps list shows no preview either.</string>
+    <string name="app_lock_locked_title">Be Healthy is locked</string>
     <string name="app_lock_unlock_action">Unlock</string>
     <string name="onboarding_core_required">Activity and sleep are needed to show you anything at all. The rest are optional \u2014 you can add them now or later from Settings.</string>
     <string name="settings_language_title">Language</string>
@@ -2339,7 +2339,7 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_amoled">AMOLED</string>
     <string name="settings_dynamic_color_title">Dynamic color (Material You)</string>
-    <string name="settings_dynamic_color_body">Tint OpenVitals from your Android wallpaper. Off uses the OpenVitals blue and teal brand palette.</string>
+    <string name="settings_dynamic_color_body">Tint Be Healthy from your Android wallpaper. Off uses the Be Healthy blue and teal brand palette.</string>
     <string name="settings_chart_aggregation_title">Aggregate charts</string>
     <string name="settings_chart_aggregation_body">Show an average line with a min/max band per time bucket instead of the raw data.</string>
     <string name="settings_chart_aggregation_off">Off (raw data)</string>
@@ -2396,7 +2396,7 @@
     <string name="settings_dashboard_sort_empty_title">Sort empty tiles last</string>
     <string name="settings_dashboard_sort_empty_body">Outside edit mode, tiles with no recent data move behind the ones with some. Turn off to always keep your exact arrangement.</string>
     <string name="settings_calorie_data_title">Total calories data</string>
-    <string name="settings_calorie_data_body">Show plain Health Connect total calories by default. Turn on OpenVitals calculations to fill missing totals from active calories and BMR.</string>
+    <string name="settings_calorie_data_body">Show plain Health Connect total calories by default. Turn on Be Healthy calculations to fill missing totals from active calories and BMR.</string>
     <string name="settings_nutrition_average_title">Average logged days only</string>
     <string name="settings_nutrition_average_body">Nutrition averages divide by the days you logged food. Turn off to divide by every day of the week, month or year instead.</string>
     <string name="settings_caffeine_title">Caffeine model</string>
@@ -2714,12 +2714,12 @@
     <string name="settings_csv_import_confirm_range">%1$s: %2$s to %3$s</string>
     <string name="settings_csv_import_confirm_dates">Dates run from %1$s to %2$s</string>
     <string name="settings_csv_import_permission_title">Permission needed</string>
-    <string name="settings_csv_import_permission_body">OpenVitals needs permission to write these measurements to Health Connect.</string>
+    <string name="settings_csv_import_permission_body">Be Healthy needs permission to write these measurements to Health Connect.</string>
     <string name="settings_csv_import_start">Import</string>
     <string name="settings_csv_import_cancel">Cancel</string>
     <string name="settings_csv_import_progress">Row %1$d · records written %2$d, rejected %3$d</string>
     <string name="settings_csv_import_drip_title">drip export detected</string>
-    <string name="settings_csv_import_drip_body">%1$s is a cycle history exported by drip. Choose what to bring into OpenVitals. Each day is read in this phone\'s time zone, and nothing is written until you confirm.</string>
+    <string name="settings_csv_import_drip_body">%1$s is a cycle history exported by drip. Choose what to bring into Be Healthy. Each day is read in this phone\'s time zone, and nothing is written until you confirm.</string>
     <string name="settings_csv_import_drip_bleeding">Bleeding</string>
     <string name="settings_csv_import_drip_bleeding_body">Period flow and spotting to Health Connect. Bleeding you excluded in drip becomes spotting.</string>
     <string name="settings_csv_import_drip_temperature">Basal body temperature</string>
@@ -2731,8 +2731,8 @@
     <string name="settings_csv_import_drip_journal">Journal</string>
     <string name="settings_csv_import_drip_journal_body">Pain and mood as symptoms, mood and energy levels, the cervix, desire, and every note, into the cycle journal on this phone.</string>
     <string name="settings_csv_import_drip_confirm_summary">%1$s · %2$d of the first %3$d days hold something to import</string>
-    <string name="settings_csv_import_workouts_title">OpenVitals workout export detected</string>
-    <string name="settings_csv_import_workouts_body">%1$s has the columns of an OpenVitals workout export. Each row becomes a workout of its own, editable like any other. Nothing is written until you confirm.</string>
+    <string name="settings_csv_import_workouts_title">Be Healthy workout export detected</string>
+    <string name="settings_csv_import_workouts_body">%1$s has the columns of an Be Healthy workout export. Each row becomes a workout of its own, editable like any other. Nothing is written until you confirm.</string>
     <string name="settings_csv_import_workouts_columns_title">Columns that will be imported</string>
     <string name="settings_csv_import_workouts_ignored_title">Columns that will not be imported</string>
     <string name="settings_csv_import_workouts_ignored_body">A workout has no field for an average speed, power or cadence, a maximum heart rate, or the app that wrote it.</string>
@@ -2751,7 +2751,7 @@
     <string name="settings_csv_import_workout_column_wheelchair_pushes">Wheelchair pushes</string>
     <string name="settings_csv_import_workout_column_notes">Notes</string>
     <string name="settings_csv_import_workouts_confirm_summary">%1$s · %2$d of the first %3$d rows hold a workout</string>
-    <string name="settings_csv_import_workouts_permission_body">OpenVitals needs permission to write these workouts and their totals to Health Connect.</string>
+    <string name="settings_csv_import_workouts_permission_body">Be Healthy needs permission to write these workouts and their totals to Health Connect.</string>
     <string name="settings_csv_import_tally_workouts_title">Workouts</string>
     <string name="settings_csv_import_journal_days">Journal days: %1$d, of which %2$d updated</string>
     <string name="settings_csv_import_tally_rows_title">Rows of the file</string>
@@ -2805,17 +2805,17 @@
     <string name="settings_offline_maps_format_mapsforge">Mapsforge</string>
     <string name="settings_offline_maps_render_format_title">Render format</string>
     <string name="settings_offline_maps_render_format_option">%1$s (%2$d)</string>
-    <string name="settings_offline_maps_render_format_body">OpenVitals renders every imported pack in the selected format together.</string>
+    <string name="settings_offline_maps_render_format_body">Be Healthy renders every imported pack in the selected format together.</string>
     <string name="settings_offline_maps_pack_detail">%1$s • %2$s • %3$s</string>
     <string name="settings_offline_maps_import_action">Import offline map</string>
     <string name="settings_offline_maps_openbridge">Download with OpenBridge</string>
     <string name="offline_map_handoff_title">Import maps?</string>
-    <string name="offline_map_handoff_body">%1$s offers these files to OpenVitals:</string>
+    <string name="offline_map_handoff_body">%1$s offers these files to Be Healthy:</string>
     <string name="offline_map_handoff_unknown_app">An app</string>
     <string name="offline_map_handoff_map">Map: %1$s, %2$s</string>
     <string name="offline_map_handoff_tiles">Elevation tiles: %1$d, %2$s</string>
     <string name="offline_map_handoff_busy">A map import is still running. Try again when it is done.</string>
-    <string name="offline_map_handoff_nothing">None of these files is a map or an elevation tile that OpenVitals can import.</string>
+    <string name="offline_map_handoff_nothing">None of these files is a map or an elevation tile that Be Healthy can import.</string>
     <string name="offline_map_handoff_import">Import</string>
     <string name="settings_offline_maps_importing">Importing...</string>
     <string name="settings_offline_maps_import_progress_queued">Queued</string>
@@ -2837,7 +2837,7 @@
     <string name="settings_elevation_body">Replace the altitude in imported GPX, TCX, KML and FIT files, in watch activities, and in activities recorded on this phone with values from elevation tiles stored here.</string>
     <string name="settings_elevation_toggle_title">Correct altitude from tiles</string>
     <string name="settings_elevation_toggle_body">A route that is not fully covered by your tiles keeps its own altitudes.</string>
-    <string name="settings_elevation_tiles_empty">No elevation tiles yet. OpenVitals has no internet access. Download the tiles for your area on a computer and import them here.</string>
+    <string name="settings_elevation_tiles_empty">No elevation tiles yet. Be Healthy has no internet access. Download the tiles for your area on a computer and import them here.</string>
     <string name="settings_elevation_tile_detail">%1$s • %2$s</string>
     <string name="settings_elevation_tile_resolution_1">1 arc-second (30 m)</string>
     <string name="settings_elevation_tile_resolution_3">3 arc-second (90 m)</string>
@@ -2849,14 +2849,14 @@
     <string name="settings_elevation_help_link">Open elevation tiles guide</string>
     <string name="settings_elevation_help_url" translatable="false">https://hale.ngo/docs/openvitals/how-to/elevation-tiles/</string>
     <string name="section_support">Support</string>
-    <string name="settings_support_title">Support OpenVitals</string>
+    <string name="settings_support_title">Support Be Healthy</string>
     <string name="settings_support_body">Report bugs, join community support discussions, or help fund ongoing development.</string>
     <string name="settings_support_issues_action">Report an issue</string>
     <string name="settings_support_discussion_action">Join Zulip discussions</string>
     <string name="settings_support_action">Open Liberapay</string>
     <string name="settings_support_discussion_url" translatable="false">https://openvitals.zulipchat.com/</string>
     <string name="settings_support_url" translatable="false">https://liberapay.com/hale.mtu/donate</string>
-    <string name="crash_report_email_chooser_title">Email OpenVitals report</string>
+    <string name="crash_report_email_chooser_title">Email Be Healthy report</string>
     <string name="crash_report_fallback_title">No email app found</string>
     <string name="crash_report_fallback_body">Copy the report or save it as a text file, then send it to %1$s later.</string>
     <string name="crash_report_fallback_copy">Copy report</string>
@@ -2866,7 +2866,7 @@
     <string name="crash_report_fallback_saved">Report saved.</string>
     <string name="crash_report_fallback_save_failed">Could not save report.</string>
     <string name="crash_report_fallback_save_unavailable">No file saver found. Report copied.</string>
-    <string name="crash_report_clipboard_label">OpenVitals report</string>
+    <string name="crash_report_clipboard_label">Be Healthy report</string>
     <string name="settings_privacy_no_account">No account required</string>
     <string name="settings_privacy_no_cloud">No cloud sync of health data</string>
     <string name="settings_privacy_no_analytics">No analytics SDK</string>
@@ -2920,7 +2920,7 @@
     <string name="detail_sleep_session">Sleep session</string>
 
     <string name="recording_comaps_title">CoMaps guidance</string>
-    <string name="recording_comaps_permission_missing">Allow OpenVitals to read CoMaps navigation to show turn-by-turn guidance while you record.</string>
+    <string name="recording_comaps_permission_missing">Allow Be Healthy to read CoMaps navigation to show turn-by-turn guidance while you record.</string>
     <string name="recording_comaps_permission_action">Allow CoMaps guidance</string>
     <string name="recording_comaps_app_unavailable">CoMaps is not installed, or its version does not share navigation yet.</string>
     <string name="recording_comaps_provider_unavailable">This CoMaps version does not share navigation data.</string>
@@ -2939,7 +2939,7 @@
     <string name="recording_comaps_exit">Exit %1$s</string>
     <string name="recording_comaps_dashboard_label">CoMaps guidance</string>
     <string name="settings_activity_recording_comaps_title">CoMaps navigation guidance</string>
-    <string name="settings_activity_recording_comaps_body">Show CoMaps turn-by-turn guidance while recording GPS activities. OpenVitals only reads what CoMaps is navigating.</string>
+    <string name="settings_activity_recording_comaps_body">Show CoMaps turn-by-turn guidance while recording GPS activities. Be Healthy only reads what CoMaps is navigating.</string>
     <string name="settings_activity_recording_comaps_save_title">Save CoMaps guidance with activity</string>
     <string name="settings_activity_recording_comaps_save_body">Keep a log of the guidance shown during the recording with the saved activity. Stays on this device, never in Health Connect.</string>
     <string name="activity_detail_comaps_title">CoMaps navigation</string>
@@ -3004,7 +3004,7 @@
     <string name="cycle_mucus_value">%1$s, %2$s</string>
     <string name="screen_cycle_entry">Log cycle</string>
     <string name="cycle_log_action">Log</string>
-    <string name="cycle_entry_permission_needed">To log cycle data, OpenVitals needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
+    <string name="cycle_entry_permission_needed">To log cycle data, Be Healthy needs Health Connect write permission. The app will not store this data; entries are saved in Health Connect.</string>
     <string name="cycle_entry_section_flow">Period flow</string>
     <string name="cycle_entry_section_spotting">Spotting</string>
     <string name="cycle_entry_section_sexual_activity">Sexual activity</string>
@@ -3081,7 +3081,7 @@
     <string name="caffeine_section_sleep">Sleep impact</string>
     <string name="caffeine_section_science">Science</string>
     <string name="caffeine_setup_title">Personalize caffeine insights</string>
-    <string name="caffeine_setup_body">OpenVitals found caffeine data. Personalization improves the caffeine curve and bedtime forecast.</string>
+    <string name="caffeine_setup_body">Be Healthy found caffeine data. Personalization improves the caffeine curve and bedtime forecast.</string>
     <string name="caffeine_current_title">Active caffeine</string>
     <string name="caffeine_today_total">Today total</string>
     <string name="caffeine_time_to_safe">Time to safe</string>
@@ -3132,7 +3132,7 @@
     <string name="caffeine_drink_peak_explainer">The peak is lower than the amount you drank: your body starts clearing caffeine before it has finished absorbing it.</string>
     <string name="caffeine_empty">No caffeine entries for this period. Caffeinated drinks added through hydration or nutrition will appear here when Health Connect includes caffeine.</string>
     <string name="caffeine_science_title">How the estimate works</string>
-    <string name="caffeine_science_body">OpenVitals reads caffeine from Health Connect nutrition records in milligrams, then estimates absorption across your configured absorption window and exponential elimination from your personalized half-life.</string>
+    <string name="caffeine_science_body">Be Healthy reads caffeine from Health Connect nutrition records in milligrams, then estimates absorption across your configured absorption window and exponential elimination from your personalized half-life.</string>
     <string name="caffeine_science_measurements">Measurements used</string>
     <string name="caffeine_science_measurements_body">The recorded dose always comes from Health Connect. Start/end time, entry name, meal type, and data-origin package are used for timing, matching, and analytics labels. Catalog matches only annotate entries; they never replace the recorded dose.</string>
     <string name="caffeine_science_limits">This is a practical population model, not medical advice. Pregnancy, medications, liver disease, genetics, smoking, alcohol, sensitivity, and habituation can all shift caffeine response.</string>
@@ -3189,7 +3189,7 @@
     <string name="data_confidence_source_mixed">Mixed sources: %1$s</string>
     <string name="data_confidence_kind_measured">Measured Health Connect records</string>
     <string name="data_confidence_kind_aggregated">Aggregated from Health Connect records</string>
-    <string name="data_confidence_kind_calculated">Calculated by OpenVitals</string>
+    <string name="data_confidence_kind_calculated">Calculated by Be Healthy</string>
     <string name="data_confidence_kind_estimated">Estimated or derived value</string>
     <string name="data_confidence_kind_mixed">Mixed measured and calculated data</string>
     <string name="data_confidence_warning_low_coverage">Missing days can weaken averages and trends.</string>
@@ -3200,7 +3200,7 @@
     <string name="data_confidence_warning_no_sources">This aggregate does not expose source-level details.</string>
 
     <string name="body_energy_calibration_title">Turn on Body energy</string>
-    <string name="body_energy_calibration_body">OpenVitals estimates drain from heart-rate intensity over time. Your resting and maximum heart rate are measured from your own data, so there is nothing to enter for them.</string>
+    <string name="body_energy_calibration_body">Be Healthy estimates drain from heart-rate intensity over time. Your resting and maximum heart rate are measured from your own data, so there is nothing to enter for them.</string>
     <string name="body_energy_calibration_optional_body">Manual heart-rate zones are optional. Without them, zones are worked out from your birth year and the hardest effort in the last four weeks, which is why the birth year is needed.</string>
     <string name="body_energy_calibration_birth_year">Birth year</string>
     <string name="body_energy_calibration_max_hr">Max heart rate</string>
@@ -3216,7 +3216,7 @@
     <string name="body_energy_calibration_saved">Body energy calibration saved</string>
     <string name="body_energy_calibration_reset">Body energy calibration reset to automatic</string>
     <string name="settings_derived_metrics_reset_title">Start Body energy and Recovery over</string>
-    <string name="settings_derived_metrics_reset_body">Clears everything OpenVitals has worked out on its own for these metrics — the Body energy history, the tuning learned from your watch and the baselines — and rebuilds them from Health Connect, as a fresh install would. Your Health Connect data, body profile, heart zones and goals are kept.</string>
+    <string name="settings_derived_metrics_reset_body">Clears everything Be Healthy has worked out on its own for these metrics — the Body energy history, the tuning learned from your watch and the baselines — and rebuilds them from Health Connect, as a fresh install would. Your Health Connect data, body profile, heart zones and goals are kept.</string>
     <string name="settings_count_hydration_title">Count hydration</string>
     <string name="settings_count_hydration_body">What you drink counts in Daily readiness, Body energy and stress tracking. Turn this off if you don\'t log what you drink. With nothing logged for 7 days, hydration stops counting on its own.</string>
     <string name="settings_derived_metrics_reset_action">Start over</string>
@@ -3225,7 +3225,7 @@
     <string name="settings_derived_metrics_reset_done">Metrics reset. Recomputing from Health Connect in the background.</string>
     <string name="settings_derived_metrics_reset_failed">Could not reset the metrics</string>
     <string name="body_energy_not_set_up">Not set up</string>
-    <string name="body_energy_timeline_estimated">Estimated by OpenVitals</string>
+    <string name="body_energy_timeline_estimated">Estimated by Be Healthy</string>
     <string name="body_energy_timeline_start">Start</string>
     <string name="body_energy_timeline_charged">Charged</string>
     <string name="body_energy_timeline_drained">Drained</string>
@@ -3271,16 +3271,16 @@
     <string name="body_energy_calibration_mode_manual_values">Manual values</string>
     <string name="body_energy_calibration_mode_manual_zones">Manual zones</string>
     <string name="body_energy_calculation_title">How Body energy is estimated</string>
-    <string name="body_energy_calculation_body">OpenVitals divides the selected day into short buckets, starts from the previous available score when possible, then adds charge from sleep or quiet rest and subtracts drain from exertion, elevated awake heart rate, and recovery debt after harder effort.</string>
+    <string name="body_energy_calculation_body">Be Healthy divides the selected day into short buckets, starts from the previous available score when possible, then adds charge from sleep or quiet rest and subtracts drain from exertion, elevated awake heart rate, and recovery debt after harder effort.</string>
     <string name="body_energy_calculation_inputs_body">Heart rate, resting heart rate, personal zones, sleep, workouts, HRV, and respiratory rate can all improve the estimate. Missing inputs make the estimate more conservative and lower confidence.</string>
     <string name="body_energy_calculation_limits_body">This is an on-device wellness estimate, not a direct measurement or medical advice. The displayed inputs and reasons are exposed so the method can be reviewed and improved.</string>
     <string name="metric_body_energy">Body energy</string>
 
     <string name="privacy_policy_title">Privacy policy</string>
-    <string name="privacy_policy_body_1">OpenVitals reads data from Health Connect to show steps, workouts, sleep, heart rate, weight, calories, hydration, nutrition, mindfulness, and vitals on your device. Entries you explicitly log, including imported GPX/KML/KMZ routes and imported FIT files, are written to Health Connect.</string>
+    <string name="privacy_policy_body_1">Be Healthy reads data from Health Connect to show steps, workouts, sleep, heart rate, weight, calories, hydration, nutrition, mindfulness, and vitals on your device. Entries you explicitly log, including imported GPX/KML/KMZ routes and imported FIT files, are written to Health Connect.</string>
     <string name="privacy_policy_body_2">This app does not upload your health data to a cloud service, does not include ads, and does not share data with third parties.</string>
-    <string name="privacy_policy_body_medical">Where Health Connect offers medical records, OpenVitals shows, imports and exports them on your device. It reads a category only with your permission, writes only when you import, and shows records as received, without interpreting them.</string>
-    <string name="privacy_policy_body_3">OpenVitals is not a medical device and does not diagnose, treat, cure, or prevent any disease or medical condition. It is not a substitute for medical advice, diagnosis, or treatment from a qualified healthcare professional.</string>
+    <string name="privacy_policy_body_medical">Where Health Connect offers medical records, Be Healthy shows, imports and exports them on your device. It reads a category only with your permission, writes only when you import, and shows records as received, without interpreting them.</string>
+    <string name="privacy_policy_body_3">Be Healthy is not a medical device and does not diagnose, treat, cure, or prevent any disease or medical condition. It is not a substitute for medical advice, diagnosis, or treatment from a qualified healthcare professional.</string>
     <string name="body_energy_reason_strong_calibration">Heart-rate intensity has strong calibration.</string>
     <string name="body_energy_reason_observed_or_age">Heart-rate intensity uses observed or age-based calibration.</string>
     <string name="body_energy_reason_incomplete_calibration">Calibration is incomplete, so automatic estimates are conservative.</string>
@@ -3336,7 +3336,7 @@
     <string name="stress_window_at">at %1$s</string>
     <string name="stress_window_range">from %1$s to %2$s</string>
     <string name="stress_caveat_not_mental">This estimate does not diagnose mental stress.</string>
-    <string name="stress_caveat_no_hc_score">Health Connect does not provide a stress score, so OpenVitals estimates physiological strain locally.</string>
+    <string name="stress_caveat_no_hc_score">Health Connect does not provide a stress score, so Be Healthy estimates physiological strain locally.</string>
     <string name="stress_caveat_confounders">Food, caffeine, alcohol, illness, heat, dehydration, exercise, and emotional excitement can all move the estimate.</string>
     <string name="stress_caveat_all_day_model">A true all-day stress model should use inactive-period HRV samples; this screen uses the local signals currently available.</string>
     <string name="stress_caveat_workout">Recorded workouts or active minutes are present today, so this should not be read as a quiet resting stress score.</string>
@@ -3351,7 +3351,7 @@
     <string name="stress_detail_low">The estimate is in the low range; this usually means no strong strain signal is visible.</string>
     <string name="stress_detail_medium">The estimate is elevated. Low HRV, higher resting heart rate, activity, illness, caffeine, food, heat, or alcohol can all contribute.</string>
     <string name="stress_detail_high">The estimate is high. Treat this as physiological strain, especially if it follows exercise, poor sleep, illness, caffeine, alcohol, heat, or dehydration.</string>
-    <string name="stress_detail_needs_more">OpenVitals needs more local signals to estimate physiological stress.</string>
+    <string name="stress_detail_needs_more">Be Healthy needs more local signals to estimate physiological stress.</string>
     <string name="stress_confidence_none">No stress estimate</string>
     <string name="stress_reason_all_signals">HRV, resting HR, and average HR</string>
     <string name="stress_reason_partial">partial HRV or heart-rate context</string>
@@ -3372,7 +3372,7 @@
     <string name="device_sync_host_option_body_compare">Let the other phone find this one.</string>
     <string name="device_sync_guest_option">Find a phone to sync with</string>
     <string name="device_sync_guest_option_body_compare">Scan nearby and pick it.</string>
-    <string name="device_sync_privacy_note">Transfer runs on a paired, encrypted Bluetooth link. OpenVitals has no internet permission, so this never touches a network.</string>
+    <string name="device_sync_privacy_note">Transfer runs on a paired, encrypted Bluetooth link. Be Healthy has no internet permission, so this never touches a network.</string>
     <string name="device_sync_bluetooth_off">Turn on Bluetooth to sync with another phone.</string>
     <string name="device_sync_host_heading">Waiting for the other phone</string>
     <string name="device_sync_host_body_compare">On the other phone, choose Find a phone and tap this device.</string>
@@ -3423,7 +3423,7 @@
     <string name="device_sync_medical_held_back">Medical records were not synced. The other phone\'s records name a different person, or more than one. To move them anyway, export them on that phone and import them here.</string>
     <string name="device_sync_start_sync">Start sync, %1$d selected</string>
     <string name="device_sync_rewrite_title">Overwrite existing records</string>
-    <string name="device_sync_rewrite_body">Records this phone already has are written again under OpenVitals. Use this when Health Connect lists the records but leaves them out of its totals.</string>
+    <string name="device_sync_rewrite_body">Records this phone already has are written again under Be Healthy. Use this when Health Connect lists the records but leaves them out of its totals.</string>
     <string name="device_sync_progress_heading">Syncing</string>
     <string name="device_sync_phase_handshake">Handshake and dedup check</string>
     <string name="device_sync_phase_confirming">Waiting for the other phone to confirm the code</string>
@@ -3673,24 +3673,24 @@
     <string name="cycle_thermal_coverline">Coverline shown as a dashed line</string>
     <string name="cycle_thermal_empty">Record a period start and morning temperatures to see the thermal chart.</string>
     <string name="cycle_skin_title">Skin temperature and your cycle</string>
-    <string name="cycle_skin_intro">Watches and rings measure your skin temperature at night. After ovulation it tends to be a little higher, by about %1$s in one small ring study. OpenVitals shows a rise it finds in your nights, afterwards and from the whole cycle, never in advance.</string>
+    <string name="cycle_skin_intro">Watches and rings measure your skin temperature at night. After ovulation it tends to be a little higher, by about %1$s in one small ring study. Be Healthy shows a rise it finds in your nights, afterwards and from the whole cycle, never in advance.</string>
     <string name="cycle_skin_accuracy">In a large Apple Watch study, an ovulation day was estimated for 81%% of the cycles that showed a rise of at least %1$s, and 89%% of those estimates were within 2 days of the day found with LH tests. A ring study found a mean error of 1.3 days, against 3.4 days when counting from the calendar. These are the results of each study’s own method; they do not carry over to every watch or every method.</string>
     <string name="cycle_skin_note_hormonal">You set a hormonal method, or stopped one within the last two months. Hormonal methods act on the same body-temperature rhythm this card is about, and many of them stop ovulation (the release of an egg), which is what the temperature rise follows. Your own temperature may therefore show no clear before-and-after pattern. The large wrist-temperature study left out people on hormonal methods and for two months after stopping, so its results say little about you. This is information, not advice.</string>
     <string name="cycle_skin_limits" formatted="false">• No rise found does not mean no ovulation: in a study of 437 cycles, a sustained rise showed in 82%.\n• A rise can also appear without ovulation: a small wrist study often flagged a rise in cycles without ovulation.\n• Fever or illness raises skin temperature as well.\n• Skin temperature is not core body temperature: in one study it correlated only moderately with oral temperature (r = 0.56).</string>
     <string name="cycle_skin_note_pcos">You declared PCOS. We found no study of temperature-based ovulation detection in PCOS, so read any temperature pattern with extra caution.</string>
-    <string name="cycle_skin_not_a_method">OpenVitals shows the detected shift but does not use skin temperature for its estimates. It is not a method of birth control or fertility prediction, and not medical advice.</string>
+    <string name="cycle_skin_not_a_method">Be Healthy shows the detected shift but does not use skin temperature for its estimates. It is not a method of birth control or fertility prediction, and not medical advice.</string>
     <string name="cycle_skin_show_details">Show numbers and sources</string>
     <string name="cycle_skin_hide_details">Hide details</string>
     <string name="cycle_thermal_chip_bbt">Morning (BBT)</string>
     <string name="cycle_thermal_chip_skin">Night (skin)</string>
     <string name="cycle_thermal_axis_bbt">BBT</string>
     <string name="cycle_thermal_axis_skin">Skin Δ</string>
-    <string name="cycle_thermal_skin_unavailable">Skin temperature is not readable here: no watch or ring may have written it, or OpenVitals may not be allowed to read it. See the Health Connect permissions in Settings.</string>
+    <string name="cycle_thermal_skin_unavailable">Skin temperature is not readable here: no watch or ring may have written it, or Be Healthy may not be allowed to read it. See the Health Connect permissions in Settings.</string>
     <string name="cycle_thermal_bbt_unavailable">Basal temperature is not available: no morning reading in this cycle.</string>
     <string name="cycle_thermal_none_selected">Select Morning (BBT) or Night (skin) to see the chart.</string>
     <string name="cycle_skin_result_confirmed">Found afterwards: from %1$s on, three nights in a row were each at least %3$s above at least five of the six nights before (rise about %2$s). This is a rise in your skin temperature, not a statement about when you can become pregnant.</string>
     <string name="cycle_skin_result_none">No shift detected in the night skin temperature of this cycle so far. Three nights in a row at least %1$s above the six before were not found. That does not show whether ovulation happened.</string>
-    <string name="cycle_skin_result_weak">Signal too weak to judge: the nights of this cycle differ by at most %1$s, under the %2$s needed. This happens when a watch or ring smooths the data it passes on, which hides small rises. OpenVitals does not guess.</string>
+    <string name="cycle_skin_result_weak">Signal too weak to judge: the nights of this cycle differ by at most %1$s, under the %2$s needed. This happens when a watch or ring smooths the data it passes on, which hides small rises. Be Healthy does not guess.</string>
     <string name="cycle_skin_result_insufficient">Too few nights of skin temperature in this cycle yet: at least 15 are needed before the cycle is read.</string>
     <string name="cycle_skin_result_sparse" formatted="false">The nights of skin temperature in this cycle are too gappy to read: at least 70% of the days need a night, and no gap may be longer than three nights.</string>
     <string name="cycle_skin_result_not_plausible">A rise around %1$s was found, but it would leave the first part of the cycle outside 10 to 90 days or, in a finished cycle, the second part outside 7 to 17 days. It is not counted as a shift.</string>
@@ -3713,9 +3713,9 @@
     <string name="cycle_nightly_all_hidden">Turn on a signal above to see its line.</string>
     <string name="cycle_nightly_source">Shown from %1$s.</string>
     <string name="cycle_nightly_source_others">Shown from %1$s. Values from %2$s are not mixed in.</string>
-    <string name="cycle_nightly_missing_pulse">No resting pulse was found for the nights of this cycle. Many watches do not record it, or OpenVitals may not be allowed to read it.</string>
-    <string name="cycle_nightly_missing_hrv">No HRV was found for the nights of this cycle. Many watches do not record it overnight, or OpenVitals may not be allowed to read it.</string>
-    <string name="cycle_nightly_missing_breathing">No breathing rate was found for the nights of this cycle. Many watches do not record it, or OpenVitals may not be allowed to read it.</string>
+    <string name="cycle_nightly_missing_pulse">No resting pulse was found for the nights of this cycle. Many watches do not record it, or Be Healthy may not be allowed to read it.</string>
+    <string name="cycle_nightly_missing_hrv">No HRV was found for the nights of this cycle. Many watches do not record it overnight, or Be Healthy may not be allowed to read it.</string>
+    <string name="cycle_nightly_missing_breathing">No breathing rate was found for the nights of this cycle. Many watches do not record it, or Be Healthy may not be allowed to read it.</string>
     <string name="cycle_nightly_details_show">Why this is shown</string>
     <string name="cycle_nightly_details_hide">Hide details</string>
     <string name="cycle_nightly_permission_needed">Some overnight values cannot be read because the permission is not granted yet.</string>
@@ -3729,8 +3729,8 @@
     <string name="cycle_nightly_evidence_gonzalez_sleep" formatted="false">In 2,596 women with 42,759 logged cycles wearing a WHOOP, resting heart rate rose by 1.2% when weekly sleep fell by 10%, regardless of cycle phase.</string>
     <string name="cycle_nightly_evidence_pietila_alcohol">In 4,098 Finnish employees, alcohol intake was dose-dependently linked to weaker parasympathetic regulation during the first 3 hours of sleep. An HRV-based recovery measure fell by 9.3, 24.0 and 39.2 percentage units after low, moderate and high intake.</string>
     <string name="cycle_nightly_evidence_shi_small_gain">A systematic review and network meta-analysis of 27 studies found only a slight gain from combining several wearable signals with temperature (pooled accuracy 0.89 versus 0.87), with overlapping confidence intervals.</string>
-    <string name="cycle_nightly_method">How the night value is made: OpenVitals takes the median of all readings inside the night’s sleep session and places it on the day you woke up. Studies aggregate differently: in the HRV review, Oura ring studies used 5-minute intervals overnight, one WHOOP study used the last slow-wave sleep cycle and another all non-wake time of the main sleep. Absolute values therefore do not compare with the studies. When several apps or devices wrote a signal, only the one covering most nights is drawn.</string>
-    <string name="cycle_nightly_caveats">Sleep, alcohol and hormonal contraception also move these lines, so a single night says little, and the gain from combining several signals was small in the review above. OpenVitals uses none of these values for an estimate, a phase or any statement about fertility.</string>
+    <string name="cycle_nightly_method">How the night value is made: Be Healthy takes the median of all readings inside the night’s sleep session and places it on the day you woke up. Studies aggregate differently: in the HRV review, Oura ring studies used 5-minute intervals overnight, one WHOOP study used the last slow-wave sleep cycle and another all non-wake time of the main sleep. Absolute values therefore do not compare with the studies. When several apps or devices wrote a signal, only the one covering most nights is drawn.</string>
+    <string name="cycle_nightly_caveats">Sleep, alcohol and hormonal contraception also move these lines, so a single night says little, and the gain from combining several signals was small in the review above. Be Healthy uses none of these values for an estimate, a phase or any statement about fertility.</string>
     <string name="cycle_patterns_subtitle">How often each symptom was recorded in each phase. Counts only; nothing is diagnosed or predicted.</string>
     <string name="cycle_patterns_empty_title">No symptoms yet</string>
     <string name="cycle_patterns_empty_body">Patterns appear here as you log symptoms across your cycles.</string>
@@ -3744,7 +3744,7 @@
     <string name="settings_cycle_group_title">Cycle</string>
     <string name="settings_cycle_group_body">Tracking focus, age range and reminders</string>
     <string name="cycle_settings_contexts_title">Areas of focus</string>
-    <string name="cycle_settings_contexts_body">Optional. You can change these at any time. OpenVitals makes no diagnosis.</string>
+    <string name="cycle_settings_contexts_body">Optional. You can change these at any time. Be Healthy makes no diagnosis.</string>
     <string name="cycle_settings_context_group_timing">Widens the range of your estimates, without moving its central date.</string>
     <string name="cycle_settings_context_group_observation">Adds suggested observations to the day log.</string>
     <string name="cycle_context_pms">Premenstrual syndrome (PMS)</string>
@@ -3798,7 +3798,7 @@
     <string name="cycle_reminders_custom_body">Custom message</string>
     <string name="cycle_reminders_notification_channel">Cycle reminders</string>
     <string name="cycle_reminders_notification_channel_desc">Daily log and estimated-range reminders for cycle tracking</string>
-    <string name="cycle_reminder_public_title">OpenVitals</string>
+    <string name="cycle_reminder_public_title">Be Healthy</string>
     <string name="cycle_reminder_public_body">Reminder</string>
     <string name="cycle_reminder_concealed_title">Reminder</string>
     <string name="cycle_reminder_concealed_body">Take a moment for your daily log.</string>
@@ -3848,7 +3848,7 @@
     <string name="widget_cycle_today_empty">Nothing recorded today</string>
     <string name="widget_cycle_add_today">Add today\'s observations</string>
     <string name="widget_cycle_edit_today">Edit today\'s observations</string>
-    <string name="widget_cycle_unavailable">Open OpenVitals to try again.</string>
+    <string name="widget_cycle_unavailable">Open Be Healthy to try again.</string>
     <string name="cycle_widget_privacy_notice">Concealing the widget limits casual viewing. It does not remove previews the launcher already kept.</string>
 
     <!-- Cycle tips -->
@@ -3992,38 +3992,38 @@
         <item quantity="one">+%1$d more</item>
         <item quantity="other">+%1$d more</item>
     </plurals>
-    <string name="dashboard_openwatch_allow">Allow OpenVitals in OpenWatch</string>
+    <string name="dashboard_openwatch_allow">Allow Be Healthy in OpenWatch</string>
     <string name="settings_openwatch_group_title" translatable="false">OpenWatch</string>
     <string name="settings_openwatch_group_body">Your watches and scale, through the OpenWatch app</string>
     <string name="openwatch_status_not_installed">Not installed</string>
-    <string name="openwatch_status_unreachable">Installed, but Android did not let OpenVitals connect</string>
+    <string name="openwatch_status_unreachable">Installed, but Android did not let Be Healthy connect</string>
     <string name="openwatch_status_connecting">Connecting…</string>
     <string name="openwatch_status_unknown_signer">Installed, but not signed by the OpenWatch project</string>
-    <string name="openwatch_unknown_signer_body">An app is installed under OpenWatch\'s name, but it was not signed by the OpenWatch project. OpenVitals has sent it nothing. If you connect, it receives your body profile and can send heart rate into your recordings. Connect only if you built or installed it yourself and trust where it came from.</string>
+    <string name="openwatch_unknown_signer_body">An app is installed under OpenWatch\'s name, but it was not signed by the OpenWatch project. Be Healthy has sent it nothing. If you connect, it receives your body profile and can send heart rate into your recordings. Connect only if you built or installed it yourself and trust where it came from.</string>
     <string name="openwatch_unknown_signer_key">Its signing key (SHA-256): %1$s</string>
     <string name="openwatch_unknown_signer_connect">Connect anyway</string>
     <string name="openwatch_status_waiting">Waiting for approval in OpenWatch</string>
     <string name="openwatch_status_blocked">Blocked in OpenWatch</string>
     <string name="openwatch_status_connected">Connected</string>
     <string name="openwatch_status_connected_devices">Connected · %1$s</string>
-    <string name="openwatch_not_installed_body">OpenWatch pairs your Garmin or Wear OS watch and your scale, writes what they record to Health Connect, and lends OpenVitals a watch\'s heart rate while you record.</string>
-    <string name="openwatch_unreachable_body">This OpenWatch is older than the connection OpenVitals uses. Update OpenWatch; if it still does not connect, reinstall OpenVitals.</string>
-    <string name="openwatch_waiting_body">OpenWatch asks you to allow OpenVitals before it shares anything.</string>
+    <string name="openwatch_not_installed_body">OpenWatch pairs your Garmin or Wear OS watch and your scale, writes what they record to Health Connect, and lends Be Healthy a watch\'s heart rate while you record.</string>
+    <string name="openwatch_unreachable_body">This OpenWatch is older than the connection Be Healthy uses. Update OpenWatch; if it still does not connect, reinstall Be Healthy.</string>
+    <string name="openwatch_waiting_body">OpenWatch asks you to allow Be Healthy before it shares anything.</string>
     <string name="openwatch_open_consent">Open OpenWatch to approve</string>
-    <string name="openwatch_blocked_body">Unblock OpenVitals on OpenWatch\'s Connected apps screen.</string>
+    <string name="openwatch_blocked_body">Unblock Be Healthy on OpenWatch\'s Connected apps screen.</string>
     <string name="openwatch_open">Open OpenWatch</string>
     <string name="openwatch_cannot_open">OpenWatch could not be opened</string>
     <string name="openwatch_profile_synced">Body profile last synced %1$s</string>
     <string name="openwatch_profile_not_synced">Body profile not synced yet</string>
-    <string name="openwatch_profile_not_shared">OpenWatch does not share the body profile with OpenVitals</string>
+    <string name="openwatch_profile_not_shared">OpenWatch does not share the body profile with Be Healthy</string>
     <string name="openwatch_devices_title">Watches it sees</string>
-    <string name="openwatch_devices_not_allowed">OpenWatch does not show OpenVitals your watches</string>
+    <string name="openwatch_devices_not_allowed">OpenWatch does not show Be Healthy your watches</string>
     <string name="openwatch_no_devices">No watch or scale is paired in OpenWatch</string>
     <string name="openwatch_device_connected">Connected</string>
     <string name="openwatch_device_disconnected">Not connected</string>
     <string name="openwatch_device_unknown">Connection unknown</string>
     <string name="openwatch_allowed_title">What OpenWatch allows</string>
-    <string name="openwatch_allowed_hint">Change what OpenVitals may do on OpenWatch\'s Connected apps screen.</string>
+    <string name="openwatch_allowed_hint">Change what Be Healthy may do on OpenWatch\'s Connected apps screen.</string>
     <string name="openwatch_allowed">Allowed</string>
     <string name="openwatch_not_allowed">Not allowed</string>
     <string name="openwatch_capability_devices">See your watches and scale, and start a sync</string>
@@ -4053,8 +4053,8 @@
     <string name="settings_data_sharing_group_title">Share with other apps</string>
     <string name="settings_data_sharing_group_body">Let apps you choose read your data</string>
     <string name="data_sharing_switch_title">Let other apps read data</string>
-    <string name="data_sharing_switch_body">An app must also ask Android for each data group, and you allow or deny it there. OpenVitals stays offline, but an app you allow can send your data elsewhere.</string>
-    <string name="data_sharing_background_body">Other apps get Health Connect data only if OpenVitals may read it in the background.</string>
+    <string name="data_sharing_switch_body">An app must also ask Android for each data group, and you allow or deny it there. Be Healthy stays offline, but an app you allow can send your data elsewhere.</string>
+    <string name="data_sharing_background_body">Other apps get Health Connect data only if Be Healthy may read it in the background.</string>
     <string name="data_sharing_background_action">Allow background reads</string>
     <string name="data_sharing_groups_header">Data groups</string>
     <string name="data_sharing_apps_header">Apps that asked</string>
@@ -4086,30 +4086,30 @@
     <string name="data_sharing_group_cycle_summary">Periods, fertility signs, cycle predictions, the cycle journal and pill intakes</string>
     <string name="data_sharing_group_sexual_activity_title">Sexual activity</string>
     <string name="data_sharing_group_sexual_activity_summary">Sexual activity records</string>
-    <string name="data_sharing_permission_activity_label">OpenVitals activity data</string>
-    <string name="data_sharing_permission_activity_description">read your activity data from OpenVitals</string>
-    <string name="data_sharing_permission_workouts_label">OpenVitals workouts</string>
-    <string name="data_sharing_permission_workouts_description">read your workouts from OpenVitals</string>
-    <string name="data_sharing_permission_routes_label">OpenVitals workout routes</string>
-    <string name="data_sharing_permission_routes_description">read your workout routes from OpenVitals</string>
-    <string name="data_sharing_permission_sleep_label">OpenVitals sleep data</string>
-    <string name="data_sharing_permission_sleep_description">read your sleep data from OpenVitals</string>
-    <string name="data_sharing_permission_heart_label">OpenVitals heart data</string>
-    <string name="data_sharing_permission_heart_description">read your heart data from OpenVitals</string>
-    <string name="data_sharing_permission_vitals_label">OpenVitals vitals</string>
-    <string name="data_sharing_permission_vitals_description">read your vitals from OpenVitals</string>
-    <string name="data_sharing_permission_body_label">OpenVitals body data</string>
-    <string name="data_sharing_permission_body_description">read your body measurements from OpenVitals</string>
-    <string name="data_sharing_permission_nutrition_label">OpenVitals nutrition data</string>
-    <string name="data_sharing_permission_nutrition_description">read your nutrition data from OpenVitals</string>
-    <string name="data_sharing_permission_recovery_label">OpenVitals recovery data</string>
-    <string name="data_sharing_permission_recovery_description">read your recovery and stress data from OpenVitals</string>
-    <string name="data_sharing_permission_cycle_label">OpenVitals cycle data</string>
-    <string name="data_sharing_permission_cycle_description">read your cycle data from OpenVitals</string>
-    <string name="data_sharing_permission_sexual_activity_label">OpenVitals sexual activity data</string>
-    <string name="data_sharing_permission_sexual_activity_description">read your sexual activity data from OpenVitals</string>
+    <string name="data_sharing_permission_activity_label">Be Healthy activity data</string>
+    <string name="data_sharing_permission_activity_description">read your activity data from Be Healthy</string>
+    <string name="data_sharing_permission_workouts_label">Be Healthy workouts</string>
+    <string name="data_sharing_permission_workouts_description">read your workouts from Be Healthy</string>
+    <string name="data_sharing_permission_routes_label">Be Healthy workout routes</string>
+    <string name="data_sharing_permission_routes_description">read your workout routes from Be Healthy</string>
+    <string name="data_sharing_permission_sleep_label">Be Healthy sleep data</string>
+    <string name="data_sharing_permission_sleep_description">read your sleep data from Be Healthy</string>
+    <string name="data_sharing_permission_heart_label">Be Healthy heart data</string>
+    <string name="data_sharing_permission_heart_description">read your heart data from Be Healthy</string>
+    <string name="data_sharing_permission_vitals_label">Be Healthy vitals</string>
+    <string name="data_sharing_permission_vitals_description">read your vitals from Be Healthy</string>
+    <string name="data_sharing_permission_body_label">Be Healthy body data</string>
+    <string name="data_sharing_permission_body_description">read your body measurements from Be Healthy</string>
+    <string name="data_sharing_permission_nutrition_label">Be Healthy nutrition data</string>
+    <string name="data_sharing_permission_nutrition_description">read your nutrition data from Be Healthy</string>
+    <string name="data_sharing_permission_recovery_label">Be Healthy recovery data</string>
+    <string name="data_sharing_permission_recovery_description">read your recovery and stress data from Be Healthy</string>
+    <string name="data_sharing_permission_cycle_label">Be Healthy cycle data</string>
+    <string name="data_sharing_permission_cycle_description">read your cycle data from Be Healthy</string>
+    <string name="data_sharing_permission_sexual_activity_label">Be Healthy sexual activity data</string>
+    <string name="data_sharing_permission_sexual_activity_description">read your sexual activity data from Be Healthy</string>
 
-    <!-- A workout a watch records for OpenVitals through OpenWatch -->
+    <!-- A workout a watch records for Be Healthy through OpenWatch -->
     <string name="watch_workout_switch_title">Record on %1$s</string>
     <string name="watch_workout_switch_body">The watch records this workout, with GPS where it has one, and OpenWatch saves it to Health Connect. This app only controls it.</string>
     <string name="watch_workout_running_hint">The watch keeps recording if you close this app. Pause or finish here or on the watch.</string>
@@ -4133,14 +4133,14 @@
     <string name="watch_workout_hrr_2">Heart rate recovery after 2 minutes: %1$d bpm</string>
     <string name="watch_workout_done">Done</string>
     <string name="health_mirror_title">Local copy</string>
-    <string name="health_mirror_body">OpenVitals keeps a copy of what it reads from Health Connect, so screens open without waiting for it. It is brought up to date each time you open the app.</string>
+    <string name="health_mirror_body">Be Healthy keeps a copy of what it reads from Health Connect, so screens open without waiting for it. It is brought up to date each time you open the app.</string>
     <string name="health_mirror_updated">Last updated: %1$s</string>
     <string name="health_mirror_never">Not filled yet</string>
     <string name="health_mirror_filling">Still copying your history</string>
     <string name="health_mirror_all_synced">Everything is synced with Health Connect.</string>
     <string name="health_mirror_size">Records: %1$s · %2$s</string>
     <string name="health_mirror_paused">Sync is paused, so the copy is not updated.</string>
-    <string name="health_mirror_background_hint">Allow background reads to keep the copy up to date while OpenVitals is closed.</string>
+    <string name="health_mirror_background_hint">Allow background reads to keep the copy up to date while Be Healthy is closed.</string>
     <string name="health_mirror_history_hint">Allow reading past data so the copy goes back further than 30 days.</string>
     <string name="health_mirror_rebuild">Rebuild from Health Connect</string>
     <string name="health_mirror_waiting">Waiting to be saved in Health Connect: %1$s</string>
@@ -4177,7 +4177,7 @@
     <string name="medications_doses_title">Doses</string>
     <string name="medications_by_medication">By medication</string>
     <string name="medications_by_day">By day</string>
-    <string name="medications_beta_body">Medication tracking is new. OpenVitals gives no medical advice: it does not check doses or interactions. Android can delay a reminder or drop it, most of all when it is saving battery, so do not rely on reminders alone for a medication you must not miss.</string>
+    <string name="medications_beta_body">Medication tracking is new. Be Healthy gives no medical advice: it does not check doses or interactions. Android can delay a reminder or drop it, most of all when it is saving battery, so do not rely on reminders alone for a medication you must not miss.</string>
     <string name="medications_schedule">Schedule</string>
     <string name="medications_archive">Archive</string>
     <string name="medications_unarchive">Take up again</string>
@@ -4253,7 +4253,7 @@
     <string name="medications_reminders_each">Remind me of</string>
     <string name="medications_editor_remind">Remind me of each dose</string>
     <string name="medications_editor_remind_body">On this phone, while medication reminders are on in Settings → Reminders.</string>
-    <string name="reminders_permission_missing">Notifications are not allowed for OpenVitals, so no reminder can be shown.</string>
+    <string name="reminders_permission_missing">Notifications are not allowed for Be Healthy, so no reminder can be shown.</string>
     <string name="reminders_state_on">On</string>
     <string name="reminders_state_off">Off</string>
     <string name="reminders_about">Android may deliver a reminder some minutes late, most of all while the phone saves battery. Do Not Disturb silences reminders, unless you let them through in the notification settings.</string>
@@ -4263,14 +4263,14 @@
     <string name="medications_reminders_dnd_hint">Do Not Disturb silences reminders. In the notification settings you can let medication reminders through it.</string>
     <string name="reminders_notification_settings">Notification settings</string>
     <string name="report_medications_option_body">The medications you track here, how each is taken, and the doses logged in the range. It needs no access.</string>
-    <string name="report_medications_scope">The medications tracked in OpenVitals that were taken at some time in this range, with the doses logged for those days. A dose not logged came due and nothing was said of it; it may still have been taken.</string>
+    <string name="report_medications_scope">The medications tracked in Be Healthy that were taken at some time in this range, with the doses logged for those days. A dose not logged came due and nothing was said of it; it may still have been taken.</string>
     <string name="report_medications_none">No medication was being taken in this range.</string>
     <string name="medications_export_pdf">Export the list as a PDF</string>
     <string name="widget_medications_description">Today\'s doses and the next one, by time of day. It shows no medication names.</string>
     <string name="medications_registers_title">Medicine names</string>
     <string name="medications_registers_more">More medicine names</string>
     <string name="settings_medicine_names_body">Where the names offered while adding a medication come from, and Spain\'s register to import</string>
-    <string name="medications_registers_body">As you type a name, OpenVitals offers names from the registers it carries: the EMA\'s for most of Europe, and those of France, Finland, Sweden and Estonia. Spain\'s register may not be passed on with the app. You can download it from its agency and import the file here.</string>
+    <string name="medications_registers_body">As you type a name, Be Healthy offers names from the registers it carries: the EMA\'s for most of Europe, and those of France, Finland, Sweden and Estonia. Spain\'s register may not be passed on with the app. You can download it from its agency and import the file here.</string>
     <string name="medications_registers_import">Import a register file</string>
     <string name="medications_registers_reading">Reading the file…</string>
     <string name="medications_registers_failed">That file is not the Spanish register (prescripcion.zip), or it could not be read.</string>
@@ -4290,14 +4290,14 @@
     <string name="medications_color_option">Colour %1$d</string>
     <string name="medications_record_mirrored">This medication is also in your medical records, with its dose and schedule.</string>
     <string name="medications_record_open">Open the record</string>
-    <string name="medications_record_needs_access">This medication is not in your medical records: OpenVitals is not allowed to write there.</string>
+    <string name="medications_record_needs_access">This medication is not in your medical records: Be Healthy is not allowed to write there.</string>
     <string name="medications_record_needs_name">This medication is not in your medical records yet. They need your name first: add any record there, and this one follows.</string>
     <string name="medications_record_failed">This medication could not be written to your medical records.</string>
     <string name="medications_record_retry">Try again</string>
     <string name="medications_delete_record_too">Its record in medical records is deleted too.</string>
     <string name="medications_nutrients_hint">In one unit of a dose, as the label gives them. Each dose you mark as taken adds them to Nutrition, so there is no need to log them there too.</string>
     <string name="medications_problem_nutrient">A nutrient amount must be a number above zero.</string>
-    <string name="medications_nutrients_needs_access">OpenVitals may not write nutrition, so the doses you take add nothing to it.</string>
+    <string name="medications_nutrients_needs_access">Be Healthy may not write nutrition, so the doses you take add nothing to it.</string>
     <string name="medications_delete_nutrition_stays">What its doses added to Nutrition stays there.</string>
     <string name="medications_supply_title">Supply</string>
     <string name="medications_supply_hint">How many units you have at home, counted as a dose is: tablets, capsules, puffs. Each dose you mark as taken comes off. Leave it blank to keep no count.</string>
@@ -4314,10 +4314,10 @@
     <string name="medications_record_linked">Tracked from a record in your medical records.</string>
     <string name="settings_backup_group_title">Backup</string>
     <string name="settings_backup_group_body">Save everything to one password-protected file, or restore from one</string>
-    <string name="backup_home_body">A backup is one encrypted file with your Health Connect records and what OpenVitals keeps itself: the cycle journal, medications, your drinks and foods, and workout markers. It is made on this phone and goes only where you save it.</string>
+    <string name="backup_home_body">A backup is one encrypted file with your Health Connect records and what Be Healthy keeps itself: the cycle journal, medications, your drinks and foods, and workout markers. It is made on this phone and goes only where you save it.</string>
     <string name="backup_export_action">Export encrypted backup</string>
     <string name="backup_restore_action">Restore from backup</string>
-    <string name="backup_access_missing">Some categories are left out, because OpenVitals may not read and write them in Health Connect.</string>
+    <string name="backup_access_missing">Some categories are left out, because Be Healthy may not read and write them in Health Connect.</string>
     <string name="backup_access_grant">Allow access</string>
     <string name="backup_password_label">Password</string>
     <string name="backup_password_repeat_label">Repeat password</string>
@@ -4339,9 +4339,9 @@
     <string name="backup_restore_password_body">Enter the password this backup was saved with.</string>
     <string name="backup_open_action">Open</string>
     <string name="backup_preview_heading">In this backup</string>
-    <string name="backup_preview_meta">Saved on %1$s with OpenVitals %2$s</string>
+    <string name="backup_preview_meta">Saved on %1$s with Be Healthy %2$s</string>
     <string name="backup_preview_skipped">Skipped on this phone: %1$d</string>
-    <string name="backup_preview_unknown">From a newer version of OpenVitals</string>
+    <string name="backup_preview_unknown">From a newer version of Be Healthy</string>
     <string name="backup_preview_merge_note">A restore adds what this phone does not have. Nothing is deleted, and restoring twice adds nothing twice.</string>
     <string name="backup_overwrite_body">Also write the records this phone already has, as the backup has them.</string>
     <string name="backup_restore_start">Restore</string>
@@ -4351,21 +4351,21 @@
     <string name="backup_result_not_restored">Not restored</string>
     <string name="backup_medical_held_back">Medical records were not restored. The backup\'s records name a different person than this phone\'s, or more than one.</string>
     <string name="backup_error_wrong_password">Wrong password, or the file was changed. Nothing was restored.</string>
-    <string name="backup_error_not_a_backup">This file is not an OpenVitals backup.</string>
-    <string name="backup_error_newer">This backup was made by a newer version of OpenVitals. Update the app to restore it.</string>
+    <string name="backup_error_not_a_backup">This file is not an Be Healthy backup.</string>
+    <string name="backup_error_newer">This backup was made by a newer version of Be Healthy. Update the app to restore it.</string>
     <string name="backup_error_damaged">The backup is damaged or incomplete. Nothing was restored.</string>
     <string name="backup_error_write">The backup could not be saved.</string>
     <string name="backup_error_read">The file could not be read.</string>
     <string name="backup_error_restore">The restore stopped before it finished. What was added stays. Run it again to add the rest.</string>
     <string name="backup_error_recording">An activity recording is running. Finish or discard it first.</string>
     <string name="backup_include_data_title">Health data</string>
-    <string name="backup_include_data_body">Your Health Connect records and what OpenVitals keeps itself: the cycle journal, medications, your drinks and foods, and workout markers.</string>
+    <string name="backup_include_data_body">Your Health Connect records and what Be Healthy keeps itself: the cycle journal, medications, your drinks and foods, and workout markers.</string>
     <string name="backup_include_settings_title">Settings</string>
     <string name="backup_include_settings_body">Units, appearance, goals, the dashboard layout, reminders and your profiles. Not the app lock, paired devices or home screen widgets.</string>
     <string name="backup_restore_data_body">Add the backup\'s records to this phone.</string>
     <string name="backup_restore_settings_body">The backup\'s settings replace the ones on this phone.</string>
-    <string name="backup_settings_restart_note">Restored settings take effect when OpenVitals starts again.</string>
-    <string name="backup_restart_action">Restart OpenVitals</string>
+    <string name="backup_settings_restart_note">Restored settings take effect when Be Healthy starts again.</string>
+    <string name="backup_restart_action">Restart Be Healthy</string>
     <string name="backup_restart_later">Later</string>
     <string name="activity_run_dynamics_title">Running dynamics</string>
     <string name="activity_run_dynamics_usual">Ø: mean of your earlier runs in the last 90 days (n = %1$d)</string>
