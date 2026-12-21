@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
@@ -43,8 +44,14 @@ internal fun BodyProfileCard(
     modifier: Modifier = Modifier,
     weightMeasured: Boolean = false,
     heightMeasured: Boolean = false,
+    heartRateReadings: BodyProfileHeartRateReadings = BodyProfileHeartRateReadings(),
+    manualZones: HeartZoneThresholds? = null,
 ) {
     var draft by remember(profile) { mutableStateOf(profile) }
+    // Worked out from the draft, so the figures follow the year and the sex as they are typed.
+    val heartRates = remember(draft, heartRateReadings, manualZones) {
+        bodyProfileHeartRates(draft, heartRateReadings, manualZones)
+    }
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -101,11 +108,20 @@ internal fun BodyProfileCard(
                 value = draft.maxHeartRateBpm,
                 suffix = stringResource(R.string.unit_bpm),
                 onValue = { draft = draft.copy(maxHeartRateBpm = it) },
+                placeholder = heartRates?.takeIf { draft.maxHeartRateBpm == null }?.maxBpm?.toString(),
+                supportingText = heartRates?.takeIf { draft.maxHeartRateBpm == null }?.let { rates ->
+                    stringResource(
+                        R.string.settings_body_profile_max_hr_automatic,
+                        rates.maxBpm,
+                        stringResource(rates.maxSource.labelRes),
+                    )
+                },
             )
             BodyProfileSexField(
                 selected = draft.sex,
                 onSelect = { draft = draft.copy(sex = it) },
             )
+            heartRates?.let { rates -> BodyProfileHeartRatesBlock(rates = rates, sex = draft.sex) }
             Row(
                 horizontalArrangement = Arrangement.End,
                 modifier = Modifier
@@ -120,7 +136,7 @@ internal fun BodyProfileCard(
     }
 }
 
-/** Optional, and read by nothing but the basal metabolic rate estimate. */
+/** Optional: the basal metabolic rate, cardio load and the age-predicted maximum heart rate read it. */
 @Composable
 private fun BodyProfileSexField(
     selected: BiologicalSex?,
@@ -200,6 +216,8 @@ private fun BodyProfileNumberField(
     value: Int?,
     suffix: String,
     onValue: (Int?) -> Unit,
+    placeholder: String? = null,
+    supportingText: String? = null,
 ) {
     var text by remember(value) { mutableStateOf(value?.toString().orEmpty()) }
     OutlinedTextField(
@@ -209,6 +227,8 @@ private fun BodyProfileNumberField(
             onValue(text.toIntOrNull())
         },
         label = { Text(label) },
+        placeholder = placeholder?.let { hint -> { Text(hint) } },
+        supportingText = supportingText?.let { support -> { Text(support) } },
         suffix = { Text(suffix) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

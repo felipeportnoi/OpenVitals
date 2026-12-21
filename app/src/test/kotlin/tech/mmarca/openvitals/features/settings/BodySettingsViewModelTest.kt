@@ -25,6 +25,7 @@ import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyRepository
+import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.sync.BmrEstimateService
 import tech.mmarca.openvitals.data.sync.BodyEnergyChainSyncService
 import tech.mmarca.openvitals.data.sync.DerivedMetricsResetService
@@ -194,12 +195,24 @@ class BodySettingsViewModelTest {
         assertEquals(profile, vm.uiState.value.bodyProfile)
     }
 
+    @Test fun `the heart readings the zones take are read for the profile card, and a failed read leaves them out`() = runTest {
+        val heart = mockk<HeartRepository>()
+        coEvery { heart.loadMaxHeartRate(any(), any()) } returns 188L
+        coEvery { heart.loadRestingHeartRate(any()) } throws IllegalStateException("refused")
+
+        val vm = viewModel(heartRepository = heart)
+        advanceUntilIdle()
+
+        assertEquals(BodyProfileHeartRateReadings(observedMaxBpm = 188, nightRestingBpm = null), vm.uiState.value.heartRateReadings)
+    }
+
     private fun viewModel(
         preferencesRepository: PreferencesRepository = prefs(),
         bodyRepository: BodyRepository = bodyRepo(),
         bodyEnergyChainSyncService: BodyEnergyChainSyncService = mockk(relaxed = true),
         derivedMetricsResetService: DerivedMetricsResetService = mockk(relaxed = true),
         bmrEstimateService: BmrEstimateService = mockk(relaxed = true),
+        heartRepository: HeartRepository? = null,
     ): BodySettingsViewModel =
         BodySettingsViewModel(
             preferencesRepository = preferencesRepository,
@@ -207,6 +220,7 @@ class BodySettingsViewModelTest {
             bodyEnergyChainSyncService = bodyEnergyChainSyncService,
             derivedMetricsResetService = derivedMetricsResetService,
             bmrEstimateService = bmrEstimateService,
+            heartRepository = heartRepository,
         )
 
     private fun bodyRepo(): BodyRepository =

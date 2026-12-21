@@ -52,6 +52,8 @@ fun BodyProfileSettingsScreen(viewModel: BodySettingsViewModel) {
                 onSave = viewModel::updateBodyProfile,
                 weightMeasured = state.bodyProfileWeightMeasured,
                 heightMeasured = state.bodyProfileHeightMeasured,
+                heartRateReadings = state.heartRateReadings,
+                manualZones = state.manualZones,
                 modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
             )
         }

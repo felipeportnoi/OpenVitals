@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +16,10 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.core.performance.runCatchingCancellable
 import tech.mmarca.openvitals.data.repository.contract.BodyRepository
+import tech.mmarca.openvitals.data.repository.contract.HeartRepository
+import tech.mmarca.openvitals.data.repository.contract.loadObservedMaxHeartRate
 import tech.mmarca.openvitals.data.sync.BmrEstimateService
 import tech.mmarca.openvitals.data.sync.BodyEnergyChainSyncService
 import tech.mmarca.openvitals.data.sync.DerivedMetricsResetService
@@ -28,6 +32,7 @@ import tech.mmarca.healthcalculations.insights.bmrMissingInputs
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
+import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
 import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
@@ -55,7 +60,15 @@ data class BodySettingsUiState(
     val bmrEstimateTodayKcal: Int? = null,
     val bmrEstimateMissingInputs: Set<BmrInput> = emptySet(),
     val bmrEstimateWritePermissionMissing: Boolean = false,
-)
+    /** The year's highest and today's resting heart rate, which the zones' maximum and basis read. */
+    val heartRateReadings: BodyProfileHeartRateReadings = BodyProfileHeartRateReadings(),
+) {
+    /** The user's own zone limits when Body energy uses them; the profile card shows them in place of its own. */
+    val manualZones: HeartZoneThresholds?
+        get() = bodyEnergyCalibration.normalized().let { calibration ->
+            calibration.manualZoneThresholdsBpm.takeIf { calibration.useManualZones }
+        }
+}
 
 /**
  * Body profile and Recovery: the settings the derived chain reads.
@@ -71,6 +84,7 @@ class BodySettingsViewModel @Inject constructor(
     private val derivedMetricsResetService: DerivedMetricsResetService,
     private val bmrEstimateService: BmrEstimateService,
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink? = null,
+    private val heartRepository: HeartRepository? = null,
 ) : ViewModel() {
     companion object {
         private const val TAG = "BodySettingsViewModel"
@@ -91,6 +105,7 @@ class BodySettingsViewModel @Inject constructor(
 
     init {
         resolveBodyProfileFromHealthConnect()
+        loadHeartRateReadings()
         // A profile OpenWatch sent shows at once, not on the next visit.
         openWatchLink?.let { link ->
             viewModelScope.launch { link.profileUpdatedAtMillis.drop(1).collect { refresh() } }
@@ -101,6 +116,24 @@ class BodySettingsViewModel @Inject constructor(
     fun refresh() {
         _uiState.value = readPreferences(_uiState.value)
         resolveBodyProfileFromHealthConnect()
+    }
+
+    /**
+     * The two readings the zones' basis takes beside the profile, read as the workout detail reads
+     * them, so the maximum the card shows is the one the app uses. A failed read leaves it out.
+     */
+    private fun loadHeartRateReadings() {
+        val repository = heartRepository ?: return
+        viewModelScope.launch {
+            val now = Instant.now()
+            val observed = runCatchingCancellable { repository.loadObservedMaxHeartRate(now) }.getOrNull()
+            val resting = runCatchingCancellable {
+                repository.loadRestingHeartRate(now.atZone(ZoneId.systemDefault()).toLocalDate())
+            }.getOrNull()
+            _uiState.value = _uiState.value.copy(
+                heartRateReadings = BodyProfileHeartRateReadings(observed?.toInt(), resting?.toInt()),
+            )
+        }
     }
 
     private fun readPreferences(state: BodySettingsUiState): BodySettingsUiState =
