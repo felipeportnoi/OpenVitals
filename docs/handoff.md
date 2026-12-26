@@ -121,7 +121,7 @@ python3 scripts/verify-translations.py
 - **Caminho atual para iniciar um treino** (escondido): aba de área → "Todas as estatísticas" → "Resumo do dia" → "Iniciar treino". O widget "Iniciar atividade" também abre a gravação.
 - **A rota de gravação aceita tipo:** `Screen.ActivityEntry.createRoute(mode = ActivityEntryMode.RECORD, activityTypeId = ...)`. O `ActivityEntryViewModel` pré-seleciona o tipo.
   - Os tipos estão em `features/manualentry/activity/ActivityEntryTypes.kt`.
-  - **Não existe tipo "Cardio".** O plano era um `timedActivity` com id `"cardio"` (sensor BLE, sem GPS) e `EXERCISE_TYPE_OTHER_WORKOUT` ou HIIT, mais strings novas em EN e pt-BR.
+  - **O tipo "Cardio" agora existe** (item 1 do backlog). O plano era um `timedActivity` com id `"cardio"` (sensor BLE, sem GPS) e `EXERCISE_TYPE_OTHER_WORKOUT` ou HIIT, mais strings novas em EN e pt-BR.
 - **Strings em português de Portugal** sobrando em `values-pt` (exemplos: "fiáveis", "pode inserir" na gravação de atividade). Precisam ser corrigidas para pt-BR.
 - **Atraso dos dados:**
   - o caminho é pulseira → Zepp → Health Connect → app; o atraso está no Zepp;
@@ -132,7 +132,7 @@ python3 scripts/verify-translations.py
 
 ## 8. Onde parou e próximos passos
 
-O usuário chegou a dizer "vamos deixar o projeto por aqui, talvez eu só use o Zepp". Depois perguntou se a interface do app tinha sido atualizada (não foi: o visual do protótipo **não** está no app) e pediu este handoff para retomar.
+O usuário chegou a dizer "vamos deixar o projeto por aqui, talvez eu só use o Zepp". Depois perguntou se a interface do app tinha sido atualizada (na época não: o visual do protótipo ainda não estava no app) e pediu este handoff para retomar.
 
 Também personalizou a tela do Zepp no estilo WHOOP:
 - anéis Sono, HybridCharge e Exaustão;
@@ -141,10 +141,12 @@ Também personalizou a tela do Zepp no estilo WHOOP:
 
 Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 
-1. **Aba Hoje no estilo do protótipo,** com o botão "Iniciar cardio" (cria o tipo Cardio e abre a gravação sem GPS com a pulseira). Na mesma leva:
-   - o botão Iniciar explica por que está desabilitado;
-   - correção das strings em português de Portugal;
-   - atalho "Abrir Zepp" quando o sensor não é encontrado.
+1. **Feito: aba Hoje no estilo do protótipo.** Anéis de sono, recuperação e esforço, monitor de saúde e de estresse, Meu dia (panorama, atividades, sono desta noite, diário), Meu plano e Meu painel. Junto vieram "Iniciar cardio" (tipo Cardio, sem GPS), o motivo do botão Iniciar desabilitado, o atalho "Abrir Zepp" e a correção do português de Portugal. Escolhas que diferem do protótipo:
+   - o anel de sono mostra a nota da noite; a recuperação e o panorama usam só horas vs. necessidade;
+   - esforço, zonas e estresse no sono são comparados com 7 dias, e o resto com 30, porque ler todos os batimentos de um mês a cada abertura é pesado;
+   - o estresse (0 a 3) usa só batimentos, sem VFC;
+   - "Editar alarme" abre o relógio do celular; o app lê o próximo alarme, mas não cria um;
+   - o tema escuro é o padrão, e o claro continua nas configurações.
 2. **Telas de Sono, Recuperação e Esforço do protótipo,** com tendências semanais, tela de tendência e explicações ⓘ. O lugar natural é `features/sleep`, `features/recovery` e `features/today`/`features/trends`. Siga o padrão de período do `AGENTS.md`.
 3. **Comida por horário,** com o "Colar do Claude" como única entrada. O parser já existe em `ClaudeMealParser`.
 4. **Os 6 temas** (`docs/design/prototype/themes.json`) na aba Mais/Configurações, ao lado das paletas de `f66e1ba`. As fontes precisam ser empacotadas no app, porque não há internet para buscar Google Fonts.

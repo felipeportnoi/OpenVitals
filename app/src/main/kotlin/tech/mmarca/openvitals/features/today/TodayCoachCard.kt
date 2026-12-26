@@ -1,24 +1,37 @@
 package tech.mmarca.openvitals.features.today
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.DailyCoaching
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.theme.BrandColors
+import tech.mmarca.openvitals.ui.theme.IconSizes
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.asText
 
 /** The coach card's headline and sentence for one piece of advice; null for [CoachAdvice.NO_DATA]. */
 internal data class CoachCopy(@StringRes val headline: Int, @StringRes val body: Int)
@@ -41,6 +54,8 @@ internal fun coachCopy(coaching: DailyCoaching): CoachCopy? = when (coaching.adv
     CoachAdvice.NO_DATA -> null
 }
 
+private const val OutlookGlow = 0.22f
+
 /** One recommendation for the day under the rings: a headline, a sentence and the suggested strain. */
 @Composable
 internal fun CoachCard(coaching: DailyCoaching, modifier: Modifier = Modifier) {
@@ -62,11 +77,26 @@ internal fun CoachCard(coaching: DailyCoaching, modifier: Modifier = Modifier) {
         R.string.today_coach_sleep_debt_body_no_bedtime -> stringResource(copy.body, percent)
         else -> stringResource(copy.body)
     }
+    val glow = Brush.horizontalGradient(
+        listOf(BrandColors.Strain.copy(alpha = OutlookGlow), Color.Transparent),
+    )
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(Spacing.lg),
+            modifier = Modifier
+                .background(glow)
+                .fillMaxWidth()
+                .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.WbSunny,
+                    contentDescription = null,
+                    tint = BrandColors.Medium.asText(),
+                    modifier = Modifier.size(IconSizes.small),
+                )
+                CardLabel(stringResource(R.string.today_outlook), Modifier.padding(start = Spacing.sm))
+            }
             Text(
                 text = stringResource(copy.headline),
                 style = MaterialTheme.typography.titleMedium,

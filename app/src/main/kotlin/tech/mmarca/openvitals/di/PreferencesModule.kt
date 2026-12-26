@@ -12,6 +12,7 @@ import tech.mmarca.openvitals.data.repository.MedicalRecordsPreferencesRepositor
 import tech.mmarca.openvitals.data.repository.MedicationPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.ScreenshotPreferencesStore
+import tech.mmarca.openvitals.data.repository.TodayPanelPreferencesStore
 import tech.mmarca.openvitals.data.repository.SessionDistancePreferencesRepository
 import tech.mmarca.openvitals.data.repository.WatchDrinkSizesStore
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
@@ -37,6 +38,7 @@ import tech.mmarca.openvitals.data.repository.contract.MindfulnessTimerPreferenc
 import tech.mmarca.openvitals.data.repository.contract.NutritionDisplayPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.ScreenshotPreferences
+import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
@@ -130,6 +132,9 @@ abstract class PreferencesModule {
     /** Its own store, for the same reason. */
     @Binds
     abstract fun bindScreenshotPreferences(impl: ScreenshotPreferencesStore): ScreenshotPreferences
+
+    @Binds
+    abstract fun bindTodayPanelPreferences(impl: TodayPanelPreferencesStore): TodayPanelPreferences
 
     /** Its own store, for the same reason. */
     @Binds

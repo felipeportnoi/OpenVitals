@@ -43,15 +43,24 @@ pinned by test so a later "align with Material" sweep has to argue with them:
 - **Heavier headline and title weights** (headlineLarge Bold vs M3's Normal,
   titleLarge SemiBold vs Normal). The brand is numbers-first with big bold
   numerals.
-- **`Radii.sm` and `Radii.md` both measure 12dp.** The app does not distinguish
-  an input corner from a card corner. Two names so they can diverge later
-  without touching every call site — not a duplication to tidy away.
+- **Cards are 16dp round** (`Radii.md`), against 12dp for an input (`Radii.sm`).
+  This fork's cards follow its prototype (`docs/design/prototype`).
+
+## The ring screens' look
+
+The fork is dark by default. `ui/theme/VisualThemes.kt` holds the dark palette
+(`StandardPalette`) and `ui/theme/Fonts.kt` its bundled fonts: Inter for text,
+Space Grotesk for figures. Three helpers carry the look, so no screen repeats it:
+`numberStyle(size)` for a figure, `microLabelStyle()` with `uppercaseLabel()` for a
+small spaced title, and `BrandColors` for the data colours (sleep, strain, the
+three recovery bands, stages, zones), which mean the same under every theme. A
+data colour used as text goes through `asText()`, which darkens it on a light page.
 
 ## The metric accents are an accessibility floor, not a palette
 
 The seventeen accents are drawn as chart strokes, icons and small indicators, so
 WCAG 1.4.11's **3:1 for graphical objects** binds — against *both* static
-surfaces, light `#FCFCFF` and dark `#1A1C1E`. Dynamic colour re-tints the chrome
+surfaces, light `#FCFCFF` and dark `#151B23` (a card). Dynamic colour re-tints the chrome
 but leaves the accents fixed, so the static surfaces stay the constraint; AMOLED
 only ever increases contrast.
 

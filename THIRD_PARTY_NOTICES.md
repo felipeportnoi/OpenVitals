@@ -18,6 +18,13 @@ Bundled mindfulness timer background sounds are included for offline timer playb
 - `ambient_chimes.ogg`: 20-second excerpt from `wind chimes birds squirrel.wav` by nixonvote, Freesound, Creative Commons 0. Source: https://freesound.org/people/nixonvote/sounds/516561/
 - `ambient_dreamscape.ogg`: 1-minute excerpt from `DreamScape` by Bigvegie, Freesound, Creative Commons 0. Source: https://freesound.org/people/Bigvegie/sounds/591378/
 
+## Bundled Fonts
+
+The fonts under `app/src/main/res/font`, bundled because the app has no internet access. All are under the SIL Open Font License 1.1; each licence text ships in the APK under `app/src/main/assets/licenses`. Changes made: the files are cut to Latin characters, and axes the app does not use are fixed.
+
+- `inter.ttf`: Inter, Copyright 2020 The Inter Project Authors. https://github.com/rsms/inter
+- `space_grotesk.ttf`: Space Grotesk, Copyright 2020 The Space Grotesk Project Authors. https://github.com/floriankarsten/space-grotesk
+
 ## Bundled Medicine Names
 
 The lists the medication editor offers names from, under `app/src/main/assets/medicines`, are built by the scripts in `scripts/medicine-catalog`. The first is the EMA's, built by `build_ema.py`.

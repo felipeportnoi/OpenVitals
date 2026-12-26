@@ -1,7 +1,6 @@
 package tech.mmarca.openvitals.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
@@ -13,38 +12,7 @@ import tech.mmarca.openvitals.domain.preferences.AppColorTheme
  * also takes the blue tint out of the variant surfaces and outlines.
  */
 
-internal val DefaultDarkColorScheme = darkColorScheme(
-    primary = Blue80,
-    onPrimary = Color(0xFF003547),
-    primaryContainer = Color(0xFF004E66),
-    onPrimaryContainer = Color(0xFFBDEAFF),
-    secondary = BlueGrey80,
-    onSecondary = Color(0xFF30313A),
-    secondaryContainer = Color(0xFF474852),
-    onSecondaryContainer = Color(0xFFE2E1EC),
-    tertiary = Teal80,
-    onTertiary = Color(0xFF00382B),
-    tertiaryContainer = Color(0xFF00513F),
-    onTertiaryContainer = Color(0xFF9CF3D9),
-    error = Color(0xFFFFB4AB),
-    errorContainer = Color(0xFF93000A),
-    onError = Color(0xFF690005),
-    onErrorContainer = Color(0xFFFFDAD6),
-    // background == surface, as M3 prescribes; a darker value made every card float.
-    background = SurfaceDark,
-    onBackground = Color(0xFFE0E3E6),
-    surface = SurfaceDark,
-    onSurface = Color(0xFFE0E3E6),
-    surfaceVariant = Color(0xFF40484D),
-    onSurfaceVariant = Color(0xFFC0C8CE),
-    outline = Color(0xFF8A9298),
-    outlineVariant = Color(0xFF40484D),
-    surfaceContainerLowest = Color(0xFF0B0F11),
-    surfaceContainerLow = Color(0xFF15191B),
-    surfaceContainer = SurfaceContainerDark,
-    surfaceContainerHigh = Color(0xFF303437),
-    surfaceContainerHighest = Color(0xFF3B3F42),
-)
+internal val DefaultDarkColorScheme = StandardPalette.toColorScheme()
 
 internal val DefaultLightColorScheme = lightColorScheme(
     primary = Blue40,

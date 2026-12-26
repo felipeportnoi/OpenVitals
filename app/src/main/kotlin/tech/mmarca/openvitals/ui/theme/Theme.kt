@@ -10,6 +10,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
@@ -17,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 
-/** The shape scale, one name per [Radii] step. `medium` is the 12dp card corner. */
+/** The shape scale, one name per [Radii] step. `medium` is the 16dp card corner. */
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(Radii.xs),
     small = RoundedCornerShape(Radii.sm),
@@ -28,7 +29,7 @@ private val AppShapes = Shapes(
 
 @Composable
 fun OpenVitalsTheme(
-    themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    themeMode: AppThemeMode = AppThemeMode.DARK,
     dynamicColor: Boolean = false,
     colorTheme: AppColorTheme = AppColorTheme.DEFAULT,
     content: @Composable () -> Unit,
@@ -59,10 +60,16 @@ fun OpenVitalsTheme(
     // Resolved once, so every screen reads the same answer.
     val reducedMotion = !animatorsEnabled()
 
-    CompositionLocalProvider(LocalReducedMotion provides reducedMotion) {
+    val fonts = StandardFonts
+    val typography = remember(fonts) { typographyWith(fonts) }
+
+    CompositionLocalProvider(
+        LocalReducedMotion provides reducedMotion,
+        LocalAppFonts provides fonts,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = AppTypography,
+            typography = typography,
             shapes = AppShapes,
             content = content,
         )

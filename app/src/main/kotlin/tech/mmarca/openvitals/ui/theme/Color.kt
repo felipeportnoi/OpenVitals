@@ -7,9 +7,6 @@ val OpenVitalsBlue = Color(0xFF006E8F)
 val OpenVitalsGreen = Color(0xFF2F6F4F)
 val OpenVitalsCoral = Color(0xFF9B4438)
 
-val Blue80 = Color(0xFF82D2F2)
-val BlueGrey80 = Color(0xFFC6C7D0)
-val Teal80 = Color(0xFF80D7BE)
 
 val Blue40 = OpenVitalsBlue
 val BlueGrey40 = Color(0xFF5E5F68)
@@ -46,9 +43,6 @@ val LutealPhaseColor = SleepColor
 /** Medical records borrow the distance blue: a calm, clinical accent with its contrast already checked. */
 val MedicalRecordsColor = DistanceColor
 
-// Surface variants
-val SurfaceDark = Color(0xFF1A1C1E)
-val SurfaceContainerDark = Color(0xFF2B2D30)
 
 // Activity recording outdoor (sunlight) readability
 val RecordingOutdoorAccent = Color(0xFFFFB300)

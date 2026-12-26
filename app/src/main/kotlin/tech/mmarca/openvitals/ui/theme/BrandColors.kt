@@ -1,0 +1,54 @@
+package tech.mmarca.openvitals.ui.theme
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import tech.mmarca.openvitals.domain.daily.RecoveryBand
+
+/** The data colours of the ring screens. The same under every visual theme: they mean the same thing. */
+object BrandColors {
+    val Sleep = Color(0xFF8FB3D9)
+    val Strain = Color(0xFF1E9BF0)
+
+    /** Recovery's three bands; green is also "in range" and "better than usual". */
+    val Good = Color(0xFF2BD47D)
+    val Medium = Color(0xFFF2C230)
+    val Low = Color(0xFFF05252)
+
+    /** Worse than usual, or a figure to improve. */
+    val Attention = Color(0xFFF28A3D)
+
+    val DeepSleep = Color(0xFF9B6BFF)
+    val RemSleep = Color(0xFFE879F9)
+    val LightSleep = Color(0xFF8FB3D9)
+    val AwakeSleep = Color(0xFFE3E8EE)
+
+    /** Heart rate zones, zone 1 first. */
+    val Zones = listOf(
+        Color(0xFFC9D1DB),
+        Color(0xFF8FB3D9),
+        Color(0xFF4C8DFF),
+        Color(0xFFF4B27A),
+        Color(0xFFF05A2B),
+    )
+
+    /** Ink on a filled data colour: every one of them is light enough for it. */
+    val OnData = Color(0xFF0B0F14)
+}
+
+fun RecoveryBand.color(): Color = when (this) {
+    RecoveryBand.GREEN -> BrandColors.Good
+    RecoveryBand.YELLOW -> BrandColors.Medium
+    RecoveryBand.RED -> BrandColors.Low
+}
+
+private const val LightThemeDarkening = 0.5f
+
+/** This data colour as text: as it is on a dark page, darkened on a light one, where it would not read. */
+@Composable
+@ReadOnlyComposable
+fun Color.asText(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) lerp(this, Color.Black, LightThemeDarkening) else this

@@ -84,8 +84,8 @@ class MetricAccentContrastTest {
         /** `LightColorScheme.surface`. */
         val LightSurface = Color(0xFFFCFCFF)
 
-        /** `SurfaceDark`, the dark scheme's surface. */
-        val DarkSurface = Color(0xFF1A1C1E)
+        /** The dark scheme's cards, the lightest surface the accents are drawn on. */
+        val DarkSurface = StandardPalette.card
 
         val MetricAccents: List<Pair<String, Color>> = listOf(
             "steps" to StepsColor,

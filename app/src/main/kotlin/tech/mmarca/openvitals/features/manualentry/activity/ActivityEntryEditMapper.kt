@@ -148,6 +148,10 @@ internal fun ExerciseData.inferStoredActivityType(): ActivityEntryType {
         exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_GYMNASTICS && titleText.contains("trampoline") -> {
             DefaultActivityEntryTypes.first { it.id == "trampoline_jumping" }
         }
+        exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT &&
+            title.equals(CardioTitle, ignoreCase = true) -> {
+            DefaultActivityEntryTypes.first { it.id == CardioActivityTypeId }
+        }
         else -> activityEntryTypeForExerciseType(exerciseType)
     }
 }

@@ -398,16 +398,7 @@ fun AppNavigation(
                 TodayScreen(
                     viewModel = hiltViewModel<TodayViewModel>(),
                     unitFormatter = unitFormatter,
-                    onOpenSleep = { date ->
-                        navController.navigate(dashboardTileDestination(DashboardWidgetId.SLEEP, date))
-                    },
-                    onOpenRecovery = { date ->
-                        navController.navigate(dashboardTileDestination(DashboardWidgetId.HRV, date))
-                    },
-                    onOpenStrain = { date ->
-                        navController.navigate(dashboardTileDestination(DashboardWidgetId.CARDIO_LOAD, date))
-                    },
-                    onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
+                    navigation = remember(navController) { todayNavigation(navController) },
                 )
             }
 

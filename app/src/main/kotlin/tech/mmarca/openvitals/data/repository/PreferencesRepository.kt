@@ -115,7 +115,7 @@ class PreferencesRepository @Inject constructor(
     private val _unitSystem = MutableStateFlow(_unitSystemPreference.value.resolve(systemUnitSystem::current))
     private val _unitOverrides = MutableStateFlow(readUnitOverrides())
     private val _appLanguage = MutableStateFlow(readAppLanguage())
-    private val _appThemeMode = MutableStateFlow(readEnum(KEY_APP_THEME_MODE, AppThemeMode.SYSTEM))
+    private val _appThemeMode = MutableStateFlow(readEnum(KEY_APP_THEME_MODE, AppThemeMode.DARK))
     private val _dynamicColor = MutableStateFlow(prefs.getBoolean(KEY_DYNAMIC_COLOR, false))
     private val _appColorTheme = MutableStateFlow(AppColorTheme.fromStorageValue(prefs.getString(KEY_APP_COLOR_THEME, null)))
     private val _chartAggregationMode = MutableStateFlow(readEnum(KEY_CHART_AGGREGATION_MODE, ChartAggregationMode.OFF))

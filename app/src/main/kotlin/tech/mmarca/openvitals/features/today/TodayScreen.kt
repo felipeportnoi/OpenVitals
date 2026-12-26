@@ -1,67 +1,96 @@
 package tech.mmarca.openvitals.features.today
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.provider.AlarmClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import java.time.format.DateTimeFormatter
 import tech.mmarca.openvitals.R
-import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.resolve
+import tech.mmarca.openvitals.domain.daily.DailyMetric
+import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.ui.components.DayNavigator
 import tech.mmarca.openvitals.ui.components.ErrorMessage
 import tech.mmarca.openvitals.ui.components.FullScreenLoading
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
+import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.PullToRefreshBox
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
+import tech.mmarca.openvitals.ui.theme.Spacing
 
-/** List positions of the cards a ring scrolls to. */
+/** Where the home screen's parts lead. */
+data class TodayNavigation(
+    val onOpenSleep: (LocalDate) -> Unit,
+    val onOpenRecovery: (LocalDate) -> Unit,
+    val onOpenStrain: (LocalDate) -> Unit,
+    val onOpenHealthMonitor: (LocalDate) -> Unit,
+    val onOpenStress: (LocalDate) -> Unit,
+    val onOpenMetric: (DailyMetric, LocalDate) -> Unit,
+    val onOpenActivity: (String) -> Unit,
+    val onStartCardio: () -> Unit,
+    val onAddActivity: () -> Unit,
+    val onAddRecord: () -> Unit,
+    val onOpenJournal: () -> Unit,
+    val onOpenBodyProfile: () -> Unit,
+)
+
 private val ContentMaxWidth = 720.dp
 
-private const val RecoveryCardIndex = 3
-private const val StrainCardIndex = 4
-private const val SleepCardIndex = 5
+/** The rings' place in the list; past it the small ones take over. */
+private const val RingsIndex = 1
 
 /**
- * The home screen: recovery, strain and sleep as three rings, the day's
- * coach recommendation, and one card for each ring under them. Everything else lives behind the other tabs.
+ * The home screen: sleep, recovery and strain as three rings, the two
+ * monitors, the day itself (what the coach says, activities, tonight, the
+ * journal), the plan and the user's own panel. The rings come first; what
+ * compares with the days before follows once those are read.
  */
 @Composable
-fun TodayScreen(
-    viewModel: TodayViewModel,
-    unitFormatter: UnitFormatter,
-    onOpenSleep: (LocalDate) -> Unit,
-    onOpenRecovery: (LocalDate) -> Unit,
-    onOpenStrain: (LocalDate) -> Unit,
-    onOpenBodyProfile: () -> Unit,
-) {
+fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigation: TodayNavigation) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val panelMetrics by viewModel.panelMetrics.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
+    var showPanelSheet by rememberSaveable { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resume() }
 
     WithHealthConnectFeatureScreen(
@@ -82,14 +111,20 @@ fun TodayScreen(
                 display != null -> TodayContent(
                     date = state.selectedDate,
                     display = display,
+                    panelMetrics = panelMetrics,
                     unitFormatter = unitFormatter,
-                    onPreviousDay = viewModel::previousDay,
-                    onNextDay = viewModel::nextDay,
-                    onOpenCalendar = { showDatePicker = true },
-                    onOpenSleep = { onOpenSleep(state.selectedDate) },
-                    onOpenRecovery = { onOpenRecovery(state.selectedDate) },
-                    onOpenStrain = { onOpenStrain(state.selectedDate) },
-                    onOpenBodyProfile = onOpenBodyProfile,
+                    navigation = navigation,
+                    dayNavigator = { modifier ->
+                        DayNavigator(
+                            date = state.selectedDate,
+                            canGoForward = state.selectedDate.isBefore(LocalDate.now()),
+                            onPreviousDay = viewModel::previousDay,
+                            onNextDay = viewModel::nextDay,
+                            onOpenCalendar = { showDatePicker = true },
+                            modifier = modifier,
+                        )
+                    },
+                    onCustomizePanel = { showPanelSheet = true },
                 )
                 else -> ErrorMessage(stringResource(R.string.message_no_dashboard_data))
             }
@@ -104,65 +139,50 @@ fun TodayScreen(
                 },
             )
         }
+        if (showPanelSheet) {
+            PanelMetricsSheet(
+                selected = panelMetrics,
+                onChange = viewModel::setPanelMetrics,
+                onDismiss = { showPanelSheet = false },
+            )
+        }
     }
 }
 
 @Composable
-private fun TodayContent(
+internal fun TodayContent(
     date: LocalDate,
     display: TodayDisplay,
+    panelMetrics: Set<DailyMetric>,
     unitFormatter: UnitFormatter,
-    onPreviousDay: () -> Unit,
-    onNextDay: () -> Unit,
-    onOpenCalendar: () -> Unit,
-    onOpenSleep: () -> Unit,
-    onOpenRecovery: () -> Unit,
-    onOpenStrain: () -> Unit,
-    onOpenBodyProfile: () -> Unit,
+    navigation: TodayNavigation,
+    dayNavigator: @Composable (Modifier) -> Unit,
+    onCustomizePanel: () -> Unit,
 ) {
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val cardModifier = Modifier.padding(horizontal = Spacing.lg)
+    val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
+    val ringsGone by remember { derivedStateOf { listState.firstVisibleItemIndex > RingsIndex } }
+    val gutter = Modifier.padding(horizontal = Spacing.lg)
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = ContentMaxWidth),
-            contentPadding = PaddingValues(vertical = Spacing.sm),
+            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            item {
-                DayNavigator(
-                    date = date,
-                    canGoForward = date.isBefore(LocalDate.now()),
-                    onPreviousDay = onPreviousDay,
-                    onNextDay = onNextDay,
-                    onOpenCalendar = onOpenCalendar,
-                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-                )
+            item(key = "day") { dayNavigator(gutter.padding(vertical = Spacing.sm)) }
+            item(key = "rings") {
+                TodayRingsRow(display, navigation, gutter.padding(vertical = Spacing.sm))
             }
-            item {
-                TodayRingsRow(
-                    display = display,
-                    onRecoveryClick = { scope.scrollTo(listState, RecoveryCardIndex) },
-                    onStrainClick = { scope.scrollTo(listState, StrainCardIndex) },
-                    onSleepClick = { scope.scrollTo(listState, SleepCardIndex) },
-                    modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.sm),
-                )
+            if (display.strainGap == StrainGap.NO_ZONES) {
+                item(key = "zones") { MissingZonesCard(navigation.onOpenBodyProfile, gutter) }
             }
-            item { display.coaching?.let { CoachCard(it, modifier = cardModifier) } }
-            item { RecoveryCard(display, onClick = onOpenRecovery, modifier = cardModifier) }
-            item {
-                StrainCard(
-                    display = display,
-                    onClick = onOpenStrain,
-                    onOpenBodyProfile = onOpenBodyProfile,
-                    modifier = cardModifier,
-                )
-            }
-            item { SleepCard(display.sleep, unitFormatter, onClick = onOpenSleep, modifier = cardModifier) }
-            item {
+            item(key = "monitors") { MonitorsRow(display, navigation, unitFormatter, timeFormatter, gutter) }
+            dayItems(date, display, unitFormatter, timeFormatter, navigation, gutter)
+            comparisonItems(display, panelMetrics, unitFormatter, navigation, onCustomizePanel, gutter)
+            item(key = "disclaimer") {
                 Text(
                     text = stringResource(R.string.today_disclaimer),
                     style = MaterialTheme.typography.bodySmall,
@@ -171,9 +191,121 @@ private fun TodayContent(
                 )
             }
         }
+        AnimatedVisibility(visible = ringsGone, enter = fadeIn(), exit = fadeOut()) {
+            MiniRingsBar(display, Modifier.widthIn(max = ContentMaxWidth))
+        }
     }
 }
 
-private fun CoroutineScope.scrollTo(state: LazyListState, index: Int) {
-    launch { state.animateScrollToItem(index) }
+private fun LazyListScope.dayItems(
+    date: LocalDate,
+    display: TodayDisplay,
+    unitFormatter: UnitFormatter,
+    timeFormatter: DateTimeFormatter,
+    navigation: TodayNavigation,
+    gutter: Modifier,
+) {
+    item(key = "myDay") {
+        SectionHeading(stringResource(R.string.today_my_day), gutter) {
+            FilledTonalIconButton(onClick = navigation.onAddRecord) {
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.today_cd_add))
+            }
+        }
+    }
+    display.coaching?.let { coaching -> item(key = "coach") { CoachCard(coaching, modifier = gutter) } }
+    item(key = "activities") {
+        ActivitiesCard(
+            activities = display.activities,
+            date = date,
+            canStart = date == LocalDate.now(),
+            navigation = navigation,
+            unitFormatter = unitFormatter,
+            timeFormatter = timeFormatter,
+            modifier = gutter,
+        )
+    }
+    display.tonight?.let { tonight ->
+        item(key = "tonight") {
+            val context = LocalContext.current
+            TonightCard(tonight, unitFormatter, timeFormatter, onEditAlarm = context::openAlarms, modifier = gutter)
+        }
+    }
+    item(key = "journal") {
+        JournalCard(display.journalWeek, today = LocalDate.now(), onOpen = navigation.onOpenJournal, modifier = gutter)
+    }
+}
+
+private fun LazyListScope.comparisonItems(
+    display: TodayDisplay,
+    panelMetrics: Set<DailyMetric>,
+    unitFormatter: UnitFormatter,
+    navigation: TodayNavigation,
+    onCustomizePanel: () -> Unit,
+    gutter: Modifier,
+) {
+    val comparison = display.comparison
+    if (comparison == null) {
+        item(key = "comparing") {
+            Text(
+                text = stringResource(R.string.today_history_loading),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = gutter.padding(vertical = Spacing.lg),
+            )
+        }
+        return
+    }
+    val date = display.day.date
+    item(key = "planHeading") { SectionHeading(stringResource(R.string.today_plan_section), gutter) }
+    item(key = "plan") {
+        PlanCard(
+            plan = comparison.plan,
+            unitFormatter = unitFormatter,
+            onOpenGoal = { goal ->
+                when (goal) {
+                    PlanGoalKind.SLEEP -> navigation.onOpenMetric(DailyMetric.SLEEP_TIME, date)
+                    PlanGoalKind.HIGH_ZONES -> navigation.onOpenMetric(DailyMetric.HIGH_ZONES, date)
+                    PlanGoalKind.STEPS -> navigation.onOpenMetric(DailyMetric.STEPS, date)
+                    PlanGoalKind.NO_NIGHT_SCREEN -> navigation.onOpenJournal()
+                }
+            },
+            modifier = gutter,
+        )
+    }
+    item(key = "panelHeading") {
+        SectionHeading(stringResource(R.string.today_panel_section), gutter) {
+            OpenVitalsTextButton(onClick = onCustomizePanel) { Text(stringResource(R.string.today_panel_customize)) }
+        }
+    }
+    item(key = "panel") { PanelCard(display, panelMetrics, navigation, unitFormatter, gutter) }
+    item(key = "legend") {
+        Text(
+            text = stringResource(R.string.today_panel_legend),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = gutter,
+        )
+    }
+}
+
+/** Strain needs an age or a maximum heart rate: says so where the ring is empty. */
+@Composable
+private fun MissingZonesCard(onOpenBodyProfile: () -> Unit, modifier: Modifier = Modifier) {
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg)) {
+            Text(
+                text = stringResource(R.string.today_strain_missing_zones),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OpenVitalsTextButton(onClick = onOpenBodyProfile) { Text(stringResource(R.string.today_open_body_profile)) }
+        }
+    }
+}
+
+private fun Context.openAlarms() {
+    try {
+        startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        // A phone whose clock app does not answer this has nowhere to go.
+    }
 }

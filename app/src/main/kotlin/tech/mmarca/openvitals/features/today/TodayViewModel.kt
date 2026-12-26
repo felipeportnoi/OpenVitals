@@ -4,7 +4,10 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -13,15 +16,21 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
-import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
-import tech.mmarca.openvitals.domain.model.DashboardMetric
-import tech.mmarca.openvitals.domain.model.DashboardQuery
-import tech.mmarca.openvitals.domain.usecase.LoadDashboardDayUseCase
+import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
+import tech.mmarca.openvitals.data.repository.contract.JournalRepository
+import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
+import tech.mmarca.openvitals.domain.daily.DailyMetric
+import tech.mmarca.openvitals.domain.daily.JournalAnswer
+import tech.mmarca.openvitals.domain.daily.NightScreenWindow
+import tech.mmarca.openvitals.domain.daily.ScreenStateLookback
+import tech.mmarca.openvitals.domain.daily.StandingDays
+import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
+import tech.mmarca.openvitals.features.journal.ScreenUseSource
 
 @Immutable
 data class TodayUiState(
@@ -32,29 +41,39 @@ data class TodayUiState(
 )
 
 /**
- * The Today screen: recovery, strain and sleep for one day. Reads the day's
- * resting heart rate and HRV with their baselines through the dashboard loader,
- * the heart rate of the day and the day before, and the last nights' sleep.
+ * The home screen, in two steps: the day's own reads draw the rings, then
+ * the figures of the [StandingDays] days before draw what compares with
+ * them. Coming back to the screen reads the day again and keeps the second
+ * step's figures for [FiguresLifetime].
  */
 @HiltViewModel
 class TodayViewModel @Inject constructor(
-    private val loadDashboardDayUseCase: LoadDashboardDayUseCase,
-    private val ringSources: DailyRingSources,
-    private val periodPreferences: PeriodPreferences,
-    private val sleepWindowPreferences: SleepWindowPreferences,
+    private val historySource: DailyHistorySource,
+    private val journalRepository: JournalRepository,
+    private val screenUseSource: ScreenUseSource,
+    private val nextAlarmSource: NextAlarmSource,
+    private val dailyGoalPreferences: DailyGoalPreferences,
+    private val panelPreferences: TodayPanelPreferences,
 ) : ViewModel() {
+
+    private class CachedFigures(val date: LocalDate, val readAt: Instant, val figures: HistoryFigures)
 
     private val _uiState = MutableStateFlow(TodayUiState())
     val uiState: StateFlow<TodayUiState> = _uiState.asStateFlow()
+    val panelMetrics: StateFlow<Set<DailyMetric>> = panelPreferences.panelMetricsFlow
     private val loadCoordinator = LoadCoordinator()
     private var userPinnedPastDay = false
     private var resumedOnce = false
+    private var cachedFigures: CachedFigures? = null
 
     init {
         load(_uiState.value.selectedDate)
     }
 
-    fun refresh() = load(_uiState.value.selectedDate)
+    fun refresh() {
+        cachedFigures = null
+        load(_uiState.value.selectedDate)
+    }
 
     /** On return to the screen: today moves on, a day the user chose stays. The first resume is the load [init] made. */
     fun resume() {
@@ -79,6 +98,8 @@ class TodayViewModel @Inject constructor(
         load(clamped)
     }
 
+    fun setPanelMetrics(metrics: Set<DailyMetric>) = panelPreferences.setPanelMetrics(metrics)
+
     private fun load(date: LocalDate) {
         loadCoordinator.launch(viewModelScope) load@{
             _uiState.value = _uiState.value.copy(
@@ -87,55 +108,73 @@ class TodayViewModel @Inject constructor(
                 error = null,
                 display = _uiState.value.display.takeIf { _uiState.value.selectedDate == date },
             )
-            runCatching { loadDisplay(date) }
-                .onSuccess { display ->
-                    if (!isCurrent) return@load
-                    _uiState.value = _uiState.value.copy(display = display, isLoading = false)
-                }
-                .onFailure { error ->
-                    if (!isCurrent) return@load
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.toScreenError(R.string.screen_error_generic),
-                    )
-                }
+            runCatching {
+                val inputs = loadDay(date)
+                val cached = cachedFigures
+                    ?.takeIf { it.date == date && Duration.between(it.readAt, inputs.now) < FiguresLifetime }
+                    ?.figures
+                // With figures at hand the screen skips the step without them.
+                if (cached == null && _uiState.value.display == null) show(inputs)
+                val figures = cached ?: loadFigures(inputs)
+                show(inputs.copy(figures = figures))
+            }.onFailure { error ->
+                if (!isCurrent) return@load
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = error.toScreenError(R.string.screen_error_generic),
+                )
+            }
         }
     }
 
-    private suspend fun loadDisplay(date: LocalDate): TodayDisplay = coroutineScope {
-        val data = async {
-            loadDashboardDayUseCase(
-                DashboardQuery(
-                    date = date,
-                    sleepWindow = sleepWindowPreferences.sleepWindow,
-                    activityWeekMode = periodPreferences.activityWeekMode,
-                    visibleMetrics = TodayMetrics,
-                    includeWeeklyTrainingSignals = false,
-                ),
-            )
+    /** Each pass over the heart rate walks every sample of its days, so it stays off the main thread. */
+    private suspend fun show(inputs: TodayInputs) {
+        val display = withContext(Dispatchers.Default) { buildTodayDisplay(inputs) }
+        _uiState.value = _uiState.value.copy(display = display, isLoading = false)
+    }
+
+    private suspend fun loadDay(date: LocalDate): TodayInputs = coroutineScope {
+        val answers = async {
+            // The week strip runs to Sunday; the plan asks about the evening before.
+            optional(emptyList<JournalAnswer>()) { journalRepository.answersBetween(date.minusDays(DaysPerWeek), date) }
         }
-        val reads = async { ringSources.load(date, date) }
-        val dayData = data.await()
-        val ringReads = reads.await()
-        val inputs = TodayInputs(
+        val reads = historySource.loadRings(first = date.minusDays(StandingDays), last = date, samplesFrom = date)
+        TodayInputs(
             date = date,
-            data = dayData,
-            heartRate = ringReads.heartRate,
-            sleepSessions = ringReads.sleepSessions,
-            zoneLowerBpm = ringSources.zoneLowerBounds(
-                observedMaxBpm = ringReads.observedMaxBpm,
-                nightRestingBpm = dayData.restingHeartRateBpm.takeIf { it > 0 }?.toInt(),
-            ),
-            sleepGoal = ringReads.sleepGoal,
-            zone = ringReads.zone,
+            now = Instant.now(),
+            reads = reads,
+            answers = answers.await(),
+            nightScreenMinutes = nightScreenMinutes(date, reads),
+            nextAlarm = nextAlarmSource.nextAlarm(),
+            stepsGoal = dailyGoalPreferences.dailyGoalFor(MetricDailyGoalKey.STEPS),
         )
-        // Each pass over the heart rate walks every sample of two days.
-        withContext(Dispatchers.Default) { buildTodayDisplay(inputs) }
+    }
+
+    private suspend fun loadFigures(inputs: TodayInputs): HistoryFigures {
+        val figures = historySource.loadFigures(
+            reads = inputs.reads,
+            samplesFrom = inputs.date.minusDays(DaysPerWeek),
+            // The rings read from the day before the date on.
+            samplesUntil = inputs.date.minusDays(1),
+        )
+        cachedFigures = CachedFigures(inputs.date, inputs.now, figures)
+        return figures
+    }
+
+    /** The screen before last night's sleep; empty without Usage access. */
+    private suspend fun nightScreenMinutes(date: LocalDate, reads: HistoryReads): Map<LocalDate, Long> {
+        if (!screenUseSource.hasAccess()) return emptyMap()
+        val zone = reads.rings.zone
+        val from = date.minusDays(1).atTime(LocalTime.NOON).atZone(zone).toInstant()
+        val changes = optional(emptyList()) {
+            screenUseSource.screenChanges(from.minus(NightScreenWindow).minus(ScreenStateLookback), Instant.now())
+        }
+        val nights = reads.rings.sleepSessions.filter { !it.startTime.isBefore(from) }
+        return withContext(Dispatchers.Default) { nightScreenMinutesByEvening(nights, changes, zone) }
     }
 }
 
-private val TodayMetrics = setOf(
-    DashboardMetric.SLEEP,
-    DashboardMetric.RESTING_HEART_RATE,
-    DashboardMetric.HRV,
-)
+private const val DaysPerWeek = 7L
+
+/** How long the days before keep their figures between visits: they change only with a late sync. */
+private val FiguresLifetime: Duration = Duration.ofMinutes(15)

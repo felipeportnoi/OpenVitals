@@ -290,7 +290,23 @@ val DefaultActivityEntryTypes: List<ActivityEntryType> = listOf(
         supportsGpsRoute = false,
         supportsDistance = false,
     ),
+    // After "other workout", whose Health Connect type it shares: a lookup by type finds that one first.
+    ActivityEntryType(
+        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT,
+        id = CardioActivityTypeId,
+        labelRes = R.string.exercise_type_cardio,
+        supportsGpsRoute = false,
+        supportsDistance = false,
+        recordingSensor = ActivityRecordingSensor.BLE,
+        defaultTitle = CardioTitle,
+    ),
 )
+
+/** Any cardio at all, recorded by time and the strap's heart rate: Health Connect has no such type. */
+const val CardioActivityTypeId = "cardio"
+
+/** The title a cardio session is saved under, which is how it is told from another "other workout". */
+const val CardioTitle = "Cardio"
 
 /** Travels outdoors: a GPS route, a distance, a live recording. */
 private fun routeActivity(
@@ -341,7 +357,7 @@ fun PlannedExerciseData.toActivityEntryType(): ActivityEntryType? {
     val activeSegmentType = activeSteps
         .firstOrNull { it.completion is PlannedExerciseCompletion.Repetitions }
         ?.exerciseType
-    val candidates = DefaultActivityEntryTypes.sortedBy { it.recordingSensor == ActivityRecordingSensor.NONE }
+    val candidates = DefaultActivityEntryTypes.filter { it.id != CardioActivityTypeId }.sortedBy { it.recordingSensor == ActivityRecordingSensor.NONE }
     return candidates.firstOrNull { type ->
         type.exerciseType == exerciseType && type.segmentType != null && type.segmentType == activeSegmentType
     } ?: candidates.firstOrNull { type ->

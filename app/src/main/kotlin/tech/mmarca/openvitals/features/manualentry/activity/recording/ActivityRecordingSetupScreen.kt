@@ -164,7 +164,7 @@ internal fun ActivityRecordingSetupScreen(
                     )
                 }
             ActivityTypeSelector(
-                types = state.activityTypes.filter { it.supportsLiveRecording },
+                types = recordableTypes(state.activityTypes),
                 selectedType = state.selectedActivityType,
                 onSelectActivityType = onSelectActivityType,
                 errorText = state.validationErrorText(ActivityEntryField.ACTIVITY_TYPE),
@@ -224,6 +224,7 @@ internal fun ActivityRecordingSetupScreen(
                 }
             } else if (selectedType.recordingSensor == ActivityRecordingSensor.BLE) {
                 ActivityRecordingSensorStatusCard(deviceStatuses = recordingState.bleDeviceStatuses)
+                HeartRateSensorHint(deviceStatuses = recordingState.bleDeviceStatuses)
                 // The recovery test needs a live heart rate every second, so a connected sensor.
                 val hasHeartRateSensor = recordingState.bleDeviceStatuses.any { status ->
                     status.status == BleConnectionStatus.CONNECTED &&
@@ -330,6 +331,17 @@ internal fun ActivityRecordingSetupScreen(
                     modifier = Modifier.padding(start = 6.dp),
                 )
             }
+            RecordingStartBlockerText(
+                recordingStartBlocker(
+                    canWrite = state.canWrite,
+                    isBusy = state.isCheckingPermission || state.isImportingRoute || state.isSavingEntry,
+                    ownStart = guidedPlan != null || watchMode,
+                    waitsForGps = selectedType.supportsGpsRoute && !recordingWithoutGps &&
+                        gpsFixState.hasPrecisePermission && latestPreciseFix == null,
+                    gpsProviderEnabled = gpsFixState.gpsProviderEnabled,
+                    missesSensor = !selectedType.supportsGpsRoute && !sensorReadiness.hasRequiredSensor,
+                ),
+            )
 
             OpenVitalsOutlinedButton(
                 onClick = onChooseSource,
@@ -343,81 +355,6 @@ internal fun ActivityRecordingSetupScreen(
         }
     }
 }
-
-/** Whether Start can be pressed. Without GPS there is nothing to wait for. */
-internal fun activityRecordingStartEnabled(
-    baseEnabled: Boolean,
-    recordingWithoutGps: Boolean,
-    supportsGpsRoute: Boolean,
-    hasPrecisePermission: Boolean,
-    hasPreciseFix: Boolean,
-    hasRequiredSensor: Boolean,
-): Boolean = baseEnabled && when {
-    recordingWithoutGps -> true
-    supportsGpsRoute -> !hasPrecisePermission || hasPreciseFix
-    else -> hasRequiredSensor
-}
-
-/** What pressing Start does. */
-internal sealed interface ActivityRecordingStartAction {
-    data object RequestActivityRecognitionPermission : ActivityRecordingStartAction
-
-    data object RequestLocationPermission : ActivityRecordingStartAction
-
-    data class StartHeartRateRecoveryTest(
-        val config: HeartRateRecoveryTestConfig,
-    ) : ActivityRecordingStartAction
-
-    data class StartRecording(
-        val initialFix: Location?,
-        val restSeconds: Long,
-        val withoutGps: Boolean,
-    ) : ActivityRecordingStartAction
-}
-
-internal fun activityRecordingStartAction(
-    supportsStepCounting: Boolean,
-    hasActivityRecognitionPermission: Boolean,
-    supportsGpsRoute: Boolean,
-    recordingWithoutGps: Boolean,
-    hasPrecisePermission: Boolean,
-    hrrTest: Boolean,
-    recordingSensor: ActivityRecordingSensor,
-    latestPreciseFix: Location?,
-    restSecondsText: String,
-    hrrWarmupMinutesText: String = "3",
-    hrrTargetBpmText: String = "",
-): ActivityRecordingStartAction = when {
-    supportsStepCounting && !hasActivityRecognitionPermission ->
-        ActivityRecordingStartAction.RequestActivityRecognitionPermission
-    // Not asked for when the user declined GPS: a needless location prompt breeds distrust.
-    supportsGpsRoute && !recordingWithoutGps && !hasPrecisePermission ->
-        ActivityRecordingStartAction.RequestLocationPermission
-    hrrTest && recordingSensor == ActivityRecordingSensor.BLE -> {
-        val warmupMinutes = hrrWarmupMinutesText.trim().toIntOrNull()
-        val targetBpm = hrrTargetBpmText.trim().toIntOrNull()
-        ActivityRecordingStartAction.StartHeartRateRecoveryTest(
-            HeartRateRecoveryTestConfig(
-                warmupSeconds = ((warmupMinutes ?: 3) * 60).coerceIn(0, 60 * 60),
-                // A target is optional: the effort can always be ended by hand.
-                targetHeartRateBpm = targetBpm?.takeIf { it > 0 },
-            ),
-        )
-    }
-    else -> ActivityRecordingStartAction.StartRecording(
-        initialFix = if (supportsGpsRoute && !recordingWithoutGps) latestPreciseFix else null,
-        restSeconds = restSecondsText.toLongOrNull()?.coerceAtLeast(0L) ?: 0L,
-        withoutGps = recordingWithoutGps,
-    )
-}
-
-/**
- * Whether a recording starts as soon as the activity recognition grant comes in: only when
- * [afterGrant], the start action with that grant held, is starting without GPS. A recovery test
- * is set up first, and with GPS the location grant and a fix come first.
- */
-internal fun startsAtActivityRecognitionGrant(afterGrant: ActivityRecordingStartAction): Boolean =
-    afterGrant is ActivityRecordingStartAction.StartRecording && afterGrant.withoutGps
 
 internal data class RecordingSensorReadiness(
     val hasRequiredSensor: Boolean,

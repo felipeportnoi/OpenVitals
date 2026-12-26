@@ -41,11 +41,16 @@ class DailyRingSources @Inject constructor(
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val calibrationPreferences: BodyEnergyCalibrationPreferences,
 ) {
-    suspend fun load(first: LocalDate, last: LocalDate): RingReads = coroutineScope {
+    suspend fun load(
+        first: LocalDate,
+        last: LocalDate,
+        /** The first day whose strain is wanted, when that is later than [first]. */
+        samplesFrom: LocalDate = first,
+    ): RingReads = coroutineScope {
         val zone = ZoneId.systemDefault()
         val end = minOf(last.plusDays(1).atStartOfDay(zone).toInstant(), Instant.now())
         val heartRate = async {
-            heartRepository.loadHeartRateSamples(first.minusDays(1).atStartOfDay(zone).toInstant(), end)
+            heartRepository.loadHeartRateSamples(samplesFrom.minusDays(1).atStartOfDay(zone).toInstant(), end)
         }
         val sleep = async { sleepRepository.loadSleepSessions(first.minusDays(SleepHistoryDays), last) }
         val observedMax = async {

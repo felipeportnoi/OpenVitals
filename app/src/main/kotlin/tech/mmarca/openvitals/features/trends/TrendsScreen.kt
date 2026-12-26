@@ -17,10 +17,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
-import tech.mmarca.openvitals.features.today.StrainColor
 import tech.mmarca.openvitals.features.today.formatStrain
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.ui.components.DetailRow
@@ -30,7 +30,6 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
 import tech.mmarca.openvitals.ui.theme.SleepColor
 import tech.mmarca.openvitals.ui.theme.Spacing
-import tech.mmarca.openvitals.features.today.RecoveryGreen
 
 /**
  * The trends tab: recovery, strain and sleep day by day over a week or a
@@ -88,7 +87,7 @@ private fun LazyListScope.trendsContent(
             data = display.days.filter { it.recovery != null },
             selectedRange = range,
             period = period,
-            accentColor = RecoveryGreen,
+            accentColor = BrandColors.Good,
             summaryValue = display.summary.averageRecovery
                 ?.let { stringResource(R.string.trends_average_percent, it) }
                 ?: stringResource(R.string.today_value_missing),
@@ -106,7 +105,7 @@ private fun LazyListScope.trendsContent(
                 data = display.days.filter { it.strain != null },
                 selectedRange = range,
                 period = period,
-                accentColor = StrainColor,
+                accentColor = BrandColors.Strain,
                 summaryValue = display.summary.averageStrain
                     ?.let { stringResource(R.string.trends_average_value, formatStrain(it)) }
                     ?: stringResource(R.string.today_value_missing),

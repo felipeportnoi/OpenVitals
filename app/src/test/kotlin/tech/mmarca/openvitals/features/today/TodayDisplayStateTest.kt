@@ -7,12 +7,18 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.DailyRestingHR
+import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.daily.CoachAdvice
+import tech.mmarca.openvitals.domain.daily.DailyMetric
+import tech.mmarca.openvitals.domain.daily.JournalAnswer
+import tech.mmarca.openvitals.domain.daily.JournalFactor
+import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.domain.daily.RecoveryBasis
-import tech.mmarca.openvitals.domain.model.DashboardData
+import tech.mmarca.openvitals.domain.daily.StandingDays
 
 class TodayDisplayStateTest {
 
@@ -36,7 +42,7 @@ class TodayDisplayStateTest {
     @Test fun `without HRV recovery uses resting heart rate and sleep`() {
         val display = buildTodayDisplay(
             inputs(
-                data = DashboardData(date = date, restingHeartRateBpm = 56, restingHeartRateBaselineBpm = 55),
+                restingBpm = 56,
                 sleep = listOf(night("2026-12-19T23:00:00Z", 8)),
             ),
         )
@@ -56,17 +62,18 @@ class TodayDisplayStateTest {
         assertThat(display.sleep).isNull()
     }
 
-    @Test fun `the coach reads a short night as sleep debt with a bedtime from the wake time`() {
+    @Test fun `the coach reads a short night as sleep debt with the bedtime of tonight's card`() {
         val display = buildTodayDisplay(
             inputs(
-                data = DashboardData(date = date, restingHeartRateBpm = 55, restingHeartRateBaselineBpm = 55),
+                restingBpm = 55,
                 sleep = listOf(night("2026-12-20T01:00:00Z", 5)),
             ),
         )
         val coaching = display.coaching!!
         assertThat(coaching.advice).isEqualTo(CoachAdvice.SLEEP_DEBT)
-        // Woke at 06:00 with an 8 h need.
-        assertThat(coaching.suggestedBedtime).isEqualTo(LocalTime.of(22, 0))
+        // Woke at 06:00; 8 h and a third of the 3 h missed.
+        assertThat(coaching.suggestedBedtime).isEqualTo(LocalTime.of(21, 0))
+        assertThat(display.tonight!!.bedtime).isEqualTo(coaching.suggestedBedtime)
         assertThat(coachCopy(coaching)!!.body).isEqualTo(R.string.today_coach_sleep_debt_body)
     }
 
@@ -76,19 +83,98 @@ class TodayDisplayStateTest {
         assertThat(coachCopy(coaching)).isNull()
     }
 
+    @Test fun `the activities are the night then the workouts of the day, each with its own strain`() {
+        val start = Instant.parse("2026-12-20T07:00:00Z")
+        val run = workout("run", start)
+        val display = buildTodayDisplay(
+            inputs(
+                heartRate = minutes(start, count = 61, bpm = 125),
+                sleep = listOf(night("2026-12-19T22:00:00Z", 8)),
+                workouts = listOf(run, workout("yesterday", start.minusSeconds(86_400)), workout("later", start.plusSeconds(20_000))),
+            ),
+        )
+        assertThat(display.activities.map { it.workoutId }).containsExactly(null, "run", "later").inOrder()
+        assertThat(display.activities[1].strain).isGreaterThan(0.0)
+        assertThat(display.activities[2].strain).isNull()
+    }
+
+    @Test fun `the comparison waits for the figures of the days before`() {
+        assertThat(buildTodayDisplay(inputs()).comparison).isNull()
+        val steps = (0L..5L).associate { date.minusDays(it) to if (it == 0L) 9_000L else 6_000L }
+        val comparison = buildTodayDisplay(inputs().copy(figures = HistoryFigures(steps = steps))).comparison!!
+        assertThat(comparison.standings.getValue(DailyMetric.STEPS).average).isEqualTo(6_000.0)
+        assertThat(comparison.plan.goals.single { it.kind == PlanGoalKind.STEPS }.done).isTrue()
+    }
+
+    @Test fun `the plan reads the evening before, an answer by hand first`() {
+        val evening = date.minusDays(1)
+        val base = inputs().copy(figures = HistoryFigures(), nightScreenMinutes = mapOf(evening to 60L))
+        fun screenGoal(inputs: TodayInputs) =
+            buildTodayDisplay(inputs).comparison!!.plan.goals.single { it.kind == PlanGoalKind.NO_NIGHT_SCREEN }.done
+        assertThat(screenGoal(base)).isFalse()
+        val answer = JournalAnswer(evening, JournalFactor.NIGHT_SCREEN, false, Instant.EPOCH)
+        assertThat(screenGoal(base.copy(answers = listOf(answer)))).isTrue()
+    }
+
+    @Test fun `the journal week runs Monday to Sunday and an answer taken back does not count`() {
+        val answers = listOf(
+            JournalAnswer(date, JournalFactor.ALCOHOL, true, Instant.EPOCH),
+            JournalAnswer(date.minusDays(1), JournalFactor.ALCOHOL, null, Instant.EPOCH),
+        )
+        val week = buildTodayDisplay(inputs().copy(answers = answers)).journalWeek
+        assertThat(week.first().date).isEqualTo(LocalDate.of(2026, 12, 14))
+        assertThat(week.filter { it.answered }.map { it.date }).containsExactly(date)
+    }
+
+    @Test fun `tonight is only on today's page`() {
+        val sleep = listOf(night("2026-12-19T22:00:00Z", 8))
+        assertThat(buildTodayDisplay(inputs(sleep = sleep)).tonight).isNotNull()
+        val later = inputs(sleep = sleep).copy(now = Instant.parse("2026-12-22T12:00:00Z"))
+        assertThat(buildTodayDisplay(later).tonight).isNull()
+    }
+
+    @Test fun `a chart line breaks where nothing was read`() {
+        val points = listOf(0f, 0.01f, 0.5f).map { LinePoint(it, 0f) }
+        assertThat(splitAtGaps(points, gap = 0.05f).map { it.size }).containsExactly(2, 1).inOrder()
+    }
+
     private fun inputs(
-        data: DashboardData = DashboardData(date = date),
+        restingBpm: Long? = null,
         heartRate: List<HeartRateSample> = emptyList(),
         sleep: List<SleepData> = emptyList(),
         zoneLowerBpm: List<Int>? = bounds,
+        workouts: List<ExerciseData> = emptyList(),
     ) = TodayInputs(
         date = date,
-        data = data,
-        heartRate = heartRate,
-        sleepSessions = sleep,
-        zoneLowerBpm = zoneLowerBpm,
-        sleepGoal = Duration.ofHours(8),
-        zone = zone,
+        now = Instant.parse("2026-12-20T20:00:00Z"),
+        reads = HistoryReads(
+            first = date.minusDays(StandingDays),
+            last = date,
+            rings = RingReads(
+                heartRate = heartRate,
+                sleepSessions = sleep,
+                observedMaxBpm = 190,
+                sleepGoal = Duration.ofHours(8),
+                zone = zone,
+            ),
+            restingHeartRate = restingBpm?.let { bpm ->
+                (1L..28L).map { DailyRestingHR(date.minusDays(it), 55) } + DailyRestingHR(date, bpm)
+            }.orEmpty(),
+            hrv = emptyList(),
+            workouts = workouts,
+            zoneLowerBpm = zoneLowerBpm,
+        ),
+        stepsGoal = 8_000.0,
+    )
+
+    private fun workout(id: String, start: Instant) = ExerciseData(
+        id = id,
+        title = null,
+        exerciseType = 0,
+        startTime = start,
+        endTime = start.plusSeconds(3_600),
+        durationMs = 3_600_000,
+        source = "test",
     )
 
     private fun minutes(start: Instant, count: Int, bpm: Long): List<HeartRateSample> =

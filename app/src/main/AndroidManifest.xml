@@ -299,6 +299,8 @@
         <package android:name="tech.mmarca.openwatch.debug" />
         <package android:name="com.google.android.apps.healthdata" />
         <package android:name="com.android.vending" />
+        <!-- Zepp, opened from the recording screen when the band's heart rate is not found. -->
+        <package android:name="com.huami.watch.hmwatchmanager" />
         <!-- CoMaps live-navigation provider. From Android 11 a package we do
              not declare here is invisible: resolveContentProvider() returns
              null and getPackageInfo() throws, so CoMaps would look uninstalled

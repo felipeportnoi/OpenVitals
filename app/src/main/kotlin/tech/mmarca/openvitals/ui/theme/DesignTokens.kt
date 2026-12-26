@@ -17,8 +17,7 @@ object Spacing {
 }
 
 /**
- * Corner radii. [sm] and [md] are both 12dp today; both names exist so they
- * can diverge later. Prefer `MaterialTheme.shapes` where a component takes one.
+ * Corner radii. This fork's cards are rounder than upstream's 12dp. Prefer `MaterialTheme.shapes` where a component takes one.
  */
 object Radii {
     /** Progress fills, tiny chips. */
@@ -28,7 +27,7 @@ object Radii {
     val sm: Dp = 12.dp
 
     /** The default card corner. */
-    val md: Dp = 12.dp
+    val md: Dp = 16.dp
 
     /** Segmented pills, selectors. */
     val lg: Dp = 24.dp
@@ -84,4 +83,17 @@ object LayoutMetrics {
     val actionRowHeight: Dp = 48.dp
     val iconSurfaceSize: Dp = 52.dp
     val minTouchTarget: Dp = 48.dp
+}
+
+/** Icons that sit in a line of text or at a row's end, smaller than Material's 24dp. */
+object IconSizes {
+    val tiny: Dp = 14.dp
+    val small: Dp = 18.dp
+    val medium: Dp = 22.dp
+}
+
+/** Line widths drawn by hand on a canvas. */
+object Strokes {
+    val hairline: Dp = 1.dp
+    val line: Dp = 2.dp
 }

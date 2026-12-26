@@ -2,9 +2,12 @@ package tech.mmarca.openvitals.features.manualentry.activity
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import java.lang.reflect.Modifier
+import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.model.ExerciseData
 
 /** The form writes every session type Health Connect defines, so a session from another app can be made here too. */
 class ActivityEntryTypesTest {
@@ -37,5 +40,23 @@ class ActivityEntryTypesTest {
             .map { it.exerciseType }
 
         assertEquals(listOf(ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT), unrecordable)
+    }
+
+    @Test fun `cardio shares its Health Connect type with other workout, and its title tells it apart`() {
+        val otherWorkout = ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
+        val other = activityEntryTypeForExerciseType(otherWorkout).id
+        assertNotEquals(CardioActivityTypeId, other)
+
+        fun stored(title: String?) = ExerciseData(
+            id = "a",
+            title = title,
+            exerciseType = otherWorkout,
+            startTime = Instant.EPOCH,
+            endTime = Instant.EPOCH.plusSeconds(60),
+            durationMs = 60_000,
+            source = "test",
+        ).inferStoredActivityType().id
+        assertEquals(CardioActivityTypeId, stored(CardioTitle))
+        assertEquals(other, stored("Yoga"))
     }
 }

@@ -445,21 +445,31 @@ There is no Room table and no DataStore here, and nothing is cached: a backup is
 
 ### Today (home tab)
 
-The start destination and the first bottom-navigation tab. It shows three rings for one day, recovery (0-100 %), strain (0-21) and sleep (asleep against the night's need), with one card for each under them; everything else stays behind the other tabs. It is a daily snapshot navigated by day, like the dashboard, not a period-based detail screen.
+The start destination and the first bottom-navigation tab, laid out after `docs/design/prototype`. It is a daily snapshot navigated by day, like the dashboard, not a period-based detail screen. From the top:
+
+- Three rings: sleep (the night's mark, `sleepScore`), recovery (0-100 %) and strain (0-21). A tap opens the ring's screen; past them, a bar of small ones stays at the top.
+- Health monitor: how many of HRV, resting heart rate, respiratory rate, blood oxygen and skin temperature are inside the user's own range (`healthMonitor`; the mean of 30 days and 1.5 standard deviations, from five days on).
+- Stress monitor: 0-3 from heart rate alone, workouts and sleep left out (`stressDay`). It is not the 0-100 stress of the readiness screens.
+- My day: the coach, the night and the workouts, "Start cardio" (a recording without GPS), tonight's bedtime (`tonightSleep`, from the phone's next alarm through `NextAlarmSource`, else the usual wake time) and the journal's week.
+- My plan: four goals followed from the records (`dayPlan`). My panel: figures the user picks (`TodayPanelPreferences`), each against its own average.
+
+It loads in two steps. `DailyHistorySource.loadRings` reads the day and draws the rings; `loadFigures` then reads the 30 days before, and the comparison appears. Heart rate samples are read for the last eight days only, so strain, zones and sleep stress are averaged over seven days and the rest over thirty. Coming back to the screen reads the day again and keeps the second step's figures for 15 minutes, in memory.
 
 - Recovery: HRV against its baseline (50 %), resting heart rate against its baseline (25 %) and sleep performance (25 %); without HRV, resting heart rate and sleep at 50 % each. Bands: red 0-33, yellow 34-66, green 67-100.
 - Strain: minutes in the five heart rate zones (`HeartRateZones`, on the user's own limits or the body profile's basis), weighted 0-1-2-3-4 by zone and squashed onto 0-21.
-- Sleep: the need is the sleep goal plus up to 45 minutes for the day before's strain plus a third of the last three nights' shortfall (at most 90 minutes); the card adds the stages and a 0-100 consistency from the spread of the last seven bedtimes and wake times.
-- Coach: a card under the rings with one recommendation and a strain range, from `coachDay` in `domain/daily/DailyCoach.kt`. The recovery band picks push (14-18), maintain (10-14) or recover (up to 10); a green day after a strain of 18 or more is held to maintain; a night under 85 % of its need overrides with "go to bed earlier", at most the maintain range, and a bedtime of last night's wake time less the need. Without a recovery score the card is a one-line hint.
+- Sleep: the need is the sleep goal plus up to 45 minutes for the day before's strain plus a third of the last three nights' shortfall (at most 90 minutes); consistency is 0-100 from the spread of the last seven bedtimes and wake times.
+- Sleep mark: hours against need 50 %, consistency 20 %, efficiency 20 %, a calm night 10 %; a part that is not known shares its weight out. Recovery reads hours against need alone, never the mark.
+- Coach: a card under the rings with one recommendation and a strain range, from `coachDay` in `domain/daily/DailyCoach.kt`. The bedtime it names is tonight's card's. The recovery band picks push (14-18), maintain (10-14) or recover (up to 10); a green day after a strain of 18 or more is held to maintain; a night under 85 % of its need overrides with "go to bed earlier", at most the maintain range, and a bedtime of last night's wake time less the need. Without a recovery score the card is a one-line hint.
 
-The formulas are in `:domain`, package `domain/daily` (`DailyRings.kt`, `DailySleep.kt`, `DailyCoach.kt`, and `DailyRingsSeries.kt`, which runs them over a list of days for this screen and the trends), not in `health-calculations`: this fork cannot push to that repository. Nothing else computes these numbers, so there is still one copy of each; they move into the submodule unchanged once the fork carries its own copy of it. The constants are app heuristics, not a validated model.
+The formulas are in `:domain`, package `domain/daily` (`DailyRings.kt`, `DailySleep.kt`, `DailyCoach.kt`, `SleepScore.kt`, `StressMonitor.kt`, `DayPlan.kt`, `DailyMetrics.kt`, `DailyRingsSeries.kt`, which runs the rings over a list of days, and `DailyHistory.kt`, which turns those days into one figure per metric), not in `health-calculations`: this fork cannot push to that repository. Nothing else computes these numbers, so there is still one copy of each; they move into the submodule unchanged once the fork carries its own copy of it. The constants are app heuristics, not a validated model.
 
 Current files:
 
-- [`features/today/TodayViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayViewModel.kt): reads the dashboard day (sleep, resting heart rate, HRV and their baselines), the heart rate of the day and the day before, and the last eight days' sleep sessions
-- [`features/today/TodayDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayDisplayState.kt): `buildTodayDisplay`, the pure step from those reads to the rings
-- [`features/today/DailyRingSources.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/DailyRingSources.kt): the reads and settings Today and the trends share (heart rate, sleep sessions, zones, sleep goal)
-- [`features/today/TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt), [`TodayRings.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayRings.kt), [`TodayCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayCards.kt), [`TodayCoachCard.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayCoachCard.kt)
+- [`TodayViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayViewModel.kt): the two-step load
+- [`DailyHistorySource.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/DailyHistorySource.kt): the reads behind `buildDailyHistory`; a figure without a grant is empty, not an error
+- [`DailyRingSources.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/DailyRingSources.kt): the reads and settings the rings and the trends share (heart rate, sleep sessions, zones, sleep goal)
+- [`TodayDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayDisplayState.kt): `buildTodayDisplay`, the pure step from those reads to the screen
+- [`TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt) and its parts: `TodayRings.kt`, `RingGauge.kt`, `TodayMonitorCards.kt`, `TodayDayCards.kt`, `TodayCoachCard.kt`, `TodayPlanCards.kt`, `DayLineChart.kt`; `DailyMetricText.kt` names and formats each metric
 
 ### Area tabs (Sleep, Heart, Activity, Body)
 
