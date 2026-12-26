@@ -59,6 +59,7 @@ const val MEDICATION_RECORD_ID_ARG = "recordId"
 const val REPORT_ONLY_ARG = "only"
 const val REMINDER_KIND_ARG = "kind"
 const val REPORT_ONLY_MEDICATIONS = "medications"
+const val TREND_METRIC_ARG = "trendMetric"
 const val METRIC_ID_ARG = "metricId"
 const val BODY_MEASUREMENT_TYPE_ARG = "bodyMeasurementType"
 const val BODY_ENTRY_ID_ARG = "bodyEntryId"
@@ -102,6 +103,18 @@ sealed class Screen(
 
     /** The journal tab: a day's habits beside the next morning's recovery. */
     data object Journal : Screen("journal", R.string.journal_title)
+
+    /** The rings' own screens and the two monitors, each one day in full. */
+    data object RingSleep : Screen("ring/sleep", R.string.metric_sleep)
+    data object RingRecovery : Screen("ring/recovery", R.string.metric_recovery)
+    data object RingStrain : Screen("ring/strain", R.string.metric_strain)
+    data object MonitorHealth : Screen("monitor/health", R.string.monitor_health_title)
+    data object MonitorStress : Screen("monitor/stress", R.string.monitor_stress_title)
+
+    /** One daily figure over a week, a month or half a year. */
+    data object MetricTrend : Screen("metric_trend/{$TREND_METRIC_ARG}", R.string.trend_title) {
+        fun createRoute(metric: String): String = "metric_trend/${Uri.encode(metric)}"
+    }
 
     /** Every metric, grouped, each opening its detail screen. Reached from the area tabs. */
     data object Stats : Screen("stats", R.string.stats_title)
@@ -349,6 +362,12 @@ sealed class Screen(
                 Today,
                 Trends,
                 Journal,
+                RingSleep,
+                RingRecovery,
+                RingStrain,
+                MonitorHealth,
+                MonitorStress,
+                MetricTrend,
                 Stats,
                 AreaSleep,
                 AreaHeart,

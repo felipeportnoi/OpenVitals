@@ -420,6 +420,8 @@ fun AppNavigation(
                 }
             }
 
+            ringRoutes(navController, unitFormatter)
+
             composable(Screen.Trends.route) {
                 TrendsScreen(
                     viewModel = hiltViewModel<TrendsViewModel>(),

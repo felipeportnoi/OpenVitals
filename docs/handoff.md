@@ -147,7 +147,11 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - o estresse (0 a 3) usa só batimentos, sem VFC;
    - "Editar alarme" abre o relógio do celular; o app lê o próximo alarme, mas não cria um;
    - o tema escuro é o padrão, e o claro continua nas configurações.
-2. **Telas de Sono, Recuperação e Esforço do protótipo,** com tendências semanais, tela de tendência e explicações ⓘ. O lugar natural é `features/sleep`, `features/recovery` e `features/today`/`features/trends`. Siga o padrão de período do `AGENTS.md`.
+2. **Feito: telas de Sono, Recuperação e Esforço, monitores de saúde e de estresse e tela de tendência,** em `features/rings/`. Escolhas que diferem do protótipo:
+   - a tendência de 6 meses não existe para o que depende de todos os batimentos (esforço, zonas, estresse no sono);
+   - as zonas são 2–3 e 4–5, porque a zona 1 começa perto do repouso;
+   - "Ver todos os dados" leva à tela antiga da métrica, com os registros e as fontes;
+   - a respiração guiada é a tela de meditação que o app já tinha.
 3. **Comida por horário,** com o "Colar do Claude" como única entrada. O parser já existe em `ClaudeMealParser`.
 4. **Os 6 temas** (`docs/design/prototype/themes.json`) na aba Mais/Configurações, ao lado das paletas de `f66e1ba`. As fontes precisam ser empacotadas no app, porque não há internet para buscar Google Fonts.
 5. Opcional: "Dados do Zepp de HH:MM" no topo da aba Hoje, usando o horário do último registro no mirror.

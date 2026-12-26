@@ -57,7 +57,7 @@ internal fun DailyMetric.format(value: Double, unitFormatter: UnitFormatter): St
     DailyMetric.HRV -> stringResource(R.string.today_ms_value, value.roundToInt())
     DailyMetric.RESTING_HEART_RATE -> stringResource(R.string.today_bpm_value, value.roundToInt())
     DailyMetric.RESPIRATORY_RATE -> stringResource(R.string.metric_breaths_value, unitFormatter.decimal(value, 1))
-    DailyMetric.SKIN_TEMPERATURE -> unitFormatter.temperatureDelta(value).text
+    DailyMetric.SKIN_TEMPERATURE -> unitFormatter.temperatureDelta(value).text.replace("deg ", "°")
     DailyMetric.STRAIN -> formatStrain(value)
     DailyMetric.STEPS -> unitFormatter.count(value.roundToInt())
     DailyMetric.CALORIES -> unitFormatter.energy(value).text

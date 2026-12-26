@@ -471,6 +471,15 @@ Current files:
 - [`TodayDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayDisplayState.kt): `buildTodayDisplay`, the pure step from those reads to the screen
 - [`TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt) and its parts: `TodayRings.kt`, `RingGauge.kt`, `TodayMonitorCards.kt`, `TodayDayCards.kt`, `TodayCoachCard.kt`, `TodayPlanCards.kt`, `DayLineChart.kt`; `DailyMetricText.kt` names and formats each metric
 
+### Ring screens, monitors and trends
+
+`features/rings/` holds what the home screen opens: one screen per ring (sleep, recovery, strain), the health and stress monitors, and the trend of any daily figure. All of them take the day from the route (`?day=`).
+
+- The five day screens share [`DayDetailViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/rings/DayDetailViewModel.kt), which reads the day and the 30 before it through the home screen's `DailyHistorySource`, and [`DayDetailDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/rings/DayDetailDisplayState.kt), the pure step to `DayDetailDisplay`. Each screen draws its own part of it, so a figure is the same on the ring, on its screen and on the home panel.
+- [`MetricTrendViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/rings/MetricTrendViewModel.kt) draws one `DailyMetric` over 7 days, 30 days or half a year (`metricTrend` in `domain/daily/MetricTrend.kt`), with the average, its change against the run before, the typical range and how the days split. Half a year reads no heart rate samples, so the metrics that need them are not offered there, sleep need has no strain extra, and there is no run before to compare. The days read stay in memory while the user goes through the chips of the same ring.
+- [`MetricInfo.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/rings/MetricInfo.kt) says what each figure is, how it is worked out and what a good one looks like. A change to a formula in `domain/daily` changes the text there.
+- "See all the data" leads to the metric's period-based screen, which keeps the records and their sources.
+
 ### Area tabs (Sleep, Heart, Activity, Body)
 
 The bottom bar is Today and four area tabs: Sleep, Heart and recovery, Activity, Body and nutrition. Each shows only the area's main metrics for today (at most four cards), each rated against the user's population (age from the body profile's birth year, and sex) on five levels, from very poor to excellent, with a scale bar and a one-line tip per side of the scale. The ratings come from `rateAgainstPopulation` in `domain/daily/PopulationNorms.kt`; a metric with no reference (HRV, sleep score, cardio load, intake) shows its figure alone, and one whose reference needs a missing age or sex asks for the body profile. A card opens the metric's detail screen through `dashboardTileDestination`. Every area ends with a row to Statistics; Heart and recovery also links Trends and Journal, which are no longer tabs.

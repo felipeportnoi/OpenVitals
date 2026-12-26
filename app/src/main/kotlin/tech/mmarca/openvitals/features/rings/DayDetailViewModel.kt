@@ -1,0 +1,95 @@
+package tech.mmarca.openvitals.features.rings
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.performance.LoadCoordinator
+import tech.mmarca.openvitals.core.presentation.ScreenError
+import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.domain.daily.StandingDays
+import tech.mmarca.openvitals.features.today.DailyHistorySource
+import tech.mmarca.openvitals.navigation.selectedDayOrNull
+
+@Immutable
+data class DayDetailUiState(
+    val selectedDate: LocalDate = LocalDate.now(),
+    val display: DayDetailDisplay? = null,
+    val isLoading: Boolean = true,
+    val error: ScreenError? = null,
+)
+
+/**
+ * One day in detail beside the [StandingDays] days before it: what the
+ * sleep, recovery and strain screens and the two monitors draw, each its own
+ * part of it. From the same reads as the home screen, so the figures match.
+ */
+@HiltViewModel
+class DayDetailViewModel @Inject constructor(
+    private val historySource: DailyHistorySource,
+    savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(
+        DayDetailUiState(selectedDate = (savedStateHandle.selectedDayOrNull() ?: LocalDate.now()).coerceAtMost(LocalDate.now())),
+    )
+    val uiState: StateFlow<DayDetailUiState> = _uiState.asStateFlow()
+    private val loadCoordinator = LoadCoordinator()
+
+    init {
+        load(_uiState.value.selectedDate)
+    }
+
+    fun refresh() = load(_uiState.value.selectedDate)
+
+    fun previousDay() = selectDate(_uiState.value.selectedDate.minusDays(1))
+
+    fun nextDay() = selectDate(_uiState.value.selectedDate.plusDays(1))
+
+    fun selectDate(date: LocalDate) {
+        if (!date.isAfter(LocalDate.now())) load(date)
+    }
+
+    private fun load(date: LocalDate) {
+        loadCoordinator.launch(viewModelScope) load@{
+            _uiState.value = _uiState.value.copy(
+                selectedDate = date,
+                isLoading = true,
+                error = null,
+                display = _uiState.value.display.takeIf { _uiState.value.selectedDate == date },
+            )
+            runCatching {
+                val reads = historySource.loadRings(date.minusDays(StandingDays), date, samplesFrom = date)
+                val figures = historySource.loadFigures(
+                    reads = reads,
+                    samplesFrom = date.minusDays(SampleDays),
+                    samplesUntil = date.minusDays(1),
+                )
+                // Walks every heart rate sample of the days read.
+                withContext(Dispatchers.Default) { buildDayDetail(date, Instant.now(), reads, figures) }
+            }.onSuccess { display ->
+                if (!isCurrent) return@load
+                _uiState.value = _uiState.value.copy(display = display, isLoading = false)
+            }.onFailure { error ->
+                if (!isCurrent) return@load
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = error.toScreenError(R.string.screen_error_generic),
+                )
+            }
+        }
+    }
+}
+
+/** Days before the one shown that strain and zones are averaged over, as on the home screen. */
+private const val SampleDays = 7L

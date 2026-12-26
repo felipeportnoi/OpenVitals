@@ -9,15 +9,14 @@ import tech.mmarca.openvitals.features.today.TodayNavigation
 
 /** Where the home screen's parts lead. */
 internal fun todayNavigation(navController: NavController): TodayNavigation {
-    fun openTile(widget: DashboardWidgetId, date: LocalDate) =
-        navController.navigate(dashboardTileDestination(widget, date))
+    fun open(screen: Screen, date: LocalDate) = navController.navigate(screen.route.withSelectedDay(date))
     return TodayNavigation(
-        onOpenSleep = { openTile(DashboardWidgetId.SLEEP, it) },
-        onOpenRecovery = { openTile(DashboardWidgetId.HRV, it) },
-        onOpenStrain = { openTile(DashboardWidgetId.CARDIO_LOAD, it) },
-        onOpenHealthMonitor = { navController.navigate(Screen.AreaHeart.route) },
-        onOpenStress = { navController.navigate(Screen.StressDetails.createRoute(it.toString())) },
-        onOpenMetric = { metric, date -> openTile(metric.widget, date) },
+        onOpenSleep = { open(Screen.RingSleep, it) },
+        onOpenRecovery = { open(Screen.RingRecovery, it) },
+        onOpenStrain = { open(Screen.RingStrain, it) },
+        onOpenHealthMonitor = { open(Screen.MonitorHealth, it) },
+        onOpenStress = { open(Screen.MonitorStress, it) },
+        onOpenMetric = { metric, date -> navController.navigate(Screen.MetricTrend.createRoute(metric.name).withSelectedDay(date)) },
         onOpenActivity = { navController.navigate(Screen.ActivityDetail.createRoute(it)) },
         onStartCardio = {
             navController.navigate(
@@ -35,7 +34,7 @@ internal fun todayNavigation(navController: NavController): TodayNavigation {
 }
 
 /** The metric screen that holds this daily figure. */
-private val DailyMetric.widget: DashboardWidgetId
+internal val DailyMetric.widget: DashboardWidgetId
     get() = when (this) {
         DailyMetric.SLEEP_SCORE,
         DailyMetric.SLEEP_TIME,

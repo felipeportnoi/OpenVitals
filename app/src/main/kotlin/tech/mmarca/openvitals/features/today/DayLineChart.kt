@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.ui.theme.Strokes
 
 /** A point of a [DayLineChart]: both from 0 to 1, [y] upward. */
-internal data class LinePoint(val x: Float, val y: Float)
+data class LinePoint(val x: Float, val y: Float)
 
 /**
  * A line with a soft fill under it, broken where two points are further than
