@@ -31,6 +31,7 @@ Recently added feature pages:
 
 - [Proposals](proposals/README.md): non-current plans and design explorations.
 - [Reference](reference/README.md): external or supporting design/reference material.
+- [Handoff](handoff.md): state of the Be Healthy fork and where to resume; the design prototype is in [design/prototype](design/prototype/).
 - [Images](images/): screenshots and image assets used by docs.
 
 If code and docs disagree, prefer the docs for new work and refactor incrementally toward them.

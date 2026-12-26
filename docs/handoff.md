@@ -1,0 +1,153 @@
+# Handoff — Be Healthy (fork do OpenVitals)
+
+Documento para retomar o trabalho numa sessão nova. Leia junto com `AGENTS.md` (regras do repositório, que valem sempre).
+
+## 1. O que é o projeto
+
+- Fork pessoal do OpenVitals (Android, Kotlin, Compose, Hilt, Health Connect), renomeado para **Be Healthy**.
+- Objetivo do usuário: um app no estilo WHOOP para a pulseira **Amazfit Helio Strap**. O Zepp grava os dados no Health Connect e o Be Healthy lê de lá.
+- Uso pessoal, sem divulgação. Mesmo assim, o visual é **original**: sem nome, logo, botão "W", termos ou textos do WHOOP. A estrutura e as interações podem seguir o app.
+- Idiomas: só inglês e português do Brasil.
+- O usuário fala português. Responda em pt-BR.
+- Preferência dele: "Não precisa da minha aprovação pra fazer as coisas, só faça".
+
+## 2. Repositório e regras de git
+
+- Repo: `felipeportnoi/OpenVitals`. Branch de trabalho: `claude/admiring-mccarthy-ln7k69`. Faça push **só** nesse branch e **não** abra PR sem pedido.
+- Mensagens de commit terminam com:
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: <link da sessão atual>
+  ```
+- O e-mail do usuário é privado: não use em lugar nenhum.
+- `fork-signing/` (chave `fork-release.p12` e senha) **nunca** vai para o git. Ela está em `.git/info/exclude` só no container antigo. Numa sessão nova essa pasta não existe, e não é necessária: o CI assina com os secrets do repositório (`FORK_KEYSTORE_BASE64`, `FORK_KEYSTORE_PASSWORD`, `FORK_KEY_ALIAS`).
+- Os submódulos `health-calculations/` e `openlink/` não podem receber push. As fórmulas do fork ficam em `:domain`, em `domain/daily` (veja `AGENTS.md`).
+
+## 3. Build e verificação
+
+```bash
+export ANDROID_HOME=/opt/android-sdk
+./gradlew verifyCiUnitTest verifyTranslations :app:lintCi :domain:lintCi verifyCiPreflight -q --continue --max-workers=2
+python3 scripts/verify-translations.py
+```
+
+- A memória é curta. Dois gradles em paralelo, ou um subagente compilando junto, já derrubaram o daemon. Use `--max-workers=1` ou `2`.
+- Rode a suíte inteira antes de cada push. Todos os commits até agora passaram com EXIT=0.
+- Toda string nova vai para `values/` e `values-pt/` (pt-BR: você, tela, arquivo, salvar, celular).
+- Room está na versão 30. Uma entidade nova exige `MIGRATION_30_31`.
+- O limite de arquivo é de 800 linhas e o de função é de 150 (testes ratchet).
+
+## 4. Como sai um APK
+
+- Cada push no branch dispara `.github/workflows/fork-apk.yml`, que publica uma release `fork-<N>` com o APK assinado. O usuário instala por cima.
+- Último APK instalado: **fork-12**, do commit `ff84564`.
+- Para listar as releases: `gh api 'repos/felipeportnoi/OpenVitals/releases?per_page=30'`. A ordem não é cronológica, então filtre por `target_commitish`.
+- O GraphQL está bloqueado, então `gh release download` não funciona. Para baixar um asset: `gh api repos/felipeportnoi/OpenVitals/releases/assets/<id> -H "Accept: application/octet-stream" > arquivo`.
+
+## 5. O que já está no app (commits do fork)
+
+| Commit | O quê |
+|---|---|
+| 7b1c120 / 367a6ef | Aba Hoje: anéis de recuperação, esforço e sono (`features/today/`, fórmulas em `domain/daily`) |
+| 2ee895e | Workflow fork-apk |
+| 9b92cee | Tendências (`features/trends/`) |
+| 761b3ee | Só EN + pt-BR |
+| 7139c0e / 5e8c4a3 | Diário de hábitos × recuperação do dia seguinte (`features/journal/`) |
+| 17c4c19 | Estatísticas (`features/stats/`) |
+| 7214a20 | Normas populacionais: 5 níveis (Péssimo, Ruim, OK, Ótimo, Excelente), homem de 18–29 anos |
+| dd83428 | Comida: "Colar do Claude" (`features/manualentry/food/FoodPasteDialog.kt`, parser `domain/.../insights/ClaudeMealParser.kt`) |
+| 5dfaea2 | Abas de área: Sono, Coração, Atividade, Corpo (`features/areas/`), no máximo 4 cards cada |
+| 5b9b948 | Renomeado para Be Healthy (só strings; applicationId e assinatura iguais) |
+| 894ad8a | Cards de sono profundo + REM e regularidade |
+| f66e1ba | Paletas de cor de destaque |
+| a2bd228 | Card do Coach na aba Hoje |
+| 3ee36fa | "Tela antes de dormir" automática pelo Acesso ao uso (≥ 30 min na hora antes de dormir) |
+| ff84564 | FC máxima e zonas calculadas pelo ano de nascimento |
+
+## 6. O protótipo (Claude Design)
+
+- Artifact: slug `f6ddd002-aa72-4ccf-ba2a-a960bb4cf22d`. Abra em https://claude.ai/artifact/XV5b5XxsBCCKSp7fn26Ydr. Para clicar, use o modo Play: `#play-Main`.
+- Arquivos do artifact: `project/Main.dc.html` e `project/canvas.json`. **Uma cópia está no repo** em `docs/design/prototype/`, com `themes.json` (os 6 temas).
+- Para ler ou atualizar o artifact:
+  - leia com `list_files` e `read_file`;
+  - republique com `publish_files` (mode `patch`, `base_version` vindo de `get_artifact`);
+  - a última versão publicada é `1797817893-7fac`. Confirme com `get_artifact` antes de publicar.
+- Formato `.dc.html`:
+  - marcação `<x-dc>` e `<helmet>`;
+  - uma classe `Component extends DCLogic` com `renderVals()`;
+  - holes apenas `{{a.b}}`, sem expressões; `<sc-if value=...>` e `<sc-for list as>`;
+  - eventos em camelCase.
+  - As cores do template viram variáveis CSS (`--bg --card --card2 --line --tx --tx2 --mut --accent --font --num`), aplicadas na div raiz por `{{themeVars}}`.
+- Como testei:
+  - extraí o script e rodei `renderVals()` no Node com um `DCLogic` falso, passando por todas as telas e modais;
+  - para ver a tela: `/usr/bin/python3 -I /mnt/skills/examples/artifact-emulator/scripts/auto_look.py see --artifact <slug> --in /tmp/claude-tool-results`. Ele não clica dentro do protótipo, então só mostra a tela inicial.
+- O que o protótipo tem:
+  - **Início:** anéis Sono, Recuperação e Esforço, que ficam fixos no topo ao rolar a tela; Monitor de saúde e Monitor de estresse; "Meu dia" com as atividades; Sono desta noite com despertador; diário; "Meu plano"; painel personalizável; "Dados do Zepp de HH:MM · atualizar".
+  - **Sono, Recuperação e Esforço detalhados:** comparação com a média de 30 dias e a faixa típica; cores verde, amarelo e vermelho; Ruim, Suficiente e Ideal; tendências semanais.
+  - **Tela de tendência por métrica:** períodos S, M e 6M, média, variação em %, faixa típica e detalhamento.
+  - **Explicações (ⓘ) de cada métrica,** com destaque para a diferença entre desempenho e consistência do sono.
+  - **Atividade:** zonas, cardio × muscular e estatísticas.
+  - **Botão +:** escolher atividade, adicionar atividade e iniciar ao vivo com meta de esforço.
+  - **Diário:** pergunta do dia, controle deslizante, notas, catálogo de hábitos e tela de sucesso.
+  - **Monitor de estresse** com respiração guiada.
+  - **Saúde:** só os sinais da noite contra a faixa típica.
+  - **Comida:**
+    - calorias, macros e análise do dia comparada com a hora do celular;
+    - refeições **por horário do sistema**, sem café, almoço ou jantar fixos;
+    - registro **só pelo "Colar do Claude"**, no mesmo formato do app: `- Arroz branco (150 g) | 195 kcal | P 4 g | C 42 g | G 0,5 g`.
+  - **Aba Mais:** 6 temas (Padrão, OLED, Noturno, Suave, Esportivo, Editorial).
+  - **Coach:** chat com regras.
+  - Abas: Início, Comida, Saúde, Mais, e o botão do Coach.
+- O usuário pediu para **tirar**:
+  - a Comunidade;
+  - a idade biológica, o ritmo de envelhecimento e a Longevidade;
+  - o cartão de exames;
+  - a tabela de alimentos;
+  - as refeições com horário fixo.
+- Ficou fora a comparação de 5 níveis contra a população, porque o WHOOP compara com a média da própria pessoa. Só volte com ela se ele pedir.
+- **Não há tema claro.** O amarelo e o verde fixos dos anéis não têm contraste em fundo branco. Para ter um, essas cores precisam escurecer nesse tema.
+
+## 7. Descobertas técnicas desta sessão
+
+- **FC ao vivo da Helio Strap: já funciona.**
+  - O Zepp tem "Transmissão da frequência cardíaca", que aceita no máximo 2 aparelhos ao mesmo tempo.
+  - O app já lê o sensor BLE padrão (`sensors/ble/BleUuids.kt`, serviço 0x180D).
+  - Para parear: Configurações → Sensores e dispositivos → Adicionar sensor.
+  - O usuário testou e funcionou.
+- **Por que "Iniciar" fica cinza:** `activityRecordingStartEnabled` em `features/manualentry/activity/recording/ActivityRecordingSetupScreen.kt`. As causas são:
+  - tipo com GPS esperando sinal preciso (a solução é a chave "Gravar sem GPS");
+  - falta de permissão de escrita (`canWrite`);
+  - tipo que exige um sensor que o celular não tem.
+- **Caminho atual para iniciar um treino** (escondido): aba de área → "Todas as estatísticas" → "Resumo do dia" → "Iniciar treino". O widget "Iniciar atividade" também abre a gravação.
+- **A rota de gravação aceita tipo:** `Screen.ActivityEntry.createRoute(mode = ActivityEntryMode.RECORD, activityTypeId = ...)`. O `ActivityEntryViewModel` pré-seleciona o tipo.
+  - Os tipos estão em `features/manualentry/activity/ActivityEntryTypes.kt`.
+  - **Não existe tipo "Cardio".** O plano era um `timedActivity` com id `"cardio"` (sensor BLE, sem GPS) e `EXERCISE_TYPE_OTHER_WORKOUT` ou HIIT, mais strings novas em EN e pt-BR.
+- **Strings em português de Portugal** sobrando em `values-pt` (exemplos: "fiáveis", "pode inserir" na gravação de atividade). Precisam ser corrigidas para pt-BR.
+- **Atraso dos dados:**
+  - o caminho é pulseira → Zepp → Health Connect → app; o atraso está no Zepp;
+  - a "Cópia local" (`data/mirror/`, `features/settings/HealthMirrorCard.kt`) atualiza ao abrir o app e, com a permissão de leitura em segundo plano, também com o app fechado;
+  - **não confirmado:** se o Zepp grava VFC, SpO₂, respiração e temperatura no Health Connect. Sem VFC, a recuperação perde a base.
+- **Ligar e desligar a transmissão automaticamente não dá.** Só o Zepp controla isso. A ideia viável é um atalho que abre o Zepp quando o sensor não aparece.
+- **Novo (fora do app):** agora existe um conector **Zepp** no Claude, somente leitura (resumo diário, sono, FC, treinos, peso, métricas). Serve para um resumo diário pelo Claude. Não serve dentro do app, que não pode usar internet (regra do `AGENTS.md`).
+
+## 8. Onde parou e próximos passos
+
+O usuário chegou a dizer "vamos deixar o projeto por aqui, talvez eu só use o Zepp". Depois perguntou se a interface do app tinha sido atualizada (não foi: o visual do protótipo **não** está no app) e pediu este handoff para retomar.
+
+Também personalizou a tela do Zepp no estilo WHOOP:
+- anéis Sono, HybridCharge e Exaustão;
+- cartões reordenados;
+- métricas principais com VFC, FC em repouso, tempo de sono, regularidade, alvo de esforço, etc.
+
+Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
+
+1. **Aba Hoje no estilo do protótipo,** com o botão "Iniciar cardio" (cria o tipo Cardio e abre a gravação sem GPS com a pulseira). Na mesma leva:
+   - o botão Iniciar explica por que está desabilitado;
+   - correção das strings em português de Portugal;
+   - atalho "Abrir Zepp" quando o sensor não é encontrado.
+2. **Telas de Sono, Recuperação e Esforço do protótipo,** com tendências semanais, tela de tendência e explicações ⓘ. O lugar natural é `features/sleep`, `features/recovery` e `features/today`/`features/trends`. Siga o padrão de período do `AGENTS.md`.
+3. **Comida por horário,** com o "Colar do Claude" como única entrada. O parser já existe em `ClaudeMealParser`.
+4. **Os 6 temas** (`docs/design/prototype/themes.json`) na aba Mais/Configurações, ao lado das paletas de `f66e1ba`. As fontes precisam ser empacotadas no app, porque não há internet para buscar Google Fonts.
+5. Opcional: "Dados do Zepp de HH:MM" no topo da aba Hoje, usando o horário do último registro no mirror.
+
+Pergunte ao usuário por qual parte começar, se ele não disser.

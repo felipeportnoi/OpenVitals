@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Be Healthy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07090C}
+a{color:#7FB0FF}a:hover{color:#A9C9FF}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.bh-scroll::-webkit-scrollbar{display:none}
+@keyframes bhIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bhUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bhBreath{0%,100%{transform:scale(.62)}40%{transform:scale(1)}}
+.bh-screen{animation:bhIn .28s ease-out}
+.bh-sheet{animation:bhUp .26s ease-out}
+.bh-breath{animation:bhBreath 10s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.bh-screen,.bh-sheet,.bh-breath{animation:none}}
+</style>
+</helmet>
+<link rel="stylesheet" href="{{fontsUrl}}">
+<div style="{{themeVars}}width:390px;height:844px;box-sizing:border-box;background:var(--bg);color:var(--tx);font-family:var(--font);display:flex;flex-direction:column;position:relative;overflow:hidden">
+
+<!-- anéis fixos ao rolar -->
+<sc-if value="{{showMini}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;top:0;left:0;right:0;z-index:4;background:#0E131AEE;border-bottom:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 16px">
+    <sc-for list="{{miniRings}}" as="r" hint-placeholder-count="3">
+      <button onClick="{{r.open}}" style="background:none;border:0;color:var(--tx);display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;height:36px">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="12" cy="12" r="9" fill="none" stroke="#1E2732" stroke-width="3"></circle><circle cx="12" cy="12" r="9" fill="none" stroke="{{r.color}}" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{r.dash}}"></circle></svg>{{r.label}} <span style="font-family:var(--num);color:{{r.textColor}}">{{r.value}}</span>
+      </button>
+    </sc-for>
+  </div>
+</sc-if>
+
+<div class="bh-scroll" onScroll="{{onScroll}}" style="flex:1;overflow-y:auto;scrollbar-width:none">
+
+<!-- ================= INÍCIO ================= -->
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div class="bh-screen" style="padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">L</div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#FFB46B"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFB46B" stroke-width="2" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-3 0-5z"></path></svg>{{streak}}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:2px;font-size:12px;font-weight:700;letter-spacing:.06em">
+      <button onClick="{{prevDay}}" aria-label="Dia anterior" style="background:none;border:0;color:{{prevColor}};width:32px;height:32px;font-size:16px">‹</button>
+      <span style="min-width:96px;text-align:center">{{dayLabel}}</span>
+      <button onClick="{{nextDay}}" aria-label="Próximo dia" style="background:none;border:0;color:{{nextColor}};width:32px;height:32px;font-size:16px">›</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="font-size:11px;color:var(--mut);display:flex;align-items:center;gap:4px"><svg width="18" height="10" viewBox="0 0 22 12" fill="none" stroke="#8E98A6" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="18" height="10" rx="2"></rect><rect x="3" y="3" width="12" height="6" fill="#2BD47D" stroke="none"></rect></svg>85%</div>
+    </div>
+  </div>
+  <div style="text-align:center;font-family:var(--num);font-weight:700;font-size:15px;letter-spacing:.04em;margin-top:-6px">be<span style="color:#2BD47D">.</span>healthy</div>
+  <button onClick="{{syncNow}}" style="align-self:center;margin-top:-8px;height:28px;padding:0 12px;border-radius:999px;border:0;background:var(--card);color:var(--mut);font-size:11px;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:{{syncDot}}"></span>{{syncText}}</button>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+    <sc-for list="{{rings}}" as="r" hint-placeholder-count="3">
+      <button onClick="{{r.open}}" aria-label="{{r.aria}}" style="background:none;border:0;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0">
+        <div style="position:relative;width:100px;height:100px">
+          <svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true" style="transform:rotate(-90deg)">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#1E2732" stroke-width="7"></circle>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="{{r.color}}" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{r.dash}}"></circle>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:24px;font-weight:700;color:{{r.textColor}}">{{r.value}}</div>
+        </div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--tx2)">{{r.label}} ›</div>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <button onClick="{{goMonitor}}" style="background:var(--card);border:0;border-radius:16px;padding:14px;color:inherit;text-align:left;display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">MONITOR DE SAÚDE ›</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:{{monitorColor}}"></span>{{monitorLabel}}</div>
+      <div style="font-size:12px;color:var(--mut)">{{monitorCount}}</div>
+    </button>
+    <button onClick="{{goStress}}" style="background:var(--card);border:0;border-radius:16px;padding:14px;color:inherit;text-align:left;display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">MONITOR DE ESTRESSE ›</div>
+      <div style="display:flex;align-items:baseline;gap:6px"><span style="font-family:var(--num);font-size:20px;font-weight:700">{{stressValue}}</span><span style="font-size:13px;font-weight:600;color:{{stressColor}}">{{stressLabel}}</span></div>
+      <div style="font-size:11px;color:var(--mut)">atualizado 14:41</div>
+    </button>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+    <div style="font-size:18px;font-weight:700">Meu dia</div>
+    <button onClick="{{openPlus}}" aria-label="Mais ações" style="width:36px;height:36px;border-radius:50%;border:0;background:var(--tx);color:var(--bg);font-size:20px;font-weight:600">+</button>
+  </div>
+  <button onClick="{{openCoach}}" style="background:linear-gradient(90deg,#2A2F38,var(--card2));border:0;border-radius:14px;padding:14px;color:inherit;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600">
+    <span style="display:flex;align-items:center;gap:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2C230" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path></svg>Seu panorama do dia</span><span style="color:var(--mut)">›</span>
+  </button>
+  <div style="background:var(--card);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut);padding:2px 2px 0">{{actsTitle}}</div>
+    <sc-for list="{{activities}}" as="a" hint-placeholder-count="2">
+      <button onClick="{{a.open}}" style="background:var(--card2);border:0;color:inherit;text-align:left;border-radius:12px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:12px">
+        <div style="min-width:58px;height:34px;border-radius:9px;background:{{a.bg}};display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:15px;color:var(--bg)">{{a.value}}</div>
+        <div style="flex:1;font-size:13px;font-weight:700;letter-spacing:.04em">{{a.upper}}</div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;font-size:10px;color:var(--mut);line-height:1.3"><span>{{a.start}}</span><span>{{a.end}}</span></div>
+      </button>
+    </sc-for>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <button onClick="{{openAdd}}" style="height:42px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);font-size:11px;font-weight:700;letter-spacing:.06em">+ ADICIONAR</button>
+      <button onClick="{{openLive}}" style="height:42px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);font-size:11px;font-weight:700;letter-spacing:.06em">◷ INICIAR ATIVIDADE</button>
+    </div>
+  </div>
+
+  <div style="background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">SONO DESTA NOITE ›</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><div style="font-family:var(--num);font-size:26px;font-weight:700">{{bedtime}}</div><div style="font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut)">HORA IDEAL DE DEITAR</div></div>
+      <div style="flex:1;margin:0 12px 18px;border-top:1px dashed var(--line)"></div>
+      <div style="text-align:right"><div style="font-family:var(--num);font-size:26px;font-weight:700;color:{{alarmTimeColor}}">{{alarmText}}</div><div style="font-size:10px;font-weight:700;letter-spacing:.06em;color:{{alarmStateColor}}">● {{alarmState}}</div><div style="font-size:10px;color:var(--mut)">{{alarmMode}}</div></div>
+    </div>
+    <button onClick="{{openAlarm}}" style="height:40px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);font-size:11px;font-weight:700;letter-spacing:.06em">✎ EDITAR DESPERTADOR</button>
+  </div>
+
+  <div style="background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <button onClick="{{goJournal}}" style="background:none;border:0;color:var(--mut);padding:0;text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em">MEU DIÁRIO ›</button>
+    <div style="display:flex;justify-content:space-between">
+      <sc-for list="{{weekDays}}" as="d" hint-placeholder-count="7">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-size:9px;font-weight:700;color:var(--mut)">{{d.label}}</div><div style="width:26px;height:26px;border-radius:50%;background:{{d.bg}};display:flex;align-items:center;justify-content:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0B0F14" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></div></div>
+      </sc-for>
+    </div>
+    <button onClick="{{goInsights}}" style="height:40px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);font-size:11px;font-weight:700;letter-spacing:.06em">◎ O QUE AFETA SUA RECUPERAÇÃO</button>
+  </div>
+
+  <div style="font-size:18px;font-weight:700;margin-top:6px">Meu plano</div>
+  <div style="background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+    <button onClick="{{togglePlan}}" style="background:none;border:0;color:inherit;padding:0;text-align:left;display:flex;justify-content:space-between;align-items:center">
+      <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em">PLANO PERSONALIZADO</span><span style="font-size:11px;color:var(--mut)">{{planDaysLeft}}</span></span><span style="color:var(--mut)">{{planChevron}}</span>
+    </button>
+    <div style="display:flex;align-items:baseline;gap:6px"><span style="font-family:var(--num);font-size:18px;font-weight:700">{{planPct}}</span><span style="font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut)">CONCLUÍDO</span></div>
+    <div style="height:5px;border-radius:3px;background:var(--line)"><div style="height:5px;border-radius:3px;background:#2BD47D;width:{{planPct}}"></div></div>
+    <sc-if value="{{planOpen}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+        <sc-for list="{{planGoals}}" as="g" hint-placeholder-count="4">
+          <button onClick="{{g.toggle}}" aria-pressed="{{g.done}}" style="background:var(--card2);border:0;border-radius:10px;padding:10px 12px;color:inherit;display:flex;align-items:center;gap:10px;text-align:left;font-size:13px">
+            <span style="width:20px;height:20px;border-radius:6px;border:2px solid {{g.border}};background:{{g.bg}};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:12px;font-weight:800;flex:none">{{g.mark}}</span>{{g.name}}
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+    <div style="font-size:18px;font-weight:700">Meu painel</div>
+    <button onClick="{{openDash}}" style="background:none;border:0;color:var(--tx2);font-size:11px;font-weight:700;letter-spacing:.06em;height:34px">PERSONALIZAR ✎</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+      <button onClick="{{q.open}}" style="background:var(--card);border:0;color:inherit;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:12px 14px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">{{q.name}}</div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end"><span style="display:flex;align-items:center;gap:4px"><span style="font-family:var(--num);font-size:17px;font-weight:700">{{q.value}}</span><span style="font-size:10px;color:{{q.arrowColor}}">{{q.arrow}}</span></span><span style="font-size:10px;color:var(--mut)">{{q.avg}}</span></div>
+      </button>
+    </sc-for>
+    <button onClick="{{goStress}}" style="background:var(--card);border:0;color:inherit;border-radius:12px;padding:12px 14px;text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">MONITOR DE ESTRESSE ›</span><span style="font-size:11px;font-weight:700;color:{{stressColor}}">{{stressLabelUpper}} <span style="font-family:var(--num);color:var(--tx)">{{stressValue}}</span></span></div>
+      <svg width="100%" height="60" viewBox="0 0 320 60" preserveAspectRatio="none" role="img" aria-label="Estresse ao longo do dia" style="margin-top:6px">
+        <line x1="0" y1="20" x2="320" y2="20" stroke="#1E2732" stroke-dasharray="3 4"></line><line x1="0" y1="40" x2="320" y2="40" stroke="#1E2732" stroke-dasharray="3 4"></line>
+        <polyline fill="none" stroke="#2BD47D" stroke-width="1.6" stroke-linejoin="round" points="{{stressPts}}"></polyline>
+      </svg>
+    </button>
+  </div>
+</div>
+</sc-if>
+
+<!-- ================= SONO ================= -->
+<sc-if value="{{isSleep}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{goHome}}" aria-label="Voltar" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:18px">‹</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">{{dayLabel}}</div><div style="width:40px"></div></div>
+  <div style="display:flex;justify-content:center">
+    <div style="position:relative;width:200px;height:200px">
+      <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="100" cy="100" r="84" fill="none" stroke="#1E2732" stroke-width="12"></circle><circle cx="100" cy="100" r="84" fill="none" stroke="#8FB3D9" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{bigSleepDash}}"></circle></svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:var(--num);font-size:48px;font-weight:700">{{sleepPct}}</div><div style="font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--mut)">DESEMPENHO DO SONO</div></div>
+    </div>
+  </div>
+  <button onClick="{{infoPerf}}" style="align-self:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx2);font-size:12px;font-weight:600">ⓘ O que é desempenho do sono?</button>
+  <div style="font-size:12px;color:var(--mut);text-align:center;margin-top:-6px">A nota de cima resume estes 4 itens. Toque em um para ver a tendência.</div>
+  <div style="background:var(--card);border-radius:16px;padding:6px 16px 12px">
+    <sc-for list="{{sleepBars}}" as="b" hint-placeholder-count="4">
+      <button onClick="{{b.open}}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;display:flex;align-items:center;gap:10px;padding:12px 0;text-align:left">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">{{b.name}}</span><span style="font-size:11px;color:var(--mut);line-height:1.35">{{b.desc}}</span></span>
+        <span style="width:24px;height:4px;border-radius:2px;background:{{b.statusColor}}"></span>
+        <span style="width:52px;text-align:right;font-family:var(--num);font-size:16px;font-weight:700">{{b.value}}</span>
+      </button>
+    </sc-for>
+    <div style="display:flex;justify-content:center;gap:16px;font-size:10px;color:var(--mut);padding-top:10px"><span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;background:#F28A3D"></span>Ruim</span><span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;background:var(--tx2)"></span>Suficiente</span><span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;background:#2BD47D"></span>Ideal</span></div>
+  </div>
+  <div style="border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.5;color:var(--tx2)">{{sleepInsight}}</div>
+
+  <div style="font-size:18px;font-weight:700;margin-top:4px">Última noite <span style="font-size:11px;font-weight:500;color:var(--mut)">· vs. 30 dias anteriores</span></div>
+  <div style="background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>HORAS DE SONO</span><span style="font-family:var(--num);font-size:15px;color:var(--tx)">{{inBedText}}</span></div>
+    <svg width="100%" height="110" viewBox="0 0 320 110" role="img" aria-label="Frequência cardíaca durante a noite">
+      <line x1="0" y1="25" x2="320" y2="25" stroke="#1E2732"></line><line x1="0" y1="55" x2="320" y2="55" stroke="#1E2732"></line><line x1="0" y1="85" x2="320" y2="85" stroke="#1E2732"></line>
+      <polyline fill="none" stroke="#8FB3D9" stroke-width="1.4" points="{{nightHr}}"></polyline>
+      <text x="2" y="104" font-size="9" fill="#8E98A6">{{bedStart}}</text><text x="318" y="104" text-anchor="end" font-size="9" fill="#8E98A6">{{bedEnd}}</text>
+    </svg>
+    <sc-for list="{{stages}}" as="s" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;letter-spacing:.06em">
+          <span style="display:flex;align-items:center;gap:8px;color:var(--tx2)"><span style="width:14px;height:14px;border-radius:50%;border:2px solid #5A6574"></span>{{s.name}} <span style="color:{{s.color}};font-weight:600">{{s.pct}}</span></span>
+          <span style="font-family:var(--num);font-size:14px">{{s.time}}</span>
+        </div>
+        <div style="position:relative;height:10px;border-radius:5px;background:var(--line)">
+          <div style="position:absolute;top:0;bottom:0;left:{{s.rangeLeft}};width:{{s.rangeWidth}};background:repeating-linear-gradient(90deg,#3A4350 0 2px,transparent 2px 4px);border-radius:3px"></div>
+          <div style="height:10px;border-radius:5px;width:{{s.width}};background:{{s.color}}"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px"><span style="color:var(--mut)">Faixa típica {{s.ideal}}</span><span style="color:{{s.tagColor}}">{{s.tag}}</span></div>
+      </div>
+    </sc-for>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em"><span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:2px;background:linear-gradient(90deg,#E879F9,#9B6BFF)"></span>SONO RESTAURADOR <button onClick="{{infoResto}}" aria-label="O que é sono restaurador" style="background:none;border:0;color:var(--mut);font-size:14px;width:32px;height:32px;margin:-8px 0">ⓘ</button></span><span style="text-align:right"><span style="font-family:var(--num);font-size:15px">{{restoText}}</span> <span style="color:{{restoArrowColor}}">{{restoArrow}}</span><br><span style="font-size:10px;font-weight:500;color:var(--mut)">média {{restoAvg}}</span></span></div>
+  </div>
+
+  <div data-card="openTrendHours" style="background:var(--card);border:0;border-radius:16px;padding:14px 16px;color:inherit;text-align:left;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>HORAS VS. NECESSIDADE</span><button onClick="{{infoHours}}" aria-label="O que é horas vs. necessidade" style="background:none;border:0;color:var(--mut);font-size:14px;width:32px;height:32px;margin:-8px -8px -8px 0">ⓘ</button></div>
+    <div style="font-family:var(--num);font-size:20px;font-weight:700">{{hoursPct}} <span style="font-size:11px;color:{{hoursArrowColor}}">{{hoursArrow}}</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mut)"><span>HORAS DE SONO</span><span style="color:var(--tx);font-family:var(--num);font-size:12px">{{asleepText}}</span></div>
+      <div style="height:10px;border-radius:5px;background:var(--line)"><div style="height:10px;border-radius:5px;background:linear-gradient(90deg,#3A5D85,#8FB3D9);width:{{asleepWidth}}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mut)"><span>NECESSIDADE DE SONO</span><span style="color:var(--tx);font-family:var(--num);font-size:12px">{{needText}}</span></div>
+      <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)"><div style="background:#3A4350;width:{{needBaseW}}"></div><div style="background:#4C8DFF;width:{{needStrainW}}"></div><div style="background:var(--tx2);width:{{needDebtW}}"></div></div>
+    </div>
+    <div style="background:var(--card2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:5px">
+      <sc-for list="{{need}}" as="n" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;font-size:11px"><span style="display:flex;align-items:center;gap:6px;color:var(--tx2)"><span style="width:8px;height:8px;border-radius:2px;background:{{n.c}}"></span>{{n.name}}</span><span style="font-family:var(--num)">{{n.value}}</span></div></sc-for>
+    </div>
+  <button onClick="{{openTrendHours}}" style="height:36px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);font-size:11px;font-weight:700;letter-spacing:.06em">VER TENDÊNCIA ›</button>
+  </div>
+
+  <div data-card="openTrendCons" style="background:var(--card);border:0;border-radius:16px;padding:14px 16px;color:inherit;text-align:left;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>CONSISTÊNCIA DO SONO</span><button onClick="{{infoCons}}" aria-label="O que é consistência do sono" style="background:none;border:0;color:var(--mut);font-size:14px;width:32px;height:32px;margin:-8px -8px -8px 0">ⓘ</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--num);font-size:20px;font-weight:700">{{consPct}}</span><span style="font-size:10px;color:var(--mut)">- - - horário ideal de deitar/acordar</span></div>
+    <svg width="100%" height="130" viewBox="0 0 320 130" role="img" aria-label="Horários de deitar e acordar nos últimos 5 dias">
+      <text x="0" y="12" font-size="9" fill="#6B7685">21h</text><text x="0" y="45" font-size="9" fill="#6B7685">01h</text><text x="0" y="78" font-size="9" fill="#6B7685">05h</text><text x="0" y="111" font-size="9" fill="#6B7685">09h</text>
+      <polyline fill="none" stroke="#8E98A6" stroke-dasharray="3 3" points="{{consBedLine}}"></polyline>
+      <polyline fill="none" stroke="#8E98A6" stroke-dasharray="3 3" points="{{consWakeLine}}"></polyline>
+      <sc-for list="{{consBars}}" as="c" hint-placeholder-count="5">
+        <rect x="{{c.x}}" y="{{c.y}}" width="18" height="{{c.h}}" rx="3" fill="{{c.fill}}"></rect>
+        <text x="{{c.tx}}" y="126" text-anchor="middle" font-size="9" fill="#8E98A6">{{c.d}}</text>
+      </sc-for>
+    </svg>
+  <button onClick="{{openTrendCons}}" style="height:36px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);font-size:11px;font-weight:700;letter-spacing:.06em">VER TENDÊNCIA ›</button>
+  </div>
+
+  <div style="background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>EFICIÊNCIA DO SONO</span><button onClick="{{infoEff}}" aria-label="O que é eficiência do sono" style="background:none;border:0;color:var(--mut);font-size:14px;width:32px;height:32px;margin:-8px -8px -8px 0">ⓘ</button></div>
+    <div style="font-family:var(--num);font-size:20px;font-weight:700">{{effPct}}</div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mut)"><span>DORMINDO</span><span style="font-family:var(--num);font-size:12px;color:var(--tx)">{{asleepText}}</span></div>
+    <div style="display:flex;height:12px;border-radius:4px;overflow:hidden;gap:2px"><sc-for list="{{effSegs}}" as="e" hint-placeholder-count="8"><div style="background:#8FB3D9;flex:{{e.f}}"></div></sc-for></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mut)"><span>ACORDADO</span><span style="font-family:var(--num);font-size:12px;color:var(--tx)">{{awakeText}}</span></div>
+    <div style="position:relative;height:12px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--card2) 0 3px,var(--card) 3px 6px)"><sc-for list="{{wakeTicks}}" as="w" hint-placeholder-count="8"><div style="position:absolute;top:0;bottom:0;width:3px;background:var(--tx);left:{{w.left}}"></div></sc-for></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;padding-top:6px"><span style="color:var(--tx2)">DESPERTARES</span><span style="font-family:var(--num);font-size:14px">{{wakeEvents}}</span></div>
+  </div>
+
+  <div style="background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>ESTRESSE NO SONO</span><button onClick="{{infoHss}}" aria-label="O que é estresse no sono" style="background:none;border:0;color:var(--mut);font-size:14px;width:32px;height:32px;margin:-8px -8px -8px 0">ⓘ</button></div>
+    <div style="font-family:var(--num);font-size:20px;font-weight:700">{{hssPct}}</div>
+    <svg width="100%" height="90" viewBox="0 0 320 90" role="img" aria-label="Estresse durante a noite">
+      <line x1="0" y1="20" x2="320" y2="20" stroke="#1E2732"></line><line x1="0" y1="50" x2="320" y2="50" stroke="#1E2732"></line>
+      <polyline fill="none" stroke="#2BD47D" stroke-width="1.4" points="{{nightStress}}"></polyline>
+      <text x="2" y="86" font-size="9" fill="#8E98A6">{{bedStart}}</text><text x="318" y="86" text-anchor="end" font-size="9" fill="#8E98A6">{{bedEnd}}</text>
+    </svg>
+    <sc-for list="{{stressLevels}}" as="l" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.06em"><span style="color:var(--tx2)">{{l.name}} <span style="color:{{l.c}}">{{l.pct}}</span></span><span style="font-family:var(--num);font-size:12px">{{l.time}}</span></div><div style="height:8px;border-radius:4px;background:var(--line)"><div style="height:8px;border-radius:4px;background:{{l.c}};width:{{l.pct}}"></div></div></div>
+    </sc-for>
+  </div>
+
+  <div style="font-size:18px;font-weight:700;margin-top:4px">Tendências semanais</div>
+  <sc-for list="{{sleepCards}}" as="c" hint-placeholder-count="4">
+    <button onClick="{{c.open}}" style="background:var(--card);border:0;border-radius:16px;padding:14px 16px;color:inherit;text-align:left;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>{{c.title}}</span><span>›</span></div>
+      <svg width="100%" height="120" viewBox="0 0 320 120" role="img" aria-label="{{c.title}} nos últimos 7 dias">
+        <sc-for list="{{c.bars}}" as="b" hint-placeholder-count="7"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="1"><rect x="{{b.x}}" y="{{g.y}}" width="{{b.w}}" height="{{g.h}}" rx="3" fill="{{g.fill}}"></rect></sc-for><text x="{{b.lx}}" y="{{b.ly}}" text-anchor="middle" font-size="9" fill="#C9D1DB">{{b.label}}</text></sc-for>
+        <polyline fill="none" stroke="{{c.color}}" stroke-width="1.8" points="{{c.points}}"></polyline>
+        <sc-for list="{{c.xl}}" as="x" hint-placeholder-count="7"><text x="{{x.x}}" y="117" text-anchor="middle" font-size="9" fill="{{x.fill}}">{{x.t}}</text></sc-for>
+      </svg>
+    </button>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ================= RECUPERAÇÃO ================= -->
+<sc-if value="{{isRecovery}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{goHome}}" aria-label="Voltar" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:18px">‹</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">{{dayLabel}}</div><div style="width:40px"></div></div>
+  <div style="display:flex;justify-content:center">
+    <div style="position:relative;width:200px;height:200px">
+      <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="100" cy="100" r="84" fill="none" stroke="#1E2732" stroke-width="12"></circle><circle cx="100" cy="100" r="84" fill="none" stroke="{{recColor}}" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{bigRecDash}}"></circle></svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:var(--num);font-size:48px;font-weight:700">{{recPct}}</div><div style="font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--mut)">RECUPERAÇÃO</div></div>
+    </div>
+  </div>
+  <button onClick="{{infoRec}}" style="align-self:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx2);font-size:12px;font-weight:600">ⓘ O que é recuperação?</button>
+  <div style="background:var(--card);border-radius:16px;padding:4px 16px 10px">
+    <sc-for list="{{recMetrics}}" as="m" hint-placeholder-count="4">
+      <button onClick="{{m.open}}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+        <span style="display:flex;flex-direction:column;gap:2px;max-width:200px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">{{m.name}}</span><span style="font-size:11px;color:var(--mut);line-height:1.35">{{m.desc}}</span></span>
+        <span style="display:flex;flex-direction:column;align-items:flex-end"><span style="display:flex;align-items:center;gap:4px"><span style="font-family:var(--num);font-size:17px;font-weight:700">{{m.value}}</span><span style="font-size:10px;color:{{m.arrowColor}}">{{m.arrow}}</span></span><span style="font-size:10px;color:var(--mut)">{{m.avg}}</span></span>
+      </button>
+    </sc-for>
+    <div style="font-size:10px;color:var(--mut);padding-top:10px"><span style="color:#2BD47D">▲</span><span style="color:#F28A3D">▼</span> Hoje vs. últimos 30 dias</div>
+  </div>
+  <div style="border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.5;color:var(--tx2)">{{recInsight}}</div>
+  <div style="font-size:15px;font-weight:700">O que afeta sua recuperação</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <sc-for list="{{insights}}" as="i" hint-placeholder-count="4"><div style="padding:7px 10px;border-radius:999px;background:{{i.bg}};color:{{i.fg}};font-size:11px;font-weight:600">{{i.text}}</div></sc-for>
+  </div>
+  <div style="font-size:18px;font-weight:700;margin-top:4px">Tendências semanais</div>
+  <sc-for list="{{recCards}}" as="c" hint-placeholder-count="4">
+    <button onClick="{{c.open}}" style="background:var(--card);border:0;border-radius:16px;padding:14px 16px;color:inherit;text-align:left;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>{{c.title}}</span><span>›</span></div>
+      <svg width="100%" height="120" viewBox="0 0 320 120" role="img" aria-label="{{c.title}} nos últimos 7 dias">
+        <sc-for list="{{c.bars}}" as="b" hint-placeholder-count="7"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="1"><rect x="{{b.x}}" y="{{g.y}}" width="{{b.w}}" height="{{g.h}}" rx="3" fill="{{g.fill}}"></rect></sc-for><text x="{{b.lx}}" y="{{b.ly}}" text-anchor="middle" font-size="9" fill="#C9D1DB">{{b.label}}</text></sc-for>
+        <polyline fill="none" stroke="{{c.color}}" stroke-width="1.8" points="{{c.points}}"></polyline>
+        <sc-for list="{{c.dots}}" as="d" hint-placeholder-count="7"><circle cx="{{d.x}}" cy="{{d.y}}" r="3" fill="#151B23" stroke="{{c.color}}" stroke-width="1.5"></circle><text x="{{d.x}}" y="{{d.ly}}" text-anchor="middle" font-size="9" fill="#C9D1DB">{{d.t}}</text></sc-for>
+        <sc-for list="{{c.xl}}" as="x" hint-placeholder-count="7"><text x="{{x.x}}" y="117" text-anchor="middle" font-size="9" fill="{{x.fill}}">{{x.t}}</text></sc-for>
+      </svg>
+    </button>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ================= ESFORÇO ================= -->
+<sc-if value="{{isStrain}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{goHome}}" aria-label="Voltar" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:18px">‹</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">{{dayLabel}}</div><div style="width:40px"></div></div>
+  <div style="display:flex;justify-content:center">
+    <div style="position:relative;width:200px;height:200px">
+      <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="100" cy="100" r="84" fill="none" stroke="#1E2732" stroke-width="12"></circle><circle cx="100" cy="100" r="84" fill="none" stroke="#1E9BF0" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{bigStrainDash}}"></circle><circle cx="100" cy="100" r="84" fill="none" stroke="#F5F7FA" stroke-width="14" stroke-dasharray="{{optTick}}"></circle></svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:var(--num);font-size:48px;font-weight:700">{{strainValue}}</div><div style="font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--mut)">ESFORÇO</div></div>
+    </div>
+  </div>
+  <button onClick="{{infoStrain}}" style="align-self:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx2);font-size:12px;font-weight:600">ⓘ O que é esforço?</button>
+  <div style="background:var(--card);border-radius:16px;padding:4px 16px 10px">
+    <sc-for list="{{strainRows}}" as="m" hint-placeholder-count="4">
+      <button onClick="{{m.open}}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+        <span style="display:flex;flex-direction:column;gap:2px;max-width:200px"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">{{m.name}}</span><span style="font-size:11px;color:var(--mut);line-height:1.35">{{m.desc}}</span></span>
+        <span style="display:flex;flex-direction:column;align-items:flex-end"><span style="display:flex;align-items:center;gap:4px"><span style="font-family:var(--num);font-size:17px;font-weight:700">{{m.value}}</span><span style="font-size:10px;color:{{m.arrowColor}}">{{m.arrow}}</span></span><span style="font-size:10px;color:var(--mut)">{{m.avg}}</span></span>
+      </button>
+    </sc-for>
+    <div style="font-size:10px;color:var(--mut);padding-top:10px"><span style="color:#2BD47D">▲</span><span style="color:#F28A3D">▼</span> Hoje vs. últimos 30 dias</div>
+  </div>
+  <div style="border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.5;color:var(--tx2)">{{strainInsight}}</div>
+  <div style="font-size:15px;font-weight:700">Atividades de {{dayLabelLower}}</div>
+  <sc-for list="{{workouts}}" as="a" hint-placeholder-count="1">
+    <button onClick="{{a.open}}" style="background:var(--card);border:0;color:inherit;text-align:left;border-radius:12px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:12px">
+      <div style="min-width:58px;height:34px;border-radius:9px;background:{{a.bg}};display:flex;align-items:center;justify-content:center;font-family:var(--num);font-weight:700;font-size:15px;color:var(--bg)">{{a.value}}</div>
+      <div style="flex:1;font-size:13px;font-weight:700;letter-spacing:.04em">{{a.upper}}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;font-size:10px;color:var(--mut);line-height:1.3"><span>{{a.start}}</span><span>{{a.end}}</span></div>
+    </button>
+  </sc-for>
+  <div style="font-size:18px;font-weight:700;margin-top:4px">Tendências semanais</div>
+  <sc-for list="{{strainCards}}" as="c" hint-placeholder-count="5">
+    <button onClick="{{c.open}}" style="background:var(--card);border:0;border-radius:16px;padding:14px 16px;color:inherit;text-align:left;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)"><span>{{c.title}}</span><span>›</span></div>
+      <sc-if value="{{c.hasLegend}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;justify-content:flex-end;font-size:9px;color:var(--mut)"><sc-for list="{{c.legend}}" as="l" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:{{l.c}}"></span>{{l.t}}</span></sc-for></div></sc-if>
+      <svg width="100%" height="120" viewBox="0 0 320 120" role="img" aria-label="{{c.title}} nos últimos 7 dias">
+        <sc-for list="{{c.bars}}" as="b" hint-placeholder-count="7"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="1"><rect x="{{b.x}}" y="{{g.y}}" width="{{b.w}}" height="{{g.h}}" rx="3" fill="{{g.fill}}"></rect></sc-for><text x="{{b.lx}}" y="{{b.ly}}" text-anchor="middle" font-size="9" fill="#C9D1DB">{{b.label}}</text></sc-for>
+        <sc-for list="{{c.xl}}" as="x" hint-placeholder-count="7"><text x="{{x.x}}" y="117" text-anchor="middle" font-size="9" fill="{{x.fill}}">{{x.t}}</text></sc-for>
+      </svg>
+    </button>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ================= TENDÊNCIA ================= -->
+<sc-if value="{{isTrend}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{trendBack}}" aria-label="Voltar" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:18px">‹</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">TENDÊNCIA</div><div style="width:40px"></div></div>
+  <div class="bh-scroll" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none">
+    <sc-for list="{{trendChips}}" as="t" hint-placeholder-count="5"><button onClick="{{t.pick}}" style="flex:none;height:34px;padding:0 12px;border-radius:10px;border:1px solid {{t.border}};background:{{t.bg}};color:{{t.fg}};font-size:11px;font-weight:700;letter-spacing:.04em">{{t.name}}</button></sc-for>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div><div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut)">{{trend.avgLabel}}</div><div style="font-family:var(--num);font-size:30px;font-weight:700">{{trend.avgText}}<span style="font-size:13px;color:var(--mut)"> {{trend.unit}}</span></div><div style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:{{trend.deltaBg}};color:{{trend.deltaFg}}">{{trend.deltaText}}</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div style="display:flex;background:var(--card);border-radius:10px;padding:3px;gap:2px"><sc-for list="{{rangeTabs}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" style="width:40px;height:30px;border-radius:8px;border:0;background:{{r.bg}};color:{{r.fg}};font-size:11px;font-weight:700">{{r.name}}</button></sc-for></div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700"><button onClick="{{trendPrev}}" aria-label="Período anterior" style="width:32px;height:32px;border:0;background:none;color:var(--tx2);font-size:16px">‹</button>{{trend.rangeText}}<button onClick="{{trendNext}}" aria-label="Próximo período" style="width:32px;height:32px;border:0;background:none;color:{{trendNextColor}};font-size:16px">›</button></div>
+    </div>
+  </div>
+  <div style="background:var(--card);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">O QUE É</div><div style="font-size:13px;line-height:1.5;color:var(--tx2)">{{trend.what}}</div><div style="font-size:12px;line-height:1.5;color:#7DEBB0">{{trend.good}}</div></div>
+  <div style="font-size:13px;line-height:1.5;color:var(--tx2)">{{trend.explain}}</div>
+  <div style="background:var(--card);border-radius:16px;padding:12px 10px 8px">
+    <sc-if value="{{trend.hasBand}}" hint-placeholder-val="{{ false }}"><div style="text-align:right;font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--mut);padding-right:4px">▮ FAIXA TÍPICA</div></sc-if>
+    <svg width="100%" height="190" viewBox="0 0 320 190" role="img" aria-label="{{trend.chartLabel}}">
+      <rect x="0" y="{{trend.bandY}}" width="320" height="{{trend.bandH}}" fill="#232B36"></rect>
+      <sc-for list="{{trend.grid}}" as="g" hint-placeholder-count="4"><line x1="28" y1="{{g.y}}" x2="320" y2="{{g.y}}" stroke="#1E2732"></line><text x="0" y="{{g.ty}}" font-size="9" fill="#6B7685">{{g.t}}</text></sc-for>
+      <sc-for list="{{trend.bars}}" as="b" hint-placeholder-count="7"><sc-for list="{{b.segs}}" as="s" hint-placeholder-count="1"><rect x="{{b.x}}" y="{{s.y}}" width="{{b.w}}" height="{{s.h}}" rx="2" fill="{{s.fill}}"></rect></sc-for><text x="{{b.lx}}" y="{{b.ly}}" text-anchor="middle" font-size="9" fill="#C9D1DB">{{b.label}}</text></sc-for>
+      <polyline fill="none" stroke="{{trend.color}}" stroke-width="1.8" stroke-linejoin="round" points="{{trend.points}}"></polyline>
+      <sc-for list="{{trend.dots}}" as="d" hint-placeholder-count="7"><circle cx="{{d.x}}" cy="{{d.y}}" r="3" fill="#151B23" stroke="{{trend.color}}" stroke-width="1.5"></circle><text x="{{d.x}}" y="{{d.ly}}" text-anchor="middle" font-size="9" fill="#C9D1DB">{{d.t}}</text></sc-for>
+      <line x1="28" y1="{{trend.avgY}}" x2="320" y2="{{trend.avgY}}" stroke="#E3E8EE" stroke-dasharray="4 4"></line>
+      <rect x="28" y="{{trend.avgTagY}}" width="30" height="14" rx="3" fill="#E3E8EE"></rect><text x="43" y="{{trend.avgTextY}}" text-anchor="middle" font-size="8" font-weight="700" fill="#0B0F14">MÉDIA</text>
+      <sc-for list="{{trend.xl}}" as="x" hint-placeholder-count="7"><text x="{{x.x}}" y="186" text-anchor="middle" font-size="9" fill="#8E98A6">{{x.t}}</text></sc-for>
+    </svg>
+  </div>
+  <sc-if value="{{trend.hasBreakdown}}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">{{trend.breakdownTitle}}</div>
+      <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px"><sc-for list="{{trend.breakdown}}" as="k" hint-placeholder-count="3"><div style="background:{{k.c}};flex:{{k.f}}"></div></sc-for></div>
+      <sc-for list="{{trend.breakdown}}" as="k" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:{{k.c}}"></span><span style="font-family:var(--num);font-weight:700">{{k.n}}</span><span style="color:var(--tx2)">{{k.t}}</span></div></sc-for>
+    </div>
+  </sc-if>
+  <div style="font-size:11px;color:var(--mut);line-height:1.5">{{trend.note}}</div>
+</div>
+</sc-if>
+
+<!-- ================= MONITOR DE ESTRESSE ================= -->
+<sc-if value="{{isStress}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{goHome}}" aria-label="Voltar" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:18px">‹</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">MONITOR DE ESTRESSE</div><div style="width:40px"></div></div>
+  <div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:var(--num);font-size:44px;font-weight:700">{{stressValue}}</span><span style="font-size:14px;font-weight:700;color:{{stressColor}}">{{stressLabelUpper}}</span><span style="font-size:11px;color:var(--mut)">escala 0–3</span><button onClick="{{infoStress}}" aria-label="O que é monitor de estresse" style="background:none;border:0;color:var(--mut);font-size:14px;width:32px;height:32px;margin:-8px 0 -8px auto">ⓘ</button></div>
+  <div style="background:var(--card);border-radius:16px;padding:12px 10px 8px">
+    <svg width="100%" height="170" viewBox="0 0 320 170" role="img" aria-label="Estresse ao longo do dia">
+      <rect x="0" y="10" width="320" height="50" fill="#2A1A1A"></rect><rect x="0" y="60" width="320" height="50" fill="#2A2614"></rect><rect x="0" y="110" width="320" height="40" fill="#13261C"></rect>
+      <text x="316" y="22" text-anchor="end" font-size="9" fill="#FF9B9B">ALTO</text><text x="316" y="72" text-anchor="end" font-size="9" fill="#F7D772">MÉDIO</text><text x="316" y="122" text-anchor="end" font-size="9" fill="#7DEBB0">BAIXO</text>
+      <polyline fill="none" stroke="#F5F7FA" stroke-width="1.6" stroke-linejoin="round" points="{{stressDayPts}}"></polyline>
+      <text x="2" y="166" font-size="9" fill="#8E98A6">00h</text><text x="80" y="166" font-size="9" fill="#8E98A6">06h</text><text x="160" y="166" font-size="9" fill="#8E98A6">12h</text><text x="240" y="166" font-size="9" fill="#8E98A6">18h</text>
+    </svg>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <sc-for list="{{stressSplit}}" as="s" hint-placeholder-count="3"><div style="background:var(--card);border-radius:12px;padding:10px"><div style="font-size:10px;font-weight:700;color:{{s.c}}">{{s.name}}</div><div style="font-family:var(--num);font-size:18px;font-weight:700">{{s.time}}</div></div></sc-for>
+  </div>
+  <div style="font-size:15px;font-weight:700">Picos de hoje</div>
+  <div style="background:var(--card);border-radius:16px;padding:4px 16px">
+    <sc-for list="{{stressPeaks}}" as="p" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px"><span>{{p.t}}</span><span style="color:var(--tx2)">{{p.why}}</span><span style="font-family:var(--num);font-weight:700;color:{{p.c}}">{{p.v}}</span></div></sc-for>
+  </div>
+  <div style="background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px">
+    <div style="font-size:15px;font-weight:700;align-self:flex-start">Respiração guiada</div>
+    <div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center">
+      <sc-if value="{{breathing}}" hint-placeholder-val="{{ false }}"><div class="bh-breath" style="width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#2BD47D55,#1E9BF033);border:2px solid #2BD47D;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">4 s puxa · 6 s solta</div></sc-if>
+      <sc-if value="{{notBreathing}}" hint-placeholder-val="{{ true }}"><div style="width:110px;height:110px;border-radius:50%;border:2px dashed #3A4350;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);text-align:center">3 minutos</div></sc-if>
+    </div>
+    <button onClick="{{toggleBreath}}" style="width:100%;height:46px;border-radius:12px;border:0;background:var(--tx);color:var(--bg);font-size:12px;font-weight:800;letter-spacing:.08em">{{breathLabel}}</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- ================= MONITOR DE SAÚDE ================= -->
+<sc-if value="{{isMonitor}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{goHome}}" aria-label="Voltar" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:18px">‹</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">MONITOR DE SAÚDE</div><div style="width:40px"></div></div>
+  <div style="display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:{{monitorColor}}"></span><span style="font-size:20px;font-weight:700">{{monitorLabel}}</span><span style="font-size:12px;color:var(--mut)">{{monitorCount}} na sua faixa</span></div>
+  <div style="font-size:13px;color:var(--tx2);line-height:1.5">Medido durante o sono e comparado com a sua faixa típica dos últimos 30 dias.</div>
+  <sc-for list="{{monitorRows}}" as="h" hint-placeholder-count="5">
+    <button onClick="{{h.open}}" style="background:var(--card);border:0;color:inherit;text-align:left;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">{{h.name}}</span><span style="font-family:var(--num);font-size:18px;font-weight:700">{{h.value}}</span></div>
+      <div style="position:relative;height:8px;border-radius:4px;background:var(--line)"><div style="position:absolute;top:0;bottom:0;border-radius:4px;background:#2A3B33;left:{{h.bandLeft}};width:{{h.bandWidth}}"></div><div style="position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:{{h.dot}};left:{{h.marker}}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mut)"><span>{{h.range}}</span><span style="color:{{h.deltaColor}}">{{h.delta}}</span></div>
+    </button>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ================= DIÁRIO ================= -->
+<sc-if value="{{isJournal}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="display:flex;flex-direction:column;min-height:100%">
+  <div style="background:linear-gradient(180deg,#5B4A39 0%,#2B2A2C 55%,var(--bg) 100%);padding:16px 16px 18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{goHome}}" aria-label="Fechar" style="width:40px;height:40px;border-radius:50%;border:0;background:#00000033;color:var(--tx);font-size:16px">×</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">DIÁRIO</div><button onClick="{{openHabits}}" aria-label="Escolher hábitos" style="width:40px;height:40px;border-radius:50%;border:0;background:#00000033;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F7FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg></button></div>
+    <div style="display:flex;justify-content:space-between">
+      <sc-for list="{{journalDays}}" as="d" hint-placeholder-count="7">
+        <button onClick="{{d.pick}}" aria-label="{{d.aria}}" style="background:{{d.cardBg}};border:0;border-radius:14px;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;width:44px">
+          <span style="font-size:9px;font-weight:700;color:var(--tx2)">{{d.label}}</span><span style="font-size:13px;font-weight:700">{{d.num}}</span>
+          <span style="width:20px;height:20px;border-radius:50%;background:{{d.bg}};display:flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0B0F14" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="font-size:24px;font-weight:700;line-height:1.2">{{journalQuestion}}</div>
+  </div>
+  <div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:14px">
+    <sc-for list="{{journalGroups}}" as="g" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">{{g.title}}</div>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="2">
+          <div style="background:var(--card2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="font-size:13px">{{it.question}}</div>
+              <div style="display:flex;gap:6px;flex:none">
+                <button onClick="{{it.no}}" aria-label="Não" style="width:40px;height:40px;border-radius:8px;border:0;background:{{it.noBg}};color:{{it.noFg}};font-size:16px;font-weight:700">×</button>
+                <button onClick="{{it.yes}}" aria-label="Sim" style="width:40px;height:40px;border-radius:8px;border:0;background:{{it.yesBg}};color:{{it.yesFg}};font-size:15px;font-weight:700">✓</button>
+              </div>
+            </div>
+            <sc-if value="{{it.hasFollow}}" hint-placeholder-val="{{ false }}">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--tx2)">{{it.followQ}} <span style="font-family:var(--num);color:var(--tx)">{{it.followText}}</span><input type="range" min="0" max="12" step="1" value="{{it.followVal}}" onChange="{{it.onFollow}}" style="accent-color:#2BD47D"></label>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">ANOTAÇÕES<textarea value="{{note}}" onChange="{{onNote}}" placeholder="Escreva uma observação…" rows="3" style="background:var(--card2);border:0;border-radius:12px;color:var(--tx);padding:12px;font-size:13px;resize:none;letter-spacing:0;font-weight:400"></textarea></label>
+    <button onClick="{{saveJournal}}" style="height:52px;border-radius:14px;border:0;background:var(--tx);color:var(--bg);font-size:13px;font-weight:800;letter-spacing:.08em">SALVAR DIÁRIO</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- ================= O QUE AFETA ================= -->
+<sc-if value="{{isInsights}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><button onClick="{{goHome}}" aria-label="Voltar" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:18px">‹</button><div style="font-size:12px;font-weight:700;letter-spacing:.1em">O QUE AFETA SUA RECUPERAÇÃO</div><div style="width:40px"></div></div>
+  <div style="font-size:13px;color:var(--tx2);line-height:1.5">Compara a recuperação do dia seguinte nos dias em que você marcou cada hábito com os dias em que não marcou. Últimos 90 dias.</div>
+  <sc-for list="{{impacts}}" as="f" hint-placeholder-count="6">
+    <div style="background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">{{f.name}}</span><span style="font-family:var(--num);font-weight:700;color:{{f.c}}">{{f.v}}</span></div>
+      <div style="position:relative;height:8px;border-radius:4px;background:#0F141B"><div style="position:absolute;left:50%;top:-3px;width:1px;height:14px;background:#3A4350"></div><div style="position:absolute;top:0;bottom:0;border-radius:4px;background:{{f.c}};left:{{f.left}};width:{{f.width}}"></div></div>
+      <div style="font-size:11px;color:var(--mut)">{{f.why}}</div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<!-- ================= SAÚDE ================= -->
+<sc-if value="{{isHealth}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 28px;display:flex;flex-direction:column;gap:16px;">
+  <div style="text-align:center;font-size:12px;font-weight:700;letter-spacing:.1em">SAÚDE</div>
+  <div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:20px;font-weight:700">Sinais da noite</div><div style="font-size:13px;color:var(--tx2);line-height:1.5">Medidos durante o sono e comparados com a sua faixa típica dos últimos 30 dias. Ponto verde: dentro da faixa.</div></div>
+  <div style="background:var(--card);border-radius:16px;padding:4px 16px">
+    <sc-for list="{{healthRows}}" as="h" hint-placeholder-count="5">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:8px">
+        <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:13px;color:var(--tx2)">{{h.name}}</span><span style="font-size:11px;color:var(--mut)">{{h.range}}</span></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span style="display:flex;align-items:center;gap:8px"><span style="font-family:var(--num);font-weight:700">{{h.value}}</span><span style="width:8px;height:8px;border-radius:50%;background:{{h.dot}}"></span></span><span style="font-size:11px;color:{{h.deltaColor}}">{{h.delta}}</span></div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- ================= COMIDA ================= -->
+<sc-if value="{{isFood}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px 16px 96px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><div style="width:40px"></div><div style="font-size:14px;font-weight:700;letter-spacing:.1em">COMIDA</div><button onClick="{{openFoodGoal}}" aria-label="Metas de alimentação" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--card);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F7FA" stroke-width="2" aria-hidden="true"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em">
+    <button onClick="{{prevDay}}" aria-label="Dia anterior" style="background:none;border:0;color:{{prevColor}};width:36px;height:36px;font-size:18px">‹</button>
+    <span style="background:var(--card);border-radius:999px;padding:8px 16px;min-width:90px;text-align:center">{{dayLabel}}</span>
+    <button onClick="{{nextDay}}" aria-label="Próximo dia" style="background:none;border:0;color:{{nextColor}};width:36px;height:36px;font-size:18px">›</button>
+  </div>
+  <div style="background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+    <div style="font-size:14px;font-weight:700">Calorias</div>
+    <div style="display:grid;grid-template-columns:1fr 140px 1fr;align-items:center">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2EC4B6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2.5 2-2.5 7 0 9v9"></path></svg><span style="font-family:var(--num);font-size:22px;font-weight:700">{{fEaten}}</span><span style="font-size:11px;color:var(--mut)">Consumido</span></div>
+      <div style="position:relative;width:140px;height:140px">
+        <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="70" cy="70" r="60" fill="none" stroke="#17302E" stroke-width="11"></circle><circle cx="70" cy="70" r="60" fill="none" stroke="{{fRingColor}}" stroke-width="11" stroke-linecap="round" stroke-dasharray="{{fRingDash}}"></circle></svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-family:var(--num);font-size:30px;font-weight:700">{{fLeft}}</span><span style="font-size:11px;color:var(--mut)">{{fLeftLabel}}</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4C8DFF" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><span style="font-family:var(--num);font-size:22px;font-weight:700">{{fGoal}}</span><span style="font-size:11px;color:var(--mut)">Meta</span></div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:6px;font-size:11px;color:var(--mut)">Gasto hoje <span style="font-family:var(--num);color:var(--tx2)">{{fBurned}} kcal</span> · saldo <span style="font-family:var(--num);color:{{fBalanceColor}}">{{fBalance}}</span></div>
+  </div>
+  <div style="background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:14px;font-weight:700">Macros</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+      <sc-for list="{{fMacros}}" as="m" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:{{m.c}}"></span>{{m.name}}</div>
+          <div style="position:relative;width:72px;height:72px"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="36" cy="36" r="29" fill="none" stroke="{{m.track}}" stroke-width="8"></circle><circle cx="36" cy="36" r="29" fill="none" stroke="{{m.c}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{m.dash}}"></circle></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:15px;font-weight:700">{{m.pct}}</div></div>
+          <div style="font-size:12px"><span style="font-weight:700">{{m.got}}</span><span style="color:var(--mut)">/{{m.target}}</span></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:700">Análise do dia</span><span style="display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#1E2F55;color:#9DBEFF;font-size:11px;font-weight:700">✓ {{fLoggedMeals}}</span></div>
+    <div style="font-size:13px;line-height:1.5;color:var(--tx2)">{{fAnalysis}}</div>
+    <div style="display:flex;gap:8px">
+      <button onClick="{{thumbDown}}" aria-label="Análise não ajudou" aria-pressed="{{thumbDownOn}}" style="width:40px;height:36px;border-radius:10px;border:0;background:{{thumbDownBg}};color:var(--tx);font-size:15px">👎</button>
+      <button onClick="{{thumbUp}}" aria-label="Análise ajudou" aria-pressed="{{thumbUpOn}}" style="width:40px;height:36px;border-radius:10px;border:0;background:{{thumbUpBg}};color:var(--tx);font-size:15px">👍</button>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:700">Refeições</span><span style="font-size:11px;color:var(--mut)">por horário</span></div>
+  <sc-if value="{{fNoMeals}}" hint-placeholder-val="{{ false }}"><div style="background:var(--card);border-radius:16px;padding:18px 16px;font-size:13px;color:var(--mut);text-align:center">Nada registrado. Cada registro entra com o horário do celular.</div></sc-if>
+  <div style="background:var(--card);border-radius:16px;padding:2px 16px">
+    <sc-for list="{{fMeals}}" as="m" hint-placeholder-count="5">
+      <div style="border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;color:var(--tx)"><span style="font-family:var(--num);font-weight:700">{{m.name}}</span> <span style="font-size:12px;color:var(--mut)">· {{m.period}}</span></span><span style="font-size:11px;color:var(--mut)">{{m.sub}}</span></span>
+          <button onClick="{{m.add}}" aria-label="Adicionar à refeição das {{m.name}}" style="width:40px;height:40px;border-radius:50%;border:1.5px solid #4C8DFF;background:none;color:#7FB0FF;font-size:20px">+</button>
+        </div>
+        <sc-for list="{{m.items}}" as="it" hint-placeholder-count="0">
+          <div style="display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:10px;padding:6px 6px 6px 12px">
+            <span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px">{{it.name}}</span><span style="font-size:10px;color:var(--mut)">{{it.qty}} · C {{it.c}} · P {{it.p}} · G {{it.f}}</span></span>
+            <span style="font-family:var(--num);font-size:13px;font-weight:700">{{it.kcal}}</span>
+            <button onClick="{{it.remove}}" aria-label="Remover {{it.name}}" style="width:32px;height:32px;border-radius:8px;border:0;background:none;color:var(--mut);font-size:14px">×</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<!-- ================= MAIS ================= -->
+<sc-if value="{{isMore}}" hint-placeholder-val="{{ false }}">
+<div class="bh-screen" style="padding:16px;display:flex;flex-direction:column;gap:14px">
+  <div style="font-size:22px;font-weight:700">Mais</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">APARÊNCIA</span><span style="font-size:11px;color:var(--mut)">Tema atual: <span style="color:var(--tx);font-weight:600">{{themeName}}</span></span></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <sc-for list="{{themes}}" as="t" hint-placeholder-count="6">
+      <link rel="stylesheet" href="{{t.url}}">
+      <button onClick="{{t.pick}}" aria-pressed="{{t.on}}" aria-label="Tema {{t.name}}" style="background:{{t.bg}};border:2px solid {{t.border}};border-radius:16px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:8px;color:{{t.tx}};font-family:{{t.font}}">
+        <div style="background:{{t.card}};border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px">
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="transform:rotate(-90deg);flex:none"><circle cx="17" cy="17" r="13" fill="none" stroke="{{t.line}}" stroke-width="4"></circle><circle cx="17" cy="17" r="13" fill="none" stroke="#2BD47D" stroke-width="4" stroke-linecap="round" stroke-dasharray="57 82"></circle></svg>
+          <span style="display:flex;flex-direction:column"><span style="font-family:{{t.num}};font-size:20px;font-weight:700;line-height:1.1">72%</span><span style="font-size:9px;letter-spacing:.08em;color:{{t.mut}}">RECUPERAÇÃO</span></span>
+        </div>
+        <div style="display:flex;gap:4px"><span style="flex:1;height:6px;border-radius:3px;background:{{t.accent}}"></span><span style="flex:1;height:6px;border-radius:3px;background:{{t.card2}}"></span><span style="flex:1;height:6px;border-radius:3px;background:{{t.mut}}"></span></div>
+        <span style="font-size:13px;font-weight:700">{{t.name}} {{t.check}}</span>
+        <span style="font-size:10px;line-height:1.35;color:{{t.mut}}">{{t.desc}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut);margin-top:6px">CONTA E PULSEIRA</div>
+  <div style="background:var(--card);border-radius:16px;padding:4px 16px">
+    <sc-for list="{{moreRows}}" as="m" hint-placeholder-count="5">
+      <div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px"><span>{{m.t}}</span><span style="color:var(--mut)">{{m.v}}</span></div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{isFood}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:16px;right:16px;bottom:88px;z-index:3">
+  <button onClick="{{openFoodLog}}" style="width:100%;height:52px;border-radius:999px;border:2px solid #4C8DFF;background:#0B0F14EE;color:#7FB0FF;font-size:14px;font-weight:700;letter-spacing:.08em">REGISTRAR ALIMENTO</button>
+</div>
+</sc-if>
+
+<!-- ================= MODAIS ================= -->
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(5,7,10,.74);display:flex;align-items:flex-end;z-index:5">
+  <div class="bh-sheet bh-scroll" style="width:100%;max-height:92%;overflow-y:auto;scrollbar-width:none;background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;font-weight:700;letter-spacing:.08em">{{modalTitle}}</div><button onClick="{{closeModal}}" aria-label="Fechar" style="width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--tx);font-size:16px">×</button></div>
+
+    <!-- menu + -->
+    <sc-if value="{{mPlus}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{plusItems}}" as="p" hint-placeholder-count="4"><button onClick="{{p.go}}" style="height:50px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);display:flex;align-items:center;gap:12px;padding:0 14px;font-size:12px;font-weight:700;letter-spacing:.06em"><span style="width:22px;text-align:center;color:#8FB3D9">{{p.icon}}</span>{{p.t}}</button></sc-for>
+      </div>
+    </sc-if>
+
+    <!-- detalhe de atividade -->
+    <sc-if value="{{mActivity}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:20px"><div><div style="font-family:var(--num);font-size:28px;font-weight:700;color:#1E9BF0">{{act.value}} <span style="font-size:11px;color:{{act.vsColor}}">{{act.vs}}</span></div><div style="font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut)">ESFORÇO DA ATIVIDADE</div></div><div><div style="font-family:var(--num);font-size:28px;font-weight:700">{{act.steps}}</div><div style="font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut)">PASSOS</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.06em"><span style="color:#8FB3D9">CARDIO {{act.cardio}}</span><span style="color:var(--tx2)">MUSCULAR {{act.strength}}</span></div><div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)"><div style="background:#8FB3D9;width:{{act.cardio}}"></div><div style="background:var(--tx2);width:{{act.strength}}"></div></div></div>
+        <svg width="100%" height="130" viewBox="0 0 320 130" role="img" aria-label="Frequência cardíaca durante a atividade">
+          <polygon fill="#1E9BF033" points="{{act.area}}"></polygon>
+          <polyline fill="none" stroke="#1E9BF0" stroke-width="1.6" points="{{act.line}}"></polyline>
+          <text x="2" y="126" font-size="9" fill="#8E98A6">{{act.startT}}</text><text x="318" y="126" text-anchor="end" font-size="9" fill="#8E98A6">{{act.endT}}</text>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut)"><span>▮ FAIXA TÍPICA</span><span>DURAÇÃO {{act.durFull}}</span></div>
+        <sc-for list="{{act.zones}}" as="z" hint-placeholder-count="6">
+          <div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.04em"><span style="color:var(--tx2)">{{z.name}} <span style="color:var(--mut);font-weight:500">{{z.bpm}}</span> <span style="color:{{z.c}}">{{z.pct}}</span></span><span style="font-family:var(--num);font-size:12px">{{z.t}}</span></div><div style="height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--card2) 0 3px,var(--card2) 3px 6px)"><div style="height:10px;border-radius:5px;background:{{z.c}};width:{{z.w}}"></div></div></div>
+        </sc-for>
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;margin-top:4px"><span>ESTATÍSTICAS</span><span style="color:var(--mut)">VS. MÉDIA DE 30 DIAS</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <sc-for list="{{act.stats}}" as="s" hint-placeholder-count="4"><div style="background:var(--card2);border-radius:12px;padding:10px"><div style="font-family:var(--num);font-size:18px;font-weight:700">{{s.v}} <span style="font-size:10px;color:{{s.c}}">{{s.d}}</span></div><div style="font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut)">{{s.t}}</div></div></sc-for>
+        </div>
+        <button onClick="{{openCoach}}" style="background:var(--card2);border:0;border-radius:12px;padding:12px;color:var(--tx2);text-align:left;font-size:12px;line-height:1.45;display:flex;gap:10px;align-items:flex-start"><span style="width:24px;height:24px;border-radius:50%;background:linear-gradient(140deg,#1E9BF0,#2BD47D);flex:none"></span>{{act.coach}}</button>
+      </div>
+    </sc-if>
+
+    <!-- adicionar atividade -->
+    <sc-if value="{{mAdd}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-if value="{{addPicking}}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <label style="display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:0 12px"><span aria-hidden="true" style="color:var(--mut)">⌕</span><span style="position:absolute;left:-9999px">Buscar atividade</span><input value="{{addQuery}}" onChange="{{onAddQuery}}" placeholder="Buscar atividades" style="flex:1;height:42px;background:none;border:0;color:var(--tx);font-size:14px;outline:none"></label>
+            <div style="display:flex;gap:6px"><sc-for list="{{addCats}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="height:30px;padding:0 10px;border-radius:8px;border:0;background:{{c.bg}};color:{{c.fg}};font-size:10px;font-weight:700;letter-spacing:.06em">{{c.t}}</button></sc-for></div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut)">{{addListTitle}}</div>
+            <sc-for list="{{addList}}" as="a" hint-placeholder-count="6"><button onClick="{{a.pick}}" style="height:46px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);display:flex;align-items:center;gap:12px;padding:0 12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-align:left"><span style="width:22px;text-align:center;color:#8FB3D9">{{a.icon}}</span>{{a.upper}}</button></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{addDetails}}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <button onClick="{{addRepick}}" style="height:50px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;font-weight:700;letter-spacing:.06em"><span>{{addTypeUpper}}</span><span>›</span></button>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut)">HORÁRIO</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--mut)">Início<input type="time" value="{{addStart}}" onChange="{{onAddStart}}" style="height:44px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);font-size:16px;padding:0 12px;color-scheme:dark"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--mut)">Fim<input type="time" value="{{addEnd}}" onChange="{{onAddEnd}}" style="height:44px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);font-size:16px;padding:0 12px;color-scheme:dark"></label>
+            </div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut)">ONDE VOCÊ USOU A PULSEIRA?</div>
+            <div style="display:flex;gap:8px"><sc-for list="{{wearSpots}}" as="w" hint-placeholder-count="2"><button onClick="{{w.pick}}" style="flex:1;height:42px;border-radius:10px;border:0;background:{{w.bg}};color:{{w.fg}};font-size:11px;font-weight:700;letter-spacing:.06em">{{w.t}}</button></sc-for></div>
+            <div style="background:var(--card2);border-radius:12px;padding:12px;font-size:13px;color:var(--tx2)">{{addSummary}}</div>
+            <button onClick="{{saveAdd}}" style="height:50px;border-radius:14px;border:0;background:var(--tx);color:var(--bg);font-size:13px;font-weight:800;letter-spacing:.08em">SALVAR</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ao vivo -->
+    <sc-if value="{{mLive}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px;align-items:center">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><sc-for list="{{liveTypes}}" as="t" hint-placeholder-count="4"><button onClick="{{t.pick}}" style="height:32px;padding:0 12px;border-radius:8px;border:0;background:{{t.bg}};color:{{t.fg}};font-size:10px;font-weight:700;letter-spacing:.06em">{{t.name}}</button></sc-for></div>
+        <div style="position:relative;width:190px;height:190px;border-radius:50%;background:{{liveZoneColor}};display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 10px var(--card2)">
+          <div style="font-size:16px" aria-hidden="true">♥</div>
+          <div style="font-family:var(--num);font-size:56px;font-weight:700;line-height:1">{{liveHr}}</div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:.08em">{{liveZone}}</div>
+        </div>
+        <div style="font-family:var(--num);font-size:30px;font-weight:700">{{liveClock}}</div>
+        <button onClick="{{toggleTarget}}" aria-pressed="{{targetOn}}" style="width:100%;background:var(--card2);border:0;border-radius:12px;padding:12px 14px;color:inherit;display:flex;align-items:center;gap:12px;text-align:left">
+          <span style="font-family:var(--num);font-size:18px;font-weight:700">{{liveStrain}}</span><span style="flex:1;display:flex;flex-direction:column;gap:5px"><span style="font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--tx2)">META DE ESFORÇO {{targetText}}</span><span style="height:5px;border-radius:3px;background:#0F141B"><span style="display:block;height:5px;border-radius:3px;background:#1E9BF0;width:{{targetProgress}}"></span></span></span>
+          <span style="width:46px;height:26px;border-radius:13px;background:{{targetTrack}};display:flex;align-items:center;padding:3px;box-sizing:border-box;flex:none"><span style="width:20px;height:20px;border-radius:50%;background:var(--tx);margin-left:{{targetKnob}}"></span></span>
+        </button>
+        <div style="font-size:10px;color:var(--mut)">Frequência cardíaca simulada para o protótipo</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%">
+          <button onClick="{{toggleLive}}" style="height:48px;border-radius:14px;border:0;background:var(--card2);color:var(--tx);font-size:12px;font-weight:700;letter-spacing:.06em">{{liveToggleLabel}}</button>
+          <button onClick="{{saveLive}}" style="height:48px;border-radius:14px;border:0;background:#1E9BF0;color:var(--bg);font-size:12px;font-weight:800;letter-spacing:.06em">ENCERRAR E SALVAR</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- despertador -->
+    <sc-if value="{{mAlarm}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <button onClick="{{toggleAlarm}}" aria-pressed="{{alarmOn}}" style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:0;border-radius:12px;padding:14px;color:inherit;text-align:left">
+          <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">Alarme vibratório</span><span style="font-size:12px;color:var(--mut)">Vibra no pulso, sem som</span></span>
+          <span style="width:46px;height:26px;border-radius:13px;background:{{alarmTrack}};display:flex;align-items:center;padding:3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:var(--tx);margin-left:{{alarmKnob}}"></span></span>
+        </button>
+        <div style="display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px"><sc-for list="{{alarmModes}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" style="flex:1;height:34px;border-radius:8px;border:0;background:{{m.bg}};color:{{m.fg}};font-size:11px;font-weight:700">{{m.t}}</button></sc-for></div>
+        <div style="font-size:12px;color:var(--mut);line-height:1.45">{{alarmModeHelp}}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+          <button onClick="{{alarmMinus}}" aria-label="15 minutos mais cedo" style="width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--tx);font-size:20px">−</button>
+          <div style="font-family:var(--num);font-size:48px;font-weight:700;min-width:140px;text-align:center;color:{{alarmTimeColor}}">{{alarmText}}</div>
+          <button onClick="{{alarmPlus}}" aria-label="15 minutos mais tarde" style="width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--tx);font-size:20px">+</button>
+        </div>
+        <div style="background:var(--card2);border-radius:12px;padding:12px;font-size:13px;color:var(--tx2)">Para cobrir sua necessidade de {{needText}}, deite até <span style="font-family:var(--num);font-weight:700;color:var(--tx)">{{bedtime}}</span>.</div>
+        <button onClick="{{closeModal}}" style="height:50px;border-radius:14px;border:0;background:var(--tx);color:var(--bg);font-size:13px;font-weight:800;letter-spacing:.08em">SALVAR</button>
+      </div>
+    </sc-if>
+
+    <!-- painel -->
+    <sc-if value="{{mDash}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut)">NO PAINEL</div>
+        <sc-for list="{{dashOn}}" as="t" hint-placeholder-count="4"><button onClick="{{t.toggle}}" style="height:46px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:11px;font-weight:700;letter-spacing:.06em"><span>{{t.name}}</span><span style="color:#F28A3D;font-size:16px">−</span></button></sc-for>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--mut);margin-top:8px">ADICIONAR</div>
+        <sc-for list="{{dashOff}}" as="t" hint-placeholder-count="6"><button onClick="{{t.toggle}}" style="height:46px;border-radius:10px;border:0;background:var(--card2);color:var(--tx);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:11px;font-weight:700;letter-spacing:.06em"><span>{{t.name}}</span><span style="color:#2BD47D;font-size:16px">+</span></button></sc-for>
+        <button onClick="{{saveDash}}" style="margin-top:8px;height:46px;border-radius:12px;border:1px solid var(--tx);background:none;color:var(--tx);font-size:12px;font-weight:800;letter-spacing:.08em">SALVAR</button>
+      </div>
+    </sc-if>
+
+    <!-- hábitos -->
+    <sc-if value="{{mHabits}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label style="display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:0 12px"><span aria-hidden="true" style="color:var(--mut)">⌕</span><span style="position:absolute;left:-9999px">Buscar hábito</span><input value="{{habitQuery}}" onChange="{{onHabitQuery}}" placeholder="Buscar hábitos" style="flex:1;height:42px;background:none;border:0;color:var(--tx);font-size:14px;outline:none"></label>
+        <div class="bh-scroll" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"><sc-for list="{{habitCats}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="flex:none;height:30px;padding:0 10px;border-radius:8px;border:0;background:{{c.bg}};color:{{c.fg}};font-size:10px;font-weight:700;letter-spacing:.06em">{{c.t}}</button></sc-for></div>
+        <sc-for list="{{habitList}}" as="h" hint-placeholder-count="8">
+          <button onClick="{{h.toggle}}" aria-pressed="{{h.on}}" style="background:none;border:0;border-bottom:1px solid var(--line);color:inherit;display:flex;align-items:center;justify-content:space-between;padding:8px 0;text-align:left">
+            <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{h.name}}</span><span style="font-size:11px;color:var(--mut)">{{h.desc}}</span></span>
+            <span style="width:22px;height:22px;border-radius:6px;border:2px solid {{h.border}};background:{{h.bg}};display:flex;align-items:center;justify-content:center;color:var(--bg);font-size:13px;font-weight:800;flex:none">{{h.mark}}</span>
+          </button>
+        </sc-for>
+        <button onClick="{{saveHabits}}" style="height:46px;border-radius:12px;border:1px solid var(--tx);background:none;color:var(--tx);font-size:12px;font-weight:800;letter-spacing:.08em">SALVAR HÁBITOS</button>
+      </div>
+    </sc-if>
+
+    <!-- registrar alimento -->
+    <sc-if value="{{mFood}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:flex-end;gap:10px">
+          <label style="flex:1;display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">HORÁRIO<input type="time" value="{{fTime}}" onChange="{{onFoodTime}}" style="height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;padding:0 12px;color-scheme:dark;letter-spacing:0"></label>
+          <button onClick="{{fUseNow}}" aria-pressed="{{fIsNow}}" style="height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--card2);color:var(--tx2);font-size:12px;font-weight:600">Agora · {{fNowText}}</button>
+        </div>
+        <div style="background:var(--card2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;align-items:flex-start"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">1</span><span style="font-size:13px;line-height:1.45;color:var(--tx2)">Copie as instruções e mande ao Claude junto com o que você comeu, do seu jeito.</span></div>
+          <button onClick="{{fCopyPrompt}}" style="height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--tx);font-size:12px;font-weight:700;letter-spacing:.04em">{{fCopyLabel}}</button>
+          <div style="display:flex;gap:10px;align-items:flex-start"><span style="width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">2</span><span style="font-size:13px;line-height:1.45;color:var(--tx2)">Cole aqui a resposta dele. Cada linha vira um item.</span></div>
+        </div>
+        <label style="position:relative;display:block"><span style="position:absolute;left:-9999px">Resposta do Claude</span><textarea value="{{fDraft}}" onChange="{{onFoodDraft}}" rows="5" placeholder="- Arroz branco (150 g) | 195 kcal | P 4 g | C 42 g | G 0,5 g" style="width:100%;box-sizing:border-box;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--tx);padding:12px;font-size:13px;resize:none;font-family:ui-monospace,monospace"></textarea></label>
+        <button onClick="{{fSample}}" style="align-self:flex-start;height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--card2);color:var(--mut);font-size:11px;font-weight:600">Colar um exemplo (protótipo)</button>
+        <sc-if value="{{fHasParsed}}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--card2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">VAMOS REGISTRAR ÀS {{fTime}}</div>
+            <sc-for list="{{fParsed}}" as="it" hint-placeholder-count="2"><div style="display:flex;justify-content:space-between;font-size:13px;color:{{it.color}}"><span>{{it.name}} <span style="color:var(--mut);font-size:11px">{{it.qty}}</span><br><span style="color:var(--mut);font-size:10px">{{it.macros}}</span></span><span style="font-family:var(--num);font-weight:700">{{it.kcal}}</span></div></sc-for>
+            <div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--line);padding-top:6px"><span style="color:var(--mut)">C {{fPT.c}} g · P {{fPT.p}} g · G {{fPT.f}} g</span><span style="font-family:var(--num);font-weight:700">{{fPT.kcal}} kcal</span></div>
+          </div>
+        </sc-if>
+        <button onClick="{{fConfirm}}" style="height:52px;border-radius:999px;border:2px solid {{fConfirmBorder}};background:none;color:{{fConfirmFg}};font-size:15px;font-weight:700">Confirmar</button>
+      </div>
+    </sc-if>
+
+    <!-- metas de comida -->
+    <sc-if value="{{mFoodGoal}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="font-size:13px;color:var(--tx2);line-height:1.5">Meta diária de calorias. Os macros seguem a divisão 60% carboidratos, 20% proteína e 20% gorduras.</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+          <button onClick="{{fGoalMinus}}" aria-label="Diminuir 100 kcal" style="width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--tx);font-size:20px">−</button>
+          <div style="font-family:var(--num);font-size:44px;font-weight:700;min-width:140px;text-align:center">{{fGoal}}</div>
+          <button onClick="{{fGoalPlus}}" aria-label="Aumentar 100 kcal" style="width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--tx);font-size:20px">+</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><sc-for list="{{fMacros}}" as="m" hint-placeholder-count="3"><div style="background:var(--card2);border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;color:{{m.c}};font-weight:700">{{m.name}}</div><div style="font-family:var(--num);font-size:17px;font-weight:700">{{m.target}}</div></div></sc-for></div>
+        <button onClick="{{closeModal}}" style="height:50px;border-radius:14px;border:0;background:var(--tx);color:var(--bg);font-size:13px;font-weight:800;letter-spacing:.08em">SALVAR</button>
+      </div>
+    </sc-if>
+
+    <!-- explicação -->
+    <sc-if value="{{mInfo}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="font-size:15px;line-height:1.5;color:var(--tx)">{{infoT.what}}</div>
+        <div style="background:var(--card2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">COMO É CALCULADO</div><div style="font-size:13px;line-height:1.5;color:var(--tx2)">{{infoT.how}}</div></div>
+        <div style="background:var(--card2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut)">O QUE É BOM</div><div style="font-size:13px;line-height:1.5;color:#7DEBB0">{{infoT.good}}</div></div>
+        <sc-if value="{{infoT.hasDiff}}" hint-placeholder-val="{{ false }}"><div style="border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;line-height:1.5;color:var(--tx2)">{{infoT.diff}}</div></sc-if>
+        <button onClick="{{closeModal}}" style="height:46px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);font-size:12px;font-weight:800;letter-spacing:.08em">ENTENDI</button>
+      </div>
+    </sc-if>
+
+    <!-- sucesso -->
+    <sc-if value="{{mSuccess}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 0 20px">
+        <div style="width:72px;height:72px;border-radius:50%;border:3px solid #2BD47D;display:flex;align-items:center;justify-content:center;color:#2BD47D;font-size:32px">✓</div>
+        <div style="font-size:14px;font-weight:800;letter-spacing:.1em">TUDO CERTO</div>
+        <div style="font-size:13px;color:var(--mut)">{{successText}}</div>
+        <button onClick="{{closeModal}}" style="width:100%;height:46px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);font-size:12px;font-weight:800;letter-spacing:.08em;margin-top:8px">OK</button>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- ================= COACH ================= -->
+<sc-if value="{{coachOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(5,7,10,.74);display:flex;align-items:flex-end;z-index:6">
+  <div class="bh-sheet" style="width:100%;height:80%;background:linear-gradient(180deg,#1B1730,var(--card) 30%);border-radius:22px 22px 0 0;padding:18px 16px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><span style="width:26px;height:26px;border-radius:50%;background:linear-gradient(140deg,#1E9BF0,#2BD47D)"></span><div><div style="font-size:14px;font-weight:700">Coach</div><div style="font-size:10px;color:var(--mut)">Usando os dados de {{dayLabelLower}}</div></div></div><button onClick="{{closeCoach}}" aria-label="Fechar" style="width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--tx);font-size:16px">×</button></div>
+    <div class="bh-scroll" style="flex:1;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{chat}}" as="c" hint-placeholder-count="3"><div style="align-self:{{c.align}};max-width:86%;background:{{c.bg}};color:{{c.fg}};border-radius:{{c.radius}};padding:10px 12px;font-size:13px;line-height:1.45">{{c.text}}</div></sc-for>
+      <sc-if value="{{coachTyping}}" hint-placeholder-val="{{ false }}"><div style="align-self:flex-start;color:var(--mut);font-size:13px">digitando…</div></sc-if>
+    </div>
+    <div class="bh-scroll" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"><sc-for list="{{suggestions}}" as="s" hint-placeholder-count="3"><button onClick="{{s.send}}" style="flex:none;height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--tx);color:var(--bg);font-size:12px;font-weight:600">{{s.text}}</button></sc-for></div>
+    <div style="display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:4px 4px 4px 14px">
+      <label style="flex:1;display:flex"><span style="position:absolute;left:-9999px">Mensagem para o Coach</span><input value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onDraftKey}}" placeholder="Pergunte ao Coach" style="flex:1;background:none;border:0;color:var(--tx);font-size:14px;outline:none;height:38px"></label>
+      <button onClick="{{sendDraft}}" aria-label="Enviar" style="width:40px;height:40px;border-radius:50%;border:0;background:#1E9BF0;color:var(--bg);font-size:16px;font-weight:700">↑</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ================= BARRA INFERIOR ================= -->
+<div style="flex:none;height:76px;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 16px 8px;gap:8px">
+  <div style="flex:1;display:flex;background:var(--card);border-radius:20px;height:58px">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button onClick="{{t.go}}" style="flex:1;background:none;border:0;color:{{t.color}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg>{{t.label}}
+      </button>
+    </sc-for>
+  </div>
+  <button onClick="{{openCoach}}" aria-label="Abrir Coach" style="flex:none;width:56px;height:56px;border-radius:50%;border:2px solid #3A3F6B;background:var(--card);display:flex;align-items:center;justify-content:center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9DBEFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"></path></svg>
+  </button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var BH = (function () {
+  var MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var WD = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+  var TODAY = new Date(2026, 11, 15);
+  var Z = ['#8E98A6', '#C9D1DB', '#8FB3D9', '#2BD47D', '#F28A3D', '#F05252'];
+  var DAYS = [
+    { sleep: 92, rec: 55, strain: 5.0, stress: 2.0, hrv: 43, rhr: 59, resp: 16.1, spo2: 97, temp: 0.1, steps: 5038, kcal: 1612,
+      asleep: 546, need: 531, cons: 80, eff: 96, hss: 0, awake: 24, light: 291, deep: 103, rem: 152, wakes: 16, bed: '00:14', wake: '09:44', streak: 44,
+      z13: 6, z45: 0, str: 0, vo2: 52,
+      acts: [{ name: 'Sono', sleep: true, value: '9:06', start: '0:14', end: '9:44' },
+             { name: 'Caminhada', value: '5.0', start: '13:05', end: '13:42', dur: 37, hr: 108, kcal: 210, cardio: 100, steps: 3110, zones: [6, 22, 7, 2, 0, 0], hrMax: 131 }] },
+    { sleep: 91, rec: 63, strain: 14.9, stress: 1.4, hrv: 46, rhr: 57, resp: 15.8, spo2: 98, temp: -0.1, steps: 13563, kcal: 2981,
+      asleep: 466, need: 512, cons: 76, eff: 94, hss: 2, awake: 30, light: 250, deep: 92, rem: 124, wakes: 12, bed: '01:34', wake: '09:36', streak: 43,
+      z13: 140, z45: 14, str: 52, vo2: 52,
+      acts: [{ name: 'Sono', sleep: true, value: '7:46', start: '1:34', end: '9:36' },
+             { name: 'Musculação', value: '12.3', start: '10:37', end: '11:29', dur: 52, hr: 128, kcal: 402, cardio: 35, steps: 810, zones: [16, 27, 8, 1, 0, 0], hrMax: 163 },
+             { name: 'Corrida', value: '10.0', start: '11:30', end: '11:41', dur: 11, hr: 168, kcal: 165, cardio: 100, steps: 1037, zones: [0, 1, 1, 2, 3, 4], hrMax: 191 },
+             { name: 'Caminhada', value: '4.7', start: '14:06', end: '14:39', dur: 33, hr: 104, kcal: 180, cardio: 100, steps: 3400, zones: [8, 20, 5, 0, 0, 0], hrMax: 122 }] },
+    { sleep: 64, rec: 31, strain: 15.9, stress: 2.7, hrv: 36, rhr: 63, resp: 16.9, spo2: 96, temp: 0.4, steps: 12410, kcal: 3120,
+      asleep: 365, need: 500, cons: 62, eff: 88, hss: 12, awake: 41, light: 205, deep: 58, rem: 102, wakes: 21, bed: '01:05', wake: '07:30', streak: 42,
+      z13: 95, z45: 23, str: 0, vo2: 52,
+      acts: [{ name: 'Sono', sleep: true, value: '6:05', start: '1:05', end: '7:30' },
+             { name: 'Futebol', value: '14.2', start: '20:00', end: '21:15', dur: 75, hr: 152, kcal: 820, cardio: 95, steps: 9100, zones: [4, 8, 14, 26, 16, 7], hrMax: 192 }] }
+  ];
+  var AVG = { hrv: 44, rhr: 60, resp: 15.7, perf: 87, spo2: 97, temp: 0, z13: 19, z45: 0, str: 21, steps: 8526, sleep: 87, cons: 79, eff: 95, hours: 457, resto: 222, strain: 10.6, kcal: 2300, vo2: 52 };
+  function hm(m) { m = Math.round(m); var h = Math.floor(m / 60), r = Math.abs(m % 60); return h + ':' + (r < 10 ? '0' : '') + r; }
+  function clock(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; var h = Math.floor(m / 60), r = m % 60; return (h < 10 ? '0' : '') + h + ':' + (r < 10 ? '0' : '') + r; }
+  function toMin(t) { var p = String(t).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+  function recColor(v) { return v >= 67 ? '#2BD47D' : v >= 34 ? '#F2C230' : '#F05252'; }
+  function optimal(rec) { return rec >= 67 ? [14, 18] : rec >= 34 ? [9.2, 13.2] : [0, 9]; }
+  function zoneOf(hr) { var p = hr / 195; return p < 0.5 ? 0 : p < 0.6 ? 1 : p < 0.7 ? 2 : p < 0.8 ? 3 : p < 0.9 ? 4 : 5; }
+  function arrow(v, avg, lowerBetter) { if (Math.abs(v - avg) < 0.05 * Math.max(1, Math.abs(avg)) * 0.2) return ['', '#8E98A6']; var up = v > avg; return [up ? '▲' : '▼', (lowerBetter ? !up : up) ? '#2BD47D' : '#F28A3D']; }
+  function dateOf(off) { var d = new Date(TODAY); d.setDate(d.getDate() - off); return d; }
+  function wave(key, i, base, amp) { var s = 0; for (var k = 0; k < key.length; k++) s += key.charCodeAt(k); return base + amp * Math.sin(i * 1.37 + s) + amp * 0.45 * Math.cos(i * 0.61 + s * 0.3); }
+  // Gráfico genérico: vals é número ou lista de segmentos (barras empilhadas)
+  function chart(vals, o) {
+    var W = o.w || 320, H = o.h || 120, top = o.top || 14, bottom = o.bottom || 18, left = o.left || 4;
+    var n = vals.length, tot = vals.map(function (v) { return Array.isArray(v) ? v.reduce(function (a, b) { return a + b; }, 0) : v; });
+    var lo, hi;
+    if (o.kind === 'line') { lo = Math.min.apply(null, tot.concat(o.band ? [o.band[0]] : [])); hi = Math.max.apply(null, tot.concat(o.band ? [o.band[1]] : [])); var pad = (hi - lo) * 0.25 || 1; lo -= pad; hi += pad; }
+    else { lo = 0; hi = (o.max || Math.max.apply(null, tot)) * 1.18 || 1; }
+    var ph = H - top - bottom, step = (W - left) / n;
+    function y(v) { return top + ph - (v - lo) / (hi - lo) * ph; }
+    var bw = Math.max(2, Math.min(28, step * 0.6));
+    var out = { bars: [], points: '', dots: [], xl: [], y: y, lo: lo, hi: hi };
+    if (o.kind === 'line') {
+      out.points = tot.map(function (v, i) { return (left + step * (i + 0.5)).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+      if (n <= 7) out.dots = tot.map(function (v, i) { return { x: (left + step * (i + 0.5)).toFixed(1), y: y(v).toFixed(1), ly: (y(v) - 7).toFixed(1), t: o.fmt ? o.fmt(v) : Math.round(v) }; });
+    } else {
+      out.bars = vals.map(function (v, i) {
+        var segs = Array.isArray(v) ? v : [v], acc = 0, x = left + step * i + (step - bw) / 2;
+        var sg = segs.map(function (s, k) { var y0 = y(acc + s), y1 = y(acc); acc += s; return { y: y0.toFixed(1), h: Math.max(0, y1 - y0).toFixed(1), fill: o.colors ? o.colors[k] : (o.colorFn ? o.colorFn(tot[i], i) : o.color) }; });
+        return { x: x.toFixed(1), w: bw.toFixed(1), segs: sg, lx: (x + bw / 2).toFixed(1), ly: (y(tot[i]) - 4).toFixed(1), label: n <= 7 ? (o.fmt ? o.fmt(tot[i]) : Math.round(tot[i])) : '' };
+      });
+    }
+    if (o.labels) out.xl = o.labels.map(function (t, i) { return { x: (left + step * (i + 0.5)).toFixed(1), t: t, fill: i === n - 1 && o.hiLast ? '#F5F7FA' : '#8E98A6' }; }).filter(function (_, i) { return n <= 7 || i % Math.ceil(n / 5) === 0; });
+    return out;
+  }
+  return { MONTHS: MONTHS, WD: WD, TODAY: TODAY, Z: Z, DAYS: DAYS, AVG: AVG, hm: hm, clock: clock, toMin: toMin, recColor: recColor, optimal: optimal, zoneOf: zoneOf, arrow: arrow, dateOf: dateOf, wave: wave, chart: chart };
+})();
+
+var METRICS = {
+  perf: { name: 'DESEMPENHO DO SONO', unit: '%', base: 86, amp: 7, kind: 'bar', group: 'sleep', color: '#8FB3D9', explain: 'o desempenho do sono', breakdown: [[85, 'Ideal (85%+)'], [70, 'Suficiente (70–84%)'], [0, 'Ruim (<70%)']] },
+  cons: { name: 'CONSISTÊNCIA DO SONO', unit: '%', base: 79, amp: 8, kind: 'bar', group: 'sleep', color: '#8FB3D9', explain: 'a consistência do sono', breakdown: [[80, 'Ideal (80%+)'], [70, 'Suficiente (70–79%)'], [0, 'Ruim (<70%)']] },
+  hours: { name: 'HORAS DE SONO', unit: 'h', base: 7.6, amp: 0.7, kind: 'bar', group: 'sleep', color: '#8FB3D9', fmt: function (v) { return BH.hm(v * 60); }, explain: 'as horas de sono' },
+  eff: { name: 'EFICIÊNCIA DO SONO', unit: '%', base: 95, amp: 2, kind: 'line', band: [93, 97], group: 'sleep', color: '#8FB3D9', explain: 'a eficiência do sono', breakdown: [[90, 'Ideal (90%+)'], [80, 'Suficiente (80–89%)'], [0, 'Ruim (<80%)']] },
+  resto: { name: 'SONO RESTAURADOR', unit: 'h', base: 3.7, amp: 0.5, kind: 'stack', group: 'sleep', colors: ['#9B6BFF', '#E879F9'], legend: ['Profundo', 'REM'], fmt: function (v) { return BH.hm(v * 60); }, explain: 'o sono restaurador (profundo + REM)' },
+  rec: { name: 'RECUPERAÇÃO', unit: '%', base: 62, amp: 15, kind: 'bar', group: 'rec', colorFn: function (v) { return BH.recColor(v); }, explain: 'a recuperação' },
+  hrv: { name: 'VFC', unit: 'ms', base: 46, amp: 3, kind: 'line', band: [44, 48], group: 'rec', color: '#8FB3D9', explain: 'a VFC' },
+  rhr: { name: 'FC EM REPOUSO', unit: 'bpm', base: 59, amp: 2, kind: 'line', band: [58, 62], group: 'rec', color: '#8FB3D9', lower: true, explain: 'a FC em repouso' },
+  resp: { name: 'FREQUÊNCIA RESPIRATÓRIA', unit: 'rpm', base: 15.7, amp: 0.4, kind: 'line', band: [15.2, 16.2], group: 'rec', color: '#8FB3D9', digits: 1, explain: 'a frequência respiratória' },
+  strain: { name: 'ESFORÇO', unit: '', base: 10.6, amp: 4, kind: 'bar', group: 'strain', color: '#1E9BF0', digits: 1, explain: 'o esforço diário' },
+  z13: { name: 'ZONAS 1–3', unit: 'h', base: 0.8, amp: 0.5, kind: 'stack', weekly: true, group: 'strain', colors: ['#C9D1DB', '#8FB3D9', '#4C8DFF'], legend: ['Zona 1', 'Zona 2', 'Zona 3'], fmt: function (v) { return BH.hm(v * 60); }, explain: 'o tempo nas zonas 1–3' },
+  z45: { name: 'ZONAS 4–5', unit: 'h', base: 0.12, amp: 0.1, kind: 'stack', weekly: true, group: 'strain', colors: ['#F4B27A', '#F05A2B'], legend: ['Zona 4', 'Zona 5'], fmt: function (v) { return BH.hm(v * 60); }, explain: 'o tempo nas zonas 4–5' },
+  str: { name: 'TEMPO DE FORÇA', unit: 'h', base: 0.4, amp: 0.35, kind: 'bar', weekly: true, group: 'strain', color: '#1E9BF0', fmt: function (v) { return BH.hm(v * 60); }, explain: 'o tempo de treino de força' },
+  steps: { name: 'PASSOS', unit: '', base: 8500, amp: 4000, kind: 'bar', group: 'strain', color: '#1E9BF0', fmt: function (v) { return Math.round(v).toLocaleString('pt-BR'); }, explain: 'os passos diários' },
+  kcal: { name: 'CALORIAS', unit: 'kcal', base: 2300, amp: 450, kind: 'bar', group: 'strain', color: '#1E9BF0', fmt: function (v) { return Math.round(v).toLocaleString('pt-BR'); }, explain: 'as calorias gastas' }
+};
+
+var INFO = {
+  perf: ['Desempenho do sono', 'A nota geral da noite: o quanto você dormiu bem, de 0 a 100%.', 'Junta os 4 itens da tela: horas vs. necessidade (o que mais pesa), consistência, eficiência e estresse no sono.', '85% ou mais é Ideal, de 70% a 84% é Suficiente e abaixo de 70% é Ruim.', 'Não confunda com consistência. O desempenho diz se a noite foi boa no geral. A consistência é só um dos itens dele: mede se você deita e acorda nos mesmos horários. Você pode dormir 9 horas (bom desempenho) num horário bem diferente do normal (consistência baixa).'],
+  hours: ['Horas vs. necessidade', 'Quanto você dormiu em relação ao que seu corpo precisava naquela noite.', 'Horas dormindo ÷ necessidade de sono. A necessidade soma um mínimo saudável, um extra pelo esforço do dia anterior e a dívida de sono que ficou das noites passadas.', '85% ou mais é Ideal. Abaixo de 70% começa a acumular dívida de sono.', ''],
+  cons: ['Consistência do sono', 'O quanto seus horários de deitar e acordar se repetem de um dia para o outro.', 'Compara os horários desta noite com os das 4 noites anteriores. Não olha quanto você dormiu, só a regularidade.', '80% ou mais é Ideal. Variar menos de 30 minutos nos horários já ajuda muito.', 'Diferente do desempenho do sono: a consistência é só a regularidade dos horários, e é um dos itens que entram no desempenho.'],
+  eff: ['Eficiência do sono', 'Do tempo que você passou na cama, quanto foi realmente dormindo.', 'Tempo dormindo ÷ tempo na cama. Demorar para pegar no sono e acordar no meio da noite baixam a eficiência.', '90% ou mais é Ideal; de 80% a 89% é Suficiente.', ''],
+  hss: ['Estresse alto no sono', 'A parte da noite em que seu corpo ficou em alerta em vez de descansar.', 'Momentos com frequência cardíaca alta e variabilidade cardíaca baixa para quem está dormindo. Álcool, refeição tarde e treino à noite costumam aumentar.', 'Abaixo de 5% da noite é Ideal.', ''],
+  resto: ['Sono restaurador', 'O tempo nas duas fases que mais recuperam: sono profundo e REM.', 'Profundo + REM. No profundo o corpo repara músculos e libera hormônio do crescimento; no REM o cérebro organiza memórias e emoções.', 'Cerca de 40% da noite ou mais, o que em geral dá umas 3 horas.', ''],
+  rec: ['Recuperação', 'O quanto seu corpo está pronto para aguentar esforço hoje, de 0 a 100%.', 'Calculada ao acordar, com a variabilidade cardíaca (o que mais pesa), a FC em repouso, a frequência respiratória e o sono, sempre comparados à sua própria média.', 'Verde (67–100%): pode puxar. Amarelo (34–66%): treino moderado. Vermelho (0–33%): dia de descanso.', ''],
+  hrv: ['Variabilidade cardíaca (VFC)', 'A variação do tempo entre um batimento e outro. Mais variação indica que o corpo está relaxado e recuperado.', 'Medida durante o sono profundo, em milissegundos (método RMSSD).', 'Estar na sua média ou acima. O número muda muito entre pessoas, então compare só com você mesmo.', ''],
+  rhr: ['FC em repouso', 'Quantas vezes seu coração bate por minuto em repouso total, medida durante o sono.', 'O valor mais baixo e estável da noite.', 'Na sua média ou abaixo. Subir 3 bpm ou mais costuma indicar cansaço, álcool ou começo de doença.', ''],
+  resp: ['Frequência respiratória', 'Quantas respirações você faz por minuto enquanto dorme.', 'Média durante o sono.', 'Ela quase não muda de uma noite para outra. Subir 1 rpm ou mais pode ser sinal de doença chegando.', ''],
+  strain: ['Esforço', 'O quanto seu coração e seus músculos trabalharam no dia, numa escala de 0 a 21.', 'Soma o tempo em cada zona de frequência cardíaca ao longo do dia. A escala fica mais difícil de subir: ir de 18 para 19 exige muito mais que de 8 para 9.', 'Depende da recuperação. A marca branca no anel mostra o esforço ideal de hoje: até 9 em dia vermelho, de 9 a 13 no amarelo e de 14 a 18 no verde.', ''],
+  z13: ['Zonas 1–3', 'Tempo em intensidade leve a moderada, de 50% a 80% da sua FC máxima.', 'Contado nas atividades e no dia a dia, com a FC máxima calculada pela idade.', '150 minutos ou mais por semana, a recomendação da OMS para atividade moderada.', ''],
+  z45: ['Zonas 4–5', 'Tempo em intensidade alta, acima de 80% da sua FC máxima.', 'Contado nas atividades, com a FC máxima calculada pela idade.', '75 minutos ou mais por semana. É o que mais melhora o VO₂ máx.', ''],
+  str: ['Tempo de força', 'Tempo gasto em treinos de força, como musculação.', 'Soma a duração das atividades de força registradas.', 'Duas sessões ou mais por semana.', ''],
+  steps: ['Passos', 'Quantos passos você deu no dia.', 'Contados pela pulseira e pelo celular.', 'De 7.500 a 10.000 por dia ou mais.', ''],
+  kcal: ['Calorias', 'Energia total gasta no dia.', 'Gasto em repouso (pelo peso, altura e idade) mais o gasto com movimento.', 'Serve para acompanhar a dieta. Não existe um número certo para todo mundo.', ''],
+  stress: ['Monitor de estresse', 'O quanto seu corpo está em alerta agora, de 0 a 3.', 'Compara sua frequência cardíaca e sua variabilidade cardíaca com a sua faixa em repouso. Treino não conta como estresse.', 'Baixo (abaixo de 1,7) na maior parte do dia. Picos curtos são normais.', '']
+};
+
+var CLAUDE_PROMPT = 'Vou te dizer o que comi. Estime a porção e os macros de cada alimento e responda SOMENTE com uma linha por alimento, exatamente neste formato, sem nenhum outro texto:\n- Arroz branco (150 g) | 195 kcal | P 4 g | C 42 g | G 0,5 g\nUse gramas, kcal para energia, P para proteína, C para carboidratos e G para gordura. Não adicione linha de total.\n\nO que eu comi:';
+var SAMPLE_REPLY = '- Pão integral (2 fatias, 50 g) | 138 kcal | P 7 g | C 24 g | G 2 g\n- Ovo mexido (1 unidade, 50 g) | 90 kcal | P 6 g | C 1 g | G 7 g\n- Café com leite (200 ml) | 70 kcal | P 4 g | C 6 g | G 3 g';
+function parseClaude(text) {
+  var num = function (x) { return parseFloat(String(x).replace(',', '.')) || 0; };
+  return String(text || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^(total|totais|soma)\b/i.test(l.replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, '')); }).map(function (raw) {
+    var line = raw.replace(/^\s*(?:[-*•–]|\d+[.)])\s+/, ''), parts = line.split('|').map(function (x) { return x.trim(); });
+    var head = parts[0] || '', m = head.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+    var name = (m ? m[1] : head).trim(), qty = m ? m[2] : '';
+    var rest = parts.slice(1).join(' | ');
+    var kc = rest.match(/(\d+(?:[.,]\d+)?)\s*(?:kcal|cal|calorias)\b/i);
+    var mac = function (letters) { var r = new RegExp('\\b(?:' + letters + ')\\.?\\s*:?\\s*(\\d+(?:[.,]\\d+)?)\\s*g?', 'i'); var x = rest.match(r); return x ? Math.round(num(x[1]) * 10) / 10 : 0; };
+    if (!name || !kc || parts.length < 2) return { name: line.slice(0, 40), qty: 'linha não lida', kcal: 0, c: 0, p: 0, f: 0, unknown: true };
+    return { name: name, qty: qty, kcal: Math.round(num(kc[1])), p: mac('P|prote[ií]na'), c: mac('C|carboidratos?|carbs?'), f: mac('G|gordura|F') };
+  });
+}
+function nowHM() { var n = new Date(); return (n.getHours() < 10 ? '0' : '') + n.getHours() + ':' + (n.getMinutes() < 10 ? '0' : '') + n.getMinutes(); }
+function periodOf(t) { var h = +String(t).split(':')[0]; return h >= 5 && h < 12 ? 'Manhã' : h >= 12 && h < 18 ? 'Tarde' : h >= 18 ? 'Noite' : 'Madrugada'; }
+
+var HABITS = [
+  ['caf', 'Cafeína depois das 14h', 'Tomou café ou energético à tarde?', 'ESTILO DE VIDA', 'day', 'Consumiu cafeína depois das 14h?'],
+  ['treino', 'Treino', 'Treinou hoje?', 'ESTILO DE VIDA', 'day', 'Treinou hoje?'],
+  ['alcool', 'Álcool', 'Bebeu algo alcoólico?', 'ESTILO DE VIDA', 'day', 'Bebeu álcool?'],
+  ['remoto', 'Trabalho remoto', 'Trabalhou de casa?', 'ESTILO DE VIDA', 'day', 'Trabalhou de casa?'],
+  ['viagem', 'Viagem', 'Viajou de avião, carro ou ônibus?', 'ESTILO DE VIDA', 'day', 'Viajou hoje?'],
+  ['ar', 'Tempo ao ar livre', 'Passou tempo ao ar livre?', 'ESTILO DE VIDA', 'day', 'Ficou ao ar livre?'],
+  ['social', 'Redes sociais', 'Usou redes sociais por muito tempo?', 'ESTILO DE VIDA', 'day', 'Passou muito tempo nas redes?'],
+  ['games', 'Videogame à noite', 'Jogou antes de dormir?', 'ESTILO DE VIDA', 'night', 'Jogou videogame à noite?'],
+  ['tela', 'Tela antes de dormir', 'Usou o celular na cama?', 'ESTILO DE VIDA', 'night', 'Usou tela antes de dormir?'],
+  ['ceia', 'Comeu tarde', 'Refeição perto da hora de dormir?', 'NUTRIÇÃO', 'night', 'Comeu perto da hora de dormir?'],
+  ['fita', 'Fita bucal', 'Dormiu com fita na boca?', 'ESTILO DE VIDA', 'night', 'Usou fita bucal para dormir?'],
+  ['turno', 'Turno da noite', 'Trabalhou de madrugada?', 'ESTILO DE VIDA', 'night', 'Trabalhou à noite?'],
+  ['supl', 'Suplementos', 'Eletrólitos, creatina ou outros', 'NUTRIÇÃO', 'day', 'Tomou suplementos?'],
+  ['acucar', 'Açúcar adicionado', 'Doces ou bebidas açucaradas?', 'NUTRIÇÃO', 'day', 'Consumiu açúcar adicionado?'],
+  ['agua', 'Hidratação', 'Bebeu 2 litros de água ou mais?', 'NUTRIÇÃO', 'day', 'Bebeu 2 L de água?'],
+  ['doente', 'Doente ou mal', 'Sentindo-se doente?', 'SAÚDE E SINTOMAS', 'status', 'Está se sentindo doente?'],
+  ['febre', 'Febre', 'Teve febre?', 'SAÚDE E SINTOMAS', 'status', 'Está com febre?'],
+  ['dor', 'Dor muscular', 'Dor depois de treino?', 'SAÚDE E SINTOMAS', 'status', 'Está com dor muscular?'],
+  ['alergia', 'Alergia', 'Crise de alergia ou rinite?', 'SAÚDE E SINTOMAS', 'status', 'Teve alergia hoje?'],
+  ['estresse', 'Estresse', 'Dia estressante?', 'BEM-ESTAR MENTAL', 'status', 'Está estressado?'],
+  ['ansied', 'Ansiedade', 'Sentiu ansiedade?', 'BEM-ESTAR MENTAL', 'status', 'Sentiu ansiedade?'],
+  ['medit', 'Meditação', 'Meditou hoje?', 'BEM-ESTAR MENTAL', 'day', 'Meditou hoje?'],
+  ['gratid', 'Diário de gratidão', 'Escreveu sobre o dia?', 'BEM-ESTAR MENTAL', 'night', 'Escreveu no diário de gratidão?'],
+  ['melat', 'Melatonina', 'Tomou para dormir?', 'REMÉDIOS', 'night', 'Tomou melatonina?'],
+  ['antial', 'Antialérgico', 'Tomou antialérgico?', 'REMÉDIOS', 'day', 'Tomou antialérgico?'],
+  ['analg', 'Analgésico', 'Tomou remédio para dor?', 'REMÉDIOS', 'day', 'Tomou analgésico?']
+];
+
+var ACTIVITY_TYPES = [
+  ['Caminhada', '🚶', 'ESFORÇO', 0.1], ['Corrida', '🏃', 'ESFORÇO', 0.27], ['Musculação', '🏋', 'ESFORÇO', 0.15], ['Escada', '▤', 'ESFORÇO', 0.2],
+  ['Treino funcional', '✦', 'ESFORÇO', 0.22], ['Ciclismo', '🚲', 'ESFORÇO', 0.22], ['Futebol', '⚽', 'ESFORÇO', 0.24], ['Natação', '≈', 'ESFORÇO', 0.24],
+  ['Yoga', '◌', 'RECUPERAÇÃO', 0.06], ['Alongamento', '↔', 'RECUPERAÇÃO', 0.04], ['Sauna', '♨', 'RECUPERAÇÃO', 0.03], ['Banho gelado', '❄', 'RECUPERAÇÃO', 0.02],
+  ['Meditação', '◎', 'RECUPERAÇÃO', 0.01], ['Cochilo', '☾', 'SONO', 0]
+];
+
+var THEMES = [{"id": "padrao", "name": "Padrão", "desc": "O visual original do Be Healthy: azul-noite com números marcantes.", "vars": {"--bg": "#0B0F14", "--card": "#151B23", "--card2": "#1A212B", "--line": "#1E2732", "--tx": "#F5F7FA", "--tx2": "#C9D1DB", "--mut": "#8E98A6", "--accent": "#4C8DFF", "--font": "Inter, system-ui, sans-serif", "--num": "'Space Grotesk', Inter, system-ui, sans-serif", "--fonts-url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"}}, {"id": "oled", "name": "OLED", "desc": "Preto absoluto e contraste máximo, ideal para economizar bateria na tela OLED.", "vars": {"--bg": "#000000", "--card": "#0A0A0A", "--card2": "#161616", "--line": "#262626", "--tx": "#FFFFFF", "--tx2": "#E0E0E0", "--mut": "#A3A3A3", "--accent": "#5AA2FF", "--font": "'IBM Plex Sans', system-ui, sans-serif", "--num": "'JetBrains Mono', 'IBM Plex Mono', monospace", "--fonts-url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap"}}, {"id": "noturno", "name": "Noturno", "desc": "Tons âmbar e sépia com pouca luz azul, para você conferir o sono sem perder o sono.", "vars": {"--bg": "#120D08", "--card": "#1C150E", "--card2": "#251C13", "--line": "#33271A", "--tx": "#F3E6D3", "--tx2": "#D9C7AE", "--mut": "#A8957C", "--accent": "#E8A54B", "--font": "'Lora', Georgia, serif", "--num": "'Lora', Georgia, serif", "--fonts-url": "https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap"}}, {"id": "suave", "name": "Suave", "desc": "Cantos arredondados e lilás aconchegante, com letras amigáveis e leves.", "vars": {"--bg": "#13111C", "--card": "#1D1A29", "--card2": "#262236", "--line": "#2F2A42", "--tx": "#F4F1FB", "--tx2": "#D3CCE6", "--mut": "#9E96B8", "--accent": "#B794FF", "--font": "'Nunito', system-ui, sans-serif", "--num": "'Quicksand', 'Nunito', sans-serif", "--fonts-url": "https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap"}}, {"id": "esportivo", "name": "Esportivo", "desc": "Grafite com números condensados e destaque limão, no clima do treino.", "vars": {"--bg": "#0E0F11", "--card": "#18191C", "--card2": "#212226", "--line": "#2C2D32", "--tx": "#F7F7F5", "--tx2": "#CFD0CC", "--mut": "#999A95", "--accent": "#C6F432", "--font": "'Barlow', system-ui, sans-serif", "--num": "'Barlow Condensed', 'Oswald', sans-serif", "--fonts-url": "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@400;500;600;700;800&display=swap"}}, {"id": "editorial", "name": "Editorial", "desc": "Azul-tinta com números em serifa, como uma revista de saúde para você ler com calma.", "vars": {"--bg": "#0D1117", "--card": "#161B26", "--card2": "#1D2331", "--line": "#273043", "--tx": "#F2EFE8", "--tx2": "#CEC9BE", "--mut": "#9A9688", "--accent": "#7FA7FF", "--font": "'Source Sans 3', system-ui, sans-serif", "--num": "'Fraunces', Georgia, serif", "--fonts-url": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&display=swap"}}];
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      screen: 'home', day: 0, modal: null, actIdx: 1, coach: false, scrolled: false, planOpen: false,
+      plan: { a: true, b: false, c: true, d: false },
+      trend: { key: 'hrv', range: 'w', off: 0, from: 'home' },
+      alarmOn: true, alarmMin: 525, alarmMode: 'exact',
+      dash: ['hrv', 'perf', 'cons', 'hours', 'rhr', 'vo2', 'steps', 'z13w', 'z45w', 'strw'],
+      habits: { caf: true, supl: true, remoto: true, fita: true, turno: true, doente: true, tela: true, treino: true, alcool: true },
+      habitCat: 'TODOS', habitQuery: '',
+      answers: { '6:doente': true, '6:supl': true, '6:remoto': true, '6:fita': false, '6:caf': false },
+      follow: { '6:supl': 3 }, note: '', jday: 6, journalSaved: false,
+      extra: { 0: [], 1: [], 2: [] },
+      add: { step: 'pick', type: null, query: '', cat: 'TODAS', start: '13:42', end: '14:42', wear: 'Pulso' },
+      live: { running: false, secs: 0, hrSum: 0, zoneSecs: [0, 0, 0, 0, 0, 0], type: 'Musculação', target: true, hr: 0 },
+      breathing: false, spanOff: 0, infoKey: 'perf', theme: THEMES[0].id, copied: false, syncing: false, syncAt: '14:41',
+      food: { 0: [{ time: nowHM() < '08:10' ? nowHM() : '08:10', items: parseClaude(SAMPLE_REPLY) }], 1: [{ time: '07:40', items: parseClaude('- Aveia (40 g) | 150 kcal | P 5 g | C 27 g | G 3 g\n- Banana (1 unidade) | 105 kcal | P 1 g | C 27 g | G 0 g\n- Whey (30 g) | 120 kcal | P 24 g | C 3 g | G 1,5 g') }, { time: '12:35', items: parseClaude('- Arroz branco (150 g) | 195 kcal | P 4 g | C 42 g | G 0,5 g\n- Feijão (100 g) | 76 kcal | P 5 g | C 14 g | G 0,5 g\n- Frango grelhado (150 g) | 248 kcal | P 47 g | C 0 g | G 5 g\n- Salada (80 g) | 18 kcal | P 1 g | C 4 g | G 0 g') }, { time: '16:20', items: parseClaude('- Iogurte natural (170 g) | 104 kcal | P 6 g | C 8 g | G 6 g\n- Maçã (1 unidade) | 95 kcal | P 0,5 g | C 25 g | G 0,3 g') }, { time: '21:05', items: parseClaude('- Pizza de muçarela (2 fatias) | 570 kcal | P 24 g | C 72 g | G 20 g') }], 2: [] },
+      foodTime: '12:00', foodDraft: '', foodTab: 'text', listening: false, foodGoal: 2700, thumb: null,
+      chat: [], draft: '', typing: false, successText: ''
+    };
+  }
+  componentWillUnmount() { this.stopTimer(); }
+  stopTimer() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  startTimer() {
+    this.stopTimer();
+    this.timer = setInterval(() => {
+      const L = this.state.live; if (!L.running) return;
+      const s = L.secs + 1;
+      const hr = Math.round(84 + 74 * (1 - Math.exp(-s / 70)) + 10 * Math.sin(s / 5));
+      const zs = L.zoneSecs.slice(); zs[BH.zoneOf(hr)] += 1;
+      this.setState({ live: { ...L, secs: s, hrSum: L.hrSum + hr, zoneSecs: zs, hr } });
+    }, 1000);
+  }
+  day() {
+    const d = BH.DAYS[this.state.day], extra = this.state.extra[this.state.day] || [];
+    const strain = Math.min(21, d.strain + extra.reduce((a, x) => a + (x.strainAdd || 0), 0));
+    return { d, extra, strain: Math.round(strain * 10) / 10 };
+  }
+  dayName(off) {
+    if (off === 0) return 'HOJE';
+    const dt = BH.dateOf(off);
+    return BH.WD[dt.getDay()] + ', ' + dt.getDate() + ' ' + BH.MONTHS[dt.getMonth()].toUpperCase();
+  }
+  series(key, range, off) {
+    const M = METRICS[key];
+    const n = range === 'w' ? 7 : range === 'm' ? (M.weekly ? 4 : 30) : 6;
+    const scale = range === '6m' ? 0.35 : 1;
+    const sh = off * 13 + (range === 'w' ? 0 : range === 'm' ? 100 : 200);
+    const vals = [];
+    for (let i = 0; i < n; i++) {
+      const b = Math.max(0, BH.wave(key, i + sh, M.base * (M.weekly && range !== 'w' ? 7 : 1), M.amp * scale * (M.weekly && range !== 'w' ? 7 : 1)));
+      if (M.kind === 'stack') { const parts = M.colors.length; const w = parts === 2 ? [0.45, 0.55] : [0.5, 0.35, 0.15]; vals.push(w.slice(0, parts).map((f) => b * f)); }
+      else vals.push(M.digits ? Math.round(b * 10) / 10 : b);
+    }
+    if (range === 'w' && off === 0 && this.state.day === 0) {
+      const d = BH.DAYS[0];
+      const today = { perf: d.sleep, cons: d.cons, hours: d.asleep / 60, eff: d.eff, rec: d.rec, hrv: d.hrv, rhr: d.rhr, resp: d.resp, strain: this.day().strain, steps: d.steps, kcal: d.kcal }[key];
+      if (today !== undefined) vals[n - 1] = today;
+    }
+    return vals;
+  }
+  labels(range, off, n, weekly) {
+    if (range === 'w') return Array.from({ length: n }, (_, i) => BH.WD[BH.dateOf(off * 7 + (n - 1 - i)).getDay()].charAt(0) + BH.WD[BH.dateOf(off * 7 + (n - 1 - i)).getDay()].slice(1, 3).toLowerCase());
+    if (range === 'm') return weekly ? ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'] : Array.from({ length: n }, (_, i) => { const dt = BH.dateOf(off * 30 + (n - 1 - i)); return dt.getDate() + '/' + (dt.getMonth() + 1); });
+    return Array.from({ length: n }, (_, i) => { const dt = new Date(BH.TODAY); dt.setMonth(dt.getMonth() - off * 6 - (n - 1 - i)); return BH.MONTHS[dt.getMonth()]; });
+  }
+  card(key, title) {
+    const M = METRICS[key], vals = this.series(key, 'w', 0), labs = this.labels('w', 0, 7);
+    const c = BH.chart(vals, { kind: M.kind === 'line' ? 'line' : 'bar', color: M.color, colors: M.colors, colorFn: M.colorFn, fmt: M.fmt || (M.digits ? (v) => v.toFixed(1) : null), labels: labs, hiLast: true, h: 120, bottom: 16, top: 16 });
+    return { title: title || M.name, open: () => this.setState({ screen: 'trend', trend: { key, range: 'w', off: 0, from: this.state.screen } }), bars: c.bars, points: c.points, dots: c.dots, xl: c.xl, color: M.color || '#8FB3D9', hasLegend: !!M.legend, legend: (M.legend || []).map((t, i) => ({ t, c: M.colors[i] })) };
+  }
+  reply(text) {
+    const { d, strain } = this.day();
+    const t = text.toLowerCase(), opt = BH.optimal(d.rec), bed = BH.clock(this.state.alarmMin - d.need), pct = Math.round(d.asleep / d.need * 100);
+    if (/dorm|sono|deitar|cansad/.test(t)) return 'Você dormiu ' + BH.hm(d.asleep) + ', ' + pct + '% da sua necessidade (' + BH.hm(d.need) + '). ' + (pct < 95 ? 'Ficou uma dívida de ' + BH.hm(d.need - d.asleep) + '. ' : '') + 'Para acordar às ' + BH.clock(this.state.alarmMin) + ', deite até ' + bed + '.';
+    if (/trein|corr|academ|exerc|muscul|futebol|pedal|forte|leve/.test(t)) {
+      if (d.rec >= 67) return 'Recuperação de ' + d.rec + '%, dia verde. Dá para puxar: mire em esforço entre ' + opt[0] + ' e ' + opt[1] + '. Você está em ' + strain + ', então ainda cabe um treino forte.';
+      if (d.rec >= 34) return 'Recuperação de ' + d.rec + '%, dia amarelo. Algo moderado nas zonas 2–3 mantém a forma sem atrasar amanhã. Mire em esforço entre ' + opt[0] + ' e ' + opt[1] + '; agora você está em ' + strain + '.';
+      return 'Recuperação de ' + d.rec + '%, dia vermelho. Prefira descanso ativo, abaixo de esforço 9: caminhada leve, mobilidade ou alongamento.';
+    }
+    if (/recupera|vfc|hrv|repouso|cora/.test(t)) return 'Sua VFC está em ' + d.hrv + ' ms (média 44) e a FC em repouso em ' + d.rhr + ' bpm (média 60). ' + (d.hrv < 44 ? 'VFC abaixo da média costuma vir de sono curto, álcool ou treino pesado na véspera.' : 'As duas estão melhores que a sua média.');
+    if (/estress/.test(t)) return 'Seu estresse está em ' + d.stress.toFixed(1) + ' de 3. Três minutos de respiração lenta, 4 segundos puxando e 6 soltando, ajudam a baixar.';
+    return 'Resumo: sono ' + d.sleep + '%, recuperação ' + d.rec + '% e esforço ' + strain + '. Esforço ideal hoje: ' + opt[0] + '–' + opt[1] + '. Deite até ' + bed + '.';
+  }
+  send(text) {
+    const msg = (text || '').trim(); if (!msg) return;
+    this.setState({ chat: this.state.chat.concat([{ me: true, text: msg }]), draft: '', typing: true });
+    setTimeout(() => this.setState({ chat: this.state.chat.concat([{ me: false, text: this.reply(msg) }]), typing: false }), 650);
+  }
+  renderVals() {
+    const S = this.state, s = S.screen, { d, extra, strain } = this.day();
+    const go = (x) => () => this.setState({ screen: x, modal: null, coach: false, scrolled: false });
+    const modal = (m, more) => () => this.setState({ modal: m, ...(more || {}) });
+    const trendTo = (key) => () => this.setState({ screen: 'trend', modal: null, trend: { key, range: 'w', off: 0, from: s === 'trend' ? S.trend.from : s } });
+    const C = 263.9, CB = 527.8;
+    const dash = (f, circ) => (circ * Math.max(0, Math.min(1, f))).toFixed(1) + ' ' + circ;
+    const rc = BH.recColor(d.rec), opt = BH.optimal(d.rec);
+    const avgTxt = (v) => v;
+    const info = (k) => () => this.setState({ modal: 'info', infoKey: k });
+    const sw = (on) => ({ track: on ? '#2BD47D' : '#3A4350', knob: on ? '20px' : '0px' });
+
+    // ---------- início
+    const ring = (f, color, value, label, target, tc) => ({ dash: dash(f, C), color, value, label, open: go(target), aria: label + ' ' + value, textColor: tc || 'var(--tx)' });
+    const rings = [ring(d.sleep / 100, '#8FB3D9', d.sleep + '%', 'SONO', 'sleep'), ring(d.rec / 100, rc, d.rec + '%', 'RECUPERAÇÃO', 'recovery'), ring(strain / 21, '#1E9BF0', strain.toFixed(1), 'ESFORÇO', 'strain')];
+    const miniRings = rings.map((r) => ({ ...r, dash: (56.5 * parseFloat(r.dash) / C).toFixed(1) + ' 56.5' }));
+    const acts = d.acts.concat(extra);
+    const actRow = (a, i) => ({ ...a, upper: a.name.toUpperCase(), bg: a.sleep ? '#8FB3D9' : '#1E9BF0', open: a.sleep ? go('sleep') : modal('activity', { actIdx: i }) });
+    const activities = acts.map(actRow);
+    const workouts = acts.map(actRow).filter((a) => !a.sleep);
+
+    const dashDefs = {
+      hrv: ['VFC', d.hrv + ' ms', BH.AVG.hrv + '', BH.arrow(d.hrv, BH.AVG.hrv), 'hrv'],
+      perf: ['DESEMPENHO DO SONO', d.sleep + '%', BH.AVG.perf + '%', BH.arrow(d.sleep, BH.AVG.perf), 'perf'],
+      cons: ['CONSISTÊNCIA DO SONO', d.cons + '%', BH.AVG.cons + '%', BH.arrow(d.cons, BH.AVG.cons), 'cons'],
+      hours: ['HORAS DE SONO', BH.hm(d.asleep), BH.hm(BH.AVG.hours), BH.arrow(d.asleep, BH.AVG.hours), 'hours'],
+      rhr: ['FC EM REPOUSO', d.rhr + '', BH.AVG.rhr + '', BH.arrow(d.rhr, BH.AVG.rhr, true), 'rhr'],
+      vo2: ['VO₂ MÁX', d.vo2 + '', BH.AVG.vo2 + '', ['', '#8E98A6'], null],
+      steps: ['PASSOS', d.steps.toLocaleString('pt-BR'), BH.AVG.steps.toLocaleString('pt-BR'), BH.arrow(d.steps, BH.AVG.steps), 'steps'],
+      z13w: ['ZONAS 1–3 (SEMANA)', '2:09', '2:22', ['▼', '#F28A3D'], 'z13'],
+      z45w: ['ZONAS 4–5 (SEMANA)', '0:14', '0:05', ['▲', '#2BD47D'], 'z45'],
+      strw: ['TEMPO DE FORÇA', '3:05', '2:40', ['▲', '#2BD47D'], 'str'],
+      strain: ['ESFORÇO DO DIA', strain.toFixed(1), BH.AVG.strain + '', BH.arrow(strain, BH.AVG.strain), 'strain'],
+      kcal: ['CALORIAS', d.kcal.toLocaleString('pt-BR'), BH.AVG.kcal.toLocaleString('pt-BR'), BH.arrow(d.kcal, BH.AVG.kcal), 'kcal'],
+      rec: ['RECUPERAÇÃO', d.rec + '%', '62%', BH.arrow(d.rec, 62), 'rec'],
+      resto: ['SONO RESTAURADOR', BH.hm(d.deep + d.rem), BH.hm(BH.AVG.resto), BH.arrow(d.deep + d.rem, BH.AVG.resto), 'resto'],
+      eff: ['EFICIÊNCIA DO SONO', d.eff + '%', BH.AVG.eff + '%', BH.arrow(d.eff, BH.AVG.eff), 'eff'],
+      debt: ['DÍVIDA DE SONO', BH.hm(Math.max(0, d.need - d.asleep)), '0:32', ['', '#8E98A6'], 'hours']
+    };
+    const quick = S.dash.filter((k) => dashDefs[k]).map((k) => { const x = dashDefs[k]; return { name: x[0], value: x[1], avg: x[2], arrow: x[3][0], arrowColor: x[3][1], open: x[4] ? trendTo(x[4]) : () => {} }; });
+    const stressLbl = d.stress < 1.7 ? ['Baixo', '#2BD47D'] : d.stress < 2.5 ? ['Médio', '#2BD47D'] : ['Alto', '#F28A3D'];
+    let sp = ''; for (let i = 0; i <= 64; i++) { const v = 44 + 8 * Math.sin(i / 4 + S.day) + (i > 54 ? -(i - 54) * 2.6 * (d.stress / 2) : 0) + 4 * Math.cos(i * 1.7); sp += (i * 5) + ',' + Math.max(4, Math.min(56, v)).toFixed(1) + ' '; }
+    const planGoalsDef = [['a', 'Dormir 7h30 ou mais'], ['b', '75 min nas zonas 4–5 na semana'], ['c', '8.000 passos por dia'], ['d', 'Sem tela 1h antes de deitar']];
+    const planDone = planGoalsDef.filter((g) => S.plan[g[0]]).length;
+
+    // ---------- sono
+    const hoursPct = Math.round(d.asleep / d.need * 100);
+    const st3 = (v, good, ok, lower) => lower ? (v <= good ? '#2BD47D' : v <= ok ? '#C9D1DB' : '#F28A3D') : (v >= good ? '#2BD47D' : v >= ok ? '#C9D1DB' : '#F28A3D');
+    const sleepBars = [
+      { name: 'HORAS VS. NECESSIDADE', desc: INFO.hours[1], value: Math.min(100, hoursPct) + '%', statusColor: st3(hoursPct, 85, 70), open: trendTo('hours') },
+      { name: 'CONSISTÊNCIA DO SONO', desc: INFO.cons[1], value: d.cons + '%', statusColor: st3(d.cons, 80, 70), open: trendTo('cons') },
+      { name: 'EFICIÊNCIA DO SONO', desc: INFO.eff[1], value: d.eff + '%', statusColor: st3(d.eff, 90, 80), open: trendTo('eff') },
+      { name: 'ESTRESSE ALTO NO SONO', desc: INFO.hss[1], value: d.hss + '%', statusColor: st3(d.hss, 5, 15, true), open: trendTo('perf') }
+    ];
+    const sleepInsight = d.sleep >= 85 ? 'Seu sono está ótimo: você dormiu o que precisava, com horários regulares e pouco estresse durante a noite. Continue assim.' : d.sleep >= 70 ? 'Sono suficiente, mas dá para melhorar. Dormir mais perto do mesmo horário todos os dias é o ganho mais fácil agora.' : 'Seu corpo não teve o sono de que precisava. Priorize deitar mais cedo hoje: faltaram ' + BH.hm(d.need - d.asleep) + '.';
+    const inBed = d.asleep + d.awake;
+    const stageDefs = [['ACORDADO', d.awake, 2, 10, '#E3E8EE'], ['LEVE', d.light, 40, 55, '#8FB3D9'], ['PROFUNDO (SWS)', d.deep, 15, 22, '#E879F9'], ['REM', d.rem, 20, 26, '#9B6BFF']];
+    const stages = stageDefs.map((x) => { const p = Math.round(x[1] / inBed * 100); const tag = p < x[2] ? ['abaixo da faixa', '#F28A3D'] : p > x[3] ? ['acima da faixa', x[0] === 'ACORDADO' ? '#F28A3D' : '#8FB3D9'] : ['na faixa típica', '#2BD47D']; if (x[0] === 'ACORDADO' && p < x[2]) tag[1] = '#2BD47D'; return { name: x[0], pct: p + '%', time: BH.hm(x[1]), width: Math.min(100, p * 1.6) + '%', rangeLeft: (x[2] * 1.6) + '%', rangeWidth: ((x[3] - x[2]) * 1.6) + '%', color: x[4], ideal: x[2] + '–' + x[3] + '%', tag: tag[0], tagColor: tag[1] }; });
+    let nh = ''; for (let i = 0; i <= 80; i++) { const v = 30 + 26 * Math.exp(-i / 18) + 6 * Math.sin(i / 3 + S.day) + (i > 72 ? (i - 72) * 3 : 0) + (i % 17 === 0 ? 12 : 0); nh += (i * 4) + ',' + Math.min(95, Math.max(8, 100 - v - 10)).toFixed(1) + ' '; }
+    let ns = ''; for (let i = 0; i <= 80; i++) { const v = 12 + 4 * Math.sin(i / 2.5) + (i < 6 ? 30 - i * 4 : 0) + (i > 76 ? (i - 76) * 8 : 0) + (d.hss > 5 && i % 19 === 0 ? 25 : 0); ns += (i * 4) + ',' + (70 - Math.min(60, v)).toFixed(1) + ' '; }
+    const needBase = d.need - 68, needStrain = 36, needDebt = 32;
+    const needTot = Math.max(d.need, d.asleep);
+    const bedM = (BH.toMin(d.bed) - 1260 + 1440) % 1440;
+    const consDays = [['Sáb', '00:40', '08:50'], ['Dom', '01:20', '09:30'], ['Seg', '00:55', '08:40'], ['Ter', '00:30', '08:35'], [this.state.day === 0 ? 'Qua' : 'Ter', d.bed, d.wake]];
+    const cy = (t) => { const m = (BH.toMin(t) - 1260 + 1440) % 1440; return 8 + m / 780 * 104; };
+    const consBars = consDays.map((c, i) => ({ x: 40 + i * 56, y: cy(c[1]).toFixed(1), h: (cy(c[2]) - cy(c[1])).toFixed(1), fill: i === 4 ? '#8FB3D9' : '#4A5260', tx: 49 + i * 56, d: c[0] }));
+    const consBedLine = consDays.map((c, i) => (49 + i * 56) + ',' + (cy('00:30') + (i - 2) * 1.5).toFixed(1)).join(' ');
+    const consWakeLine = consDays.map((c, i) => (49 + i * 56) + ',' + (cy('08:40') + (2 - i) * 1.2).toFixed(1)).join(' ');
+    const effSegs = [40, 6, 30, 3, 55, 8, 70, 12, 45, 9, 60].map((f) => ({ f }));
+    const wakeTicks = Array.from({ length: Math.min(12, d.wakes) }, (_, i) => ({ left: ((i * 37 + 11) % 97) + '%' }));
+    const hssMin = Math.round(d.asleep * d.hss / 100), medMin = Math.round(d.asleep * (0.02 + d.hss / 300));
+    const stressLevels = [['ALTO', hssMin, '#F28A3D'], ['MÉDIO', medMin, '#F2C230'], ['BAIXO', d.asleep - hssMin - medMin, '#2BD47D']].map((l) => ({ name: l[0], time: BH.hm(l[1]), pct: Math.round(l[1] / d.asleep * 100) + '%', c: l[2] }));
+    const restoArr = BH.arrow(d.deep + d.rem, BH.AVG.resto);
+
+    // ---------- recuperação / esforço
+    const rm = (name, v, avg, unit, lower, key, digits) => { const a = BH.arrow(v, avg, lower); return { name, value: (digits ? v.toFixed(1) : v) + (unit ? ' ' + unit : ''), avg: (digits ? avg.toFixed(1) : avg) + '', arrow: a[0], arrowColor: a[1], open: trendTo(key) }; };
+    const recMetricsRaw = [rm('VARIABILIDADE CARDÍACA', d.hrv, BH.AVG.hrv, 'ms', false, 'hrv'), rm('FC EM REPOUSO', d.rhr, BH.AVG.rhr, 'bpm', true, 'rhr'), rm('FREQUÊNCIA RESPIRATÓRIA', d.resp, BH.AVG.resp, 'rpm', true, 'resp', 1), rm('DESEMPENHO DO SONO', d.sleep, BH.AVG.perf, '%', false, 'perf')];
+    const recMetrics = recMetricsRaw.map((m, i) => ({ ...m, desc: ['Mais alta = mais recuperado', 'Mais baixa = mais recuperado', 'Estável é o normal', 'A nota geral da noite'][i] }));
+    const recInsight = 'Sua FC em repouso (' + d.rhr + ' bpm) está ' + (d.rhr <= 62 && d.rhr >= 58 ? 'dentro da sua faixa típica de 58 a 62 bpm' : d.rhr < 58 ? 'abaixo da sua faixa típica, um bom sinal' : 'acima da sua faixa típica de 58 a 62 bpm') + ', e isso pesou na recuperação ' + (d.rec >= 67 ? 'verde' : d.rec >= 34 ? 'amarela' : 'vermelha') + '. ' + (d.rec >= 67 ? 'Bom dia para buscar um treino forte.' : d.rec >= 34 ? 'Bom dia para se manter ativo sem exagerar.' : 'Hoje o foco é descansar.');
+    const strainRowsRaw = [
+      { name: 'FC ZONAS 1–3', value: BH.hm(d.z13), avg: BH.hm(BH.AVG.z13), arrow: BH.arrow(d.z13, BH.AVG.z13)[0], arrowColor: BH.arrow(d.z13, BH.AVG.z13)[1], open: trendTo('z13') },
+      { name: 'FC ZONAS 4–5', value: BH.hm(d.z45), avg: BH.hm(BH.AVG.z45), arrow: d.z45 ? '▲' : '', arrowColor: '#2BD47D', open: trendTo('z45') },
+      { name: 'TEMPO DE FORÇA', value: BH.hm(d.str), avg: BH.hm(BH.AVG.str), arrow: BH.arrow(d.str, BH.AVG.str)[0], arrowColor: BH.arrow(d.str, BH.AVG.str)[1], open: trendTo('str') },
+      { name: 'PASSOS', value: d.steps.toLocaleString('pt-BR'), avg: BH.AVG.steps.toLocaleString('pt-BR'), arrow: BH.arrow(d.steps, BH.AVG.steps)[0], arrowColor: BH.arrow(d.steps, BH.AVG.steps)[1], open: trendTo('steps') }
+    ];
+    const strainRows = strainRowsRaw.map((m, i) => ({ ...m, desc: ['Intensidade leve a moderada', 'Intensidade alta', 'Musculação e afins', 'Pulseira + celular'][i] }));
+    const strainInsight = (d.rec >= 67 ? 'Sua recuperação permite um dia puxado.' : d.rec >= 34 ? 'Seu corpo aguenta um esforço moderado hoje.' : 'Seu corpo pede um dia leve.') + ' Para equilibrar treino e recuperação, mire em um esforço do dia entre ' + (opt[0] === 0 ? '0' : opt[0]) + ' e ' + opt[1] + '. Você está em ' + strain.toFixed(1) + '.';
+    const tickA = (opt[0] + opt[1]) / 2 / 21;
+
+    // ---------- tendência
+    const T = S.trend, M = METRICS[T.key];
+    const tv = this.series(T.key, T.range, T.off), n = tv.length;
+    const tot = tv.map((v) => Array.isArray(v) ? v.reduce((a, b) => a + b, 0) : v);
+    const avg = tot.reduce((a, b) => a + b, 0) / n;
+    const prior = avg * (1 - 0.06 * Math.sin(T.key.length + T.off + (T.range === 'w' ? 1 : T.range === 'm' ? 2 : 3)));
+    const fmt = M.fmt || ((v) => M.digits ? v.toFixed(1) : Math.round(v));
+    const pctD = Math.round((avg - prior) / prior * 100);
+    const better = M.lower ? pctD < 0 : pctD > 0;
+    const per = T.range === 'w' ? 'semana' : T.range === 'm' ? 'mês' : '6 meses';
+    const tc = BH.chart(tv, { kind: M.kind === 'line' ? 'line' : 'bar', color: M.color, colors: M.colors, colorFn: M.colorFn, band: M.band, fmt: M.fmt || (M.digits ? (v) => v.toFixed(1) : null), labels: this.labels(T.range, T.off, n, M.weekly), w: 320, h: 190, top: 14, bottom: 18, left: 30 });
+    const gridVals = [0.2, 0.45, 0.7, 0.95].map((f) => tc.lo + (tc.hi - tc.lo) * f);
+    const rng = (() => {
+      if (T.range === 'w') { const a = BH.dateOf(T.off * 7 + 6), b = BH.dateOf(T.off * 7); return a.getDate() + ' ' + BH.MONTHS[a.getMonth()] + ' – ' + b.getDate() + ' ' + BH.MONTHS[b.getMonth()]; }
+      if (T.range === 'm') { const a = BH.dateOf(T.off * 30 + 29), b = BH.dateOf(T.off * 30); return a.getDate() + ' ' + BH.MONTHS[a.getMonth()] + ' – ' + b.getDate() + ' ' + BH.MONTHS[b.getMonth()]; }
+      const b = new Date(BH.TODAY); b.setMonth(b.getMonth() - T.off * 6); const a = new Date(b); a.setMonth(a.getMonth() - 5); return BH.MONTHS[a.getMonth()] + ' – ' + BH.MONTHS[b.getMonth()];
+    })();
+    let breakdown = [];
+    if (M.breakdown) { const cnt = [0, 0, 0]; tot.forEach((v) => { const k = v >= M.breakdown[0][0] ? 0 : v >= M.breakdown[1][0] ? 1 : 2; cnt[k]++; }); breakdown = M.breakdown.map((b, i) => ({ n: cnt[i] + (n === 6 ? ' meses' : 'x'), t: b[1], c: ['#2BD47D', '#C9D1DB', '#F28A3D'][i], f: Math.max(cnt[i], 0.0001) })); }
+    const groupKeys = Object.keys(METRICS).filter((k) => METRICS[k].group === M.group);
+    const trend = {
+      avgLabel: M.weekly ? 'MÉDIA SEMANAL' : 'MÉDIA', avgText: M.weekly && T.range !== 'w' ? fmt(avg / 7 * 7) : fmt(avg), unit: M.fmt ? '' : M.unit,
+      deltaText: (pctD >= 0 ? '▲ ' : '▼ ') + Math.abs(pctD) + '% vs. ' + (T.range === 'w' ? 'semana anterior' : T.range === 'm' ? 'mês anterior' : '6 meses anteriores'),
+      deltaBg: Math.abs(pctD) < 1 ? '#232B36' : better ? '#123524' : '#3A2A14', deltaFg: Math.abs(pctD) < 1 ? '#C9D1DB' : better ? '#7DEBB0' : '#F7C27A',
+      rangeText: rng,
+      explain: 'Na média, ' + M.explain + ' nest' + (T.range === 'm' ? 'e ' : 'a ') + per + ' (' + fmt(avg) + (M.fmt ? '' : ' ' + M.unit) + ') ficou ' + (Math.abs(pctD) < 1 ? 'igual à' : pctD > 0 ? 'acima da' : 'abaixo da') + ' média do período anterior (' + fmt(prior) + (M.fmt ? '' : ' ' + M.unit) + ').' + (M.band ? ' Sua faixa típica é de ' + M.band[0] + ' a ' + M.band[1] + ' ' + M.unit + '.' : ''),
+      color: M.color || '#8FB3D9', points: tc.points, dots: tc.dots, bars: tc.bars, xl: tc.xl,
+      hasBand: !!M.band, bandY: M.band ? tc.y(M.band[1]).toFixed(1) : 0, bandH: M.band ? (tc.y(M.band[0]) - tc.y(M.band[1])).toFixed(1) : 0,
+      avgY: tc.y(avg).toFixed(1), avgTagY: (tc.y(avg) - 7).toFixed(1), avgTextY: (tc.y(avg) + 3).toFixed(1),
+      grid: gridVals.map((v) => ({ y: tc.y(v).toFixed(1), ty: (tc.y(v) + 3).toFixed(1), t: M.fmt ? fmt(v) : (M.digits ? v.toFixed(1) : Math.round(v)) })),
+      chartLabel: M.name + ', ' + per,
+      hasBreakdown: breakdown.length > 0, breakdownTitle: M.name + ' · DETALHAMENTO', breakdown,
+      what: (INFO[T.key] || INFO.perf)[1], good: (INFO[T.key] || INFO.perf)[3],
+      note: M.weekly ? 'O tempo em zona vem das atividades registradas.' : (T.key === 'steps' ? 'Os passos vêm da pulseira e do celular.' : 'A média não inclui o dia de hoje.')
+    };
+
+    // ---------- diário
+    const jDate = BH.dateOf(6 - S.jday);
+    const groupTitle = { day: 'DURANTE O DIA', night: 'À NOITE', status: 'ESTADO' };
+    const jItem = (h) => {
+      const key = S.jday + ':' + h[0], v = S.answers[key];
+      const set = (val) => () => this.setState({ answers: { ...S.answers, [key]: val } });
+      const fv = S.follow[key] !== undefined ? S.follow[key] : 3;
+      return { question: h[5], no: set(false), yes: set(true), noBg: v === false ? '#F5F7FA' : '#2A3340', noFg: v === false ? '#0B0F14' : '#8E98A6', yesBg: v === true ? '#1E9BF0' : '#2A3340', yesFg: v === true ? '#0B0F14' : '#8E98A6',
+        hasFollow: h[0] === 'supl' && v === true, followQ: 'Quando você tomou por último?', followVal: fv, followText: fv === 0 ? 'agora há pouco' : 'há ' + fv + ' h', onFollow: (e) => this.setState({ follow: { ...S.follow, [key]: +e.target.value } }) };
+    };
+    const journalGroups = ['day', 'night', 'status'].map((g) => ({ title: groupTitle[g], items: HABITS.filter((h) => h[4] === g && S.habits[h[0]]).map(jItem) })).filter((g) => g.items.length);
+    const cats = ['TODOS', 'REMÉDIOS', 'SAÚDE E SINTOMAS', 'ESTILO DE VIDA', 'BEM-ESTAR MENTAL', 'NUTRIÇÃO'];
+    const q = S.habitQuery.trim().toLowerCase();
+    const habitList = HABITS.filter((h) => (S.habitCat === 'TODOS' || h[3] === S.habitCat) && (!q || h[1].toLowerCase().includes(q))).sort((a, b) => a[1].localeCompare(b[1], 'pt')).map((h) => { const on = !!S.habits[h[0]]; return { name: h[1], desc: h[2], on, toggle: () => this.setState({ habits: { ...S.habits, [h[0]]: !on } }), border: on ? '#1E9BF0' : '#5A6574', bg: on ? '#1E9BF0' : 'transparent', mark: on ? '✓' : '' }; });
+
+    // ---------- atividade
+    const A0 = acts[S.actIdx] && !acts[S.actIdx].sleep ? acts[S.actIdx] : (acts.find((a) => !a.sleep) || BH.DAYS[0].acts[1]);
+    const zt = A0.zones.reduce((a, b) => a + b, 0) || 1;
+    const bpm = ['< 98', '98–116', '117–136', '137–155', '156–175', '176+'];
+    let al = '', aa = '0,118 '; for (let i = 0; i <= 64; i++) { const v = A0.hr + (A0.hrMax - A0.hr) * Math.sin(i / 64 * Math.PI) * 0.7 + 7 * Math.sin(i * 0.9) + 4 * Math.cos(i * 2.3); const y = (118 - (v - 60) / 150 * 108).toFixed(1); al += (i * 5) + ',' + y + ' '; aa += (i * 5) + ',' + y + ' '; } aa += '320,118';
+    const statArr = (v, a, lower) => { const r = BH.arrow(v, a, lower); return [r[0], r[1]]; };
+    const act = {
+      value: A0.value, vs: '▲ ' + (parseFloat(A0.value) * 0.94).toFixed(1), vsColor: '#2BD47D', steps: (A0.steps || 0).toLocaleString('pt-BR'),
+      cardio: A0.cardio + '%', strength: (100 - A0.cardio) + '%', line: al, area: aa, startT: A0.start, endT: A0.end, durFull: BH.hm(A0.dur) + ':00',
+      zones: A0.zones.map((m, i) => ({ name: 'ZONA ' + (5 - i <= 5 ? 5 - i : 0), bpm: bpm[5 - i] + ' bpm', pct: Math.round(A0.zones[5 - i] / zt * 100) + '%', t: BH.hm(A0.zones[5 - i]) + ':00', w: Math.round(A0.zones[5 - i] / zt * 100) + '%', c: BH.Z[5 - i] })).map((z, i) => ({ ...z, name: 'ZONA ' + (5 - i) })),
+      stats: [['FC MÉDIA', A0.hr, A0.hr - 4], ['FC MÁXIMA', A0.hrMax, A0.hrMax - 6], ['CALORIAS', A0.kcal, Math.round(A0.kcal * 0.9)], ['DURAÇÃO', A0.dur, A0.dur - 5]].map((x) => { const r = statArr(x[1], x[2]); return { t: x[0], v: x[0] === 'DURAÇÃO' ? BH.hm(x[1]) : x[1], d: r[0] + ' ' + (x[0] === 'DURAÇÃO' ? BH.hm(x[2]) : x[2]), c: r[1] }; }),
+      coach: A0.name === 'Corrida' ? 'Esses 11 minutos de corrida foram, na prática, um bloco de tiros: quase metade do tempo nas zonas 4–5. Ótimo estímulo, mas some ao esforço do dia.' : A0.name === 'Musculação' ? 'Boa sessão de força: 65% do esforço veio da parte muscular. Registrar as séries deixaria a estimativa mais precisa.' : A0.name === 'Futebol' ? 'Jogo intenso: 23 minutos nas zonas 4–5. Dê prioridade ao sono hoje para recuperar.' : 'Atividade leve que soma passos sem pesar na recuperação. Bom para dias amarelos.'
+    };
+
+    // ---------- adicionar / ao vivo
+    const AD = S.add;
+    const aq = AD.query.trim().toLowerCase();
+    const addList = ACTIVITY_TYPES.filter((t) => (AD.cat === 'TODAS' || t[2] === AD.cat) && (!aq || t[0].toLowerCase().includes(aq))).map((t) => ({ upper: t[0].toUpperCase(), icon: t[1], pick: () => this.setState({ add: { ...AD, step: 'details', type: t[0] } }) }));
+    const typeInfo = ACTIVITY_TYPES.find((t) => t[0] === AD.type) || ACTIVITY_TYPES[0];
+    let durAdd = BH.toMin(AD.end) - BH.toMin(AD.start); if (durAdd <= 0) durAdd += 1440;
+    const addStrain = Math.min(21, Math.round(durAdd * typeInfo[3] * 10) / 10);
+    const L = S.live, lInt = (ACTIVITY_TYPES.find((t) => t[0] === L.type) || ACTIVITY_TYPES[2])[3];
+    const lz = L.secs ? BH.zoneOf(L.hr) : -1, liveStrain = Math.min(21, L.secs / 60 * lInt);
+    const pushAct = (a) => { const ex = { ...S.extra }; ex[S.day] = (ex[S.day] || []).concat([a]); return ex; };
+
+    // ---------- saúde
+    const dots = []; for (let i = 0; i < 80; i++) { const ang = i * 4.5 + (i % 2) * 2, r = 96 + (i % 5) * 4; dots.push({ s: (i % 4 === 0 ? 5 : 3) + 'px', o: (0.3 + 0.7 * Math.abs(Math.sin(i * 0.9))).toFixed(2), t: 'rotate(' + ang + 'deg) translateY(-' + r + 'px)' }); }
+    const paceTicks = Array.from({ length: 60 }, (_, i) => ({ h: (i % 5 === 0 ? 22 : 14) + 'px', c: Math.abs(i - 14) <= 2 ? '#F5F7FA' : '#3A4350' }));
+    const hrow = (name, value, range, ok, dv, unit, lower, lo, hi, v) => { const a = BH.arrow(v, v - dv, lower); return { name, value, range, dot: ok ? '#2BD47D' : '#F2C230', delta: (dv === 0 ? '= média' : (dv > 0 ? '+' : '−') + Math.abs(dv).toString().replace('.', ',') + ' ' + unit + ' vs. média'), deltaColor: dv === 0 ? '#8E98A6' : a[1], bandLeft: '25%', bandWidth: '50%', marker: Math.max(2, Math.min(96, 25 + (v - lo) / (hi - lo) * 50)) + '%', open: () => {} }; };
+    const healthRows = [
+      hrow('FC em repouso', d.rhr + ' bpm', 'Faixa típica: 58–62 bpm', d.rhr >= 56 && d.rhr <= 64, d.rhr - BH.AVG.rhr, 'bpm', true, 58, 62, d.rhr),
+      hrow('VFC', d.hrv + ' ms', 'Faixa típica: 40–48 ms', d.hrv >= 38 && d.hrv <= 52, d.hrv - BH.AVG.hrv, 'ms', false, 40, 48, d.hrv),
+      hrow('SpO₂', d.spo2 + '%', 'Faixa típica: 95–99%', d.spo2 >= 95, d.spo2 - BH.AVG.spo2, '%', false, 95, 99, d.spo2),
+      hrow('Temperatura da pele', (d.temp >= 0 ? '+' : '−') + Math.abs(d.temp).toFixed(1).replace('.', ',') + ' °C', 'Faixa típica: −0,5 a +0,5 °C', Math.abs(d.temp) <= 0.5, Math.round(d.temp * 10) / 10, '°C', true, -0.5, 0.5, d.temp),
+      hrow('Frequência respiratória', d.resp.toFixed(1).replace('.', ',') + ' rpm', 'Faixa típica: 15,2–16,2 rpm', d.resp >= 14.7 && d.resp <= 16.7, Math.round((d.resp - BH.AVG.resp) * 10) / 10, 'rpm', true, 15.2, 16.2, d.resp)
+    ];
+    const monitorRows = healthRows.map((h, i) => ({ ...h, open: trendTo(['rhr', 'hrv', 'resp', 'resp', 'resp'][i]) }));
+    const monitorIn = healthRows.filter((h) => h.dot === '#2BD47D').length;
+    const lf = (name, years, why) => { const w = Math.min(48, Math.abs(years) / 2 * 48); return { name, why, years: (years > 0 ? '+' : '−') + Math.abs(years).toFixed(1).replace('.', ',') + ' anos', c: years < 0 ? '#2BD47D' : '#F28A3D', left: years < 0 ? (50 - w) + '%' : '50%', width: w + '%' }; };
+    const spanAge = (23.1 + S.spanOff * 0.2).toFixed(1);
+    const sw0 = BH.dateOf(S.spanOff * 7 + 6), sw1 = BH.dateOf(S.spanOff * 7);
+
+    // ---------- comida
+    const FD = (S.food[S.day] || []).slice().sort((a, b) => a.time.localeCompare(b.time));
+    const all = FD.reduce((a, m) => a.concat(m.items), []);
+    const sum = (k) => all.reduce((a, x) => a + x[k], 0);
+    const eaten = sum('kcal'), goal = S.foodGoal, left = goal - eaten;
+    const tgt = { c: Math.round(goal * 0.6 / 4), p: Math.round(goal * 0.2 / 4), f: Math.round(goal * 0.2 / 9) };
+    const burned = Math.round(d.kcal + extra.reduce((a, x) => a + (x.kcal || 0), 0));
+    const mdash = (got, t) => (182.2 * Math.min(1, got / t)).toFixed(1) + ' 182.2';
+    const fMacros = [['Carboidratos', 'c', '#3FA9F5', '#132A3D'], ['Proteína', 'p', '#9B6BFF', '#261C3D'], ['Gorduras', 'f', '#F2A93B', '#3A2A12']].map((m) => ({ name: m[0], c: m[2], track: m[3], got: sum(m[1]) + 'g', target: tgt[m[1]] + 'g', pct: Math.round(sum(m[1]) / tgt[m[1]] * 100) + '%', dash: mdash(sum(m[1]), tgt[m[1]]) }));
+    const loggedMeals = FD.length;
+    const clockNow = nowHM(), nowMin = BH.toMin(clockNow);
+    const expected = Math.max(0, Math.min(1, (nowMin - 420) / (21 * 60 - 420)));
+    const lastMeal = FD.length ? FD[FD.length - 1].time : null, sinceLast = lastMeal ? nowMin - BH.toMin(lastMeal) : null;
+    const pPct = sum('p') / tgt.p, kPct = eaten / goal;
+    const fAnalysis = !eaten ? 'Você ainda não registrou nada ' + (S.day === 0 ? 'hoje' : 'neste dia') + '. Comece pela próxima refeição: com os registros dá para ver se a proteína e as calorias estão batendo com o seu esforço.'
+      : 'Você consumiu ' + eaten + ' kcal (' + Math.round(kPct * 100) + '% da meta) e ' + sum('p') + ' g de proteína de ' + tgt.p + ' g. '
+        + (pPct < kPct - 0.1 ? 'A proteína está ficando para trás: inclua uma fonte na próxima refeição, como ovos, frango ou iogurte.' : sum('f') > tgt.f ? 'As gorduras já passaram da meta; prefira preparos grelhados no resto do dia.' : kPct > 1.05 ? 'Você passou da meta de calorias. Tudo bem em dia de esforço alto; em dia leve, segure no jantar.' : 'Distribuição equilibrada até agora.')
+        + (S.day === 0 && nowMin >= 420 ? ' São ' + clockNow + ' no seu celular: até esta hora o esperado seria cerca de ' + Math.round(expected * 100) + '% da meta, e você está em ' + Math.round(kPct * 100) + '%' + (kPct < expected - 0.15 ? ', abaixo do ritmo.' : kPct > expected + 0.15 ? ', acima do ritmo.' : ', no ritmo.') + (sinceLast !== null && sinceLast >= 240 ? ' Faz ' + BH.hm(sinceLast).replace(':', 'h') + ' desde a última refeição.' : '') : '')
+        + (strain >= 14 && kPct < 0.7 ? ' Seu esforço hoje está alto (' + strain.toFixed(1) + '): capriche nos carboidratos para recuperar.' : '');
+    const parsed = parseClaude(S.foodDraft);
+    const known = parsed.filter((x) => !x.unknown);
+    const pT = known.reduce((a, x) => ({ kcal: a.kcal + x.kcal, c: a.c + x.c, p: a.p + x.p, f: a.f + x.f }), { kcal: 0, c: 0, p: 0, f: 0 });
+    const setDayFood = (list) => this.setState({ food: { ...S.food, [S.day]: list.filter((m) => m.items.length) } });
+    const openLog = (time) => () => this.setState({ modal: 'food', foodTime: time || nowHM(), foodDraft: '', copied: false });
+    const fRingF = Math.min(1, eaten / goal);
+
+    // ---------- coach
+    const greet = 'Oi! Você dormiu ' + BH.hm(d.asleep) + (d.asleep >= d.need ? ' e zerou a dívida de sono.' : ', abaixo da sua necessidade.') + ' Recuperação em ' + d.rec + '%. Vai treinar hoje ou prefere descansar?';
+    const chat = [{ me: false, text: greet }].concat(S.chat).map((c) => ({ text: c.text, align: c.me ? 'flex-end' : 'flex-start', bg: c.me ? '#1E9BF0' : 'transparent', fg: c.me ? '#0B0F14' : '#F5F7FA', radius: c.me ? '16px 16px 4px 16px' : '0' }));
+
+    const tabDefs = [['home', 'Início', 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'], ['food', 'Comida', 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2.5 2-2.5 7 0 9v9'], ['health', 'Saúde', 'M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z'], ['more', 'Mais', 'M4 6h16M4 12h16M4 18h16']];
+    const homeLike = ['home', 'sleep', 'recovery', 'strain', 'journal', 'trend', 'stress', 'monitor', 'insights'].includes(s);
+    const titles = { plus: 'O QUE VOCÊ QUER FAZER?', activity: (A0.name || '').toUpperCase() + ' · ' + A0.start + ' – ' + A0.end, add: AD.step === 'pick' ? 'ESCOLHER ATIVIDADE' : 'ADICIONAR ATIVIDADE', live: 'INICIAR ATIVIDADE', alarm: 'DESPERTADOR', dash: 'PERSONALIZAR PAINEL', habits: 'ESCOLHER HÁBITOS', success: '', food: 'COLAR DO CLAUDE', foodGoal: 'META DE CALORIAS', info: (INFO[S.infoKey] || INFO.perf)[0].toUpperCase() };
+    const allDash = Object.keys(dashDefs);
+
+    return {
+      isHome: s === 'home', isSleep: s === 'sleep', isRecovery: s === 'recovery', isStrain: s === 'strain', isTrend: s === 'trend', isStress: s === 'stress', isMonitor: s === 'monitor',
+      isJournal: s === 'journal', isInsights: s === 'insights', isHealth: s === 'health', isHealthspan: s === 'healthspan', isMore: s === 'more',
+      goHome: go('home'), goHealth: go('health'), goJournal: go('journal'), goStress: go('stress'), goMonitor: go('monitor'), goInsights: go('insights'), goHealthspan: go('healthspan'),
+      onScroll: (e) => { const sc = s === 'home' && e.target.scrollTop > 200; if (sc !== S.scrolled) this.setState({ scrolled: sc }); },
+      showMini: s === 'home' && S.scrolled, miniRings,
+      streak: d.streak, dayLabel: this.dayName(S.day), dayLabelLower: S.day === 0 ? 'hoje' : this.dayName(S.day).toLowerCase(),
+      prevDay: () => this.setState({ day: Math.min(2, S.day + 1) }), nextDay: () => this.setState({ day: Math.max(0, S.day - 1) }),
+      prevColor: S.day < 2 ? '#C9D1DB' : '#3A4350', nextColor: S.day > 0 ? '#C9D1DB' : '#3A4350',
+      rings, monitorColor: monitorIn === 5 ? '#2BD47D' : '#F2C230', monitorLabel: monitorIn === 5 ? 'Na faixa' : 'Atenção', monitorCount: monitorIn + '/5 métricas',
+      stressValue: d.stress.toFixed(1), stressLabel: stressLbl[0], stressLabelUpper: stressLbl[0].toUpperCase(), stressColor: stressLbl[1], stressPts: sp,
+      actsTitle: S.day === 0 ? 'ATIVIDADES DE HOJE' : 'ATIVIDADES', activities, workouts,
+      bedtime: BH.clock(S.alarmMin - d.need), needText: BH.hm(d.need), alarmText: BH.clock(S.alarmMin),
+      alarmState: S.alarmOn ? 'ALARME LIGADO' : 'ALARME DESLIGADO', alarmStateColor: S.alarmOn ? '#2BD47D' : '#8E98A6', alarmTimeColor: S.alarmOn ? '#F5F7FA' : '#6B7685',
+      alarmMode: { exact: 'HORA EXATA', peak: 'NO SONO MAIS LEVE', need: 'AO COBRIR A NECESSIDADE' }[S.alarmMode],
+      weekDays: Array.from({ length: 7 }, (_, i) => ({ label: BH.WD[BH.dateOf(6 - i).getDay()], bg: i < 6 || S.journalSaved ? '#2BD47D' : '#2A3441' })),
+      togglePlan: () => this.setState({ planOpen: !S.planOpen }), planOpen: S.planOpen, planChevron: S.planOpen ? '︿' : '﹀', planDaysLeft: '5 dias restantes',
+      planPct: Math.round(planDone / 4 * 100) + '%', planGoals: planGoalsDef.map((g) => { const on = !!S.plan[g[0]]; return { name: g[1], done: on, toggle: () => this.setState({ plan: { ...S.plan, [g[0]]: !on } }), border: on ? '#2BD47D' : '#5A6574', bg: on ? '#2BD47D' : 'transparent', mark: on ? '✓' : '' }; }),
+      quick,
+
+      bigSleepDash: dash(d.sleep / 100, CB), sleepPct: d.sleep + '%', sleepBars, sleepInsight,
+      inBedText: BH.hm(inBed), bedStart: d.bed, bedEnd: d.wake, nightHr: nh, stages,
+      restoText: BH.hm(d.deep + d.rem), restoArrow: restoArr[0], restoArrowColor: restoArr[1], restoAvg: BH.hm(BH.AVG.resto),
+      openTrendHours: trendTo('hours'), openTrendCons: trendTo('cons'),
+      hoursPct: Math.min(100, hoursPct) + '%', hoursArrow: BH.arrow(hoursPct, 91)[0], hoursArrowColor: BH.arrow(hoursPct, 91)[1],
+      asleepText: BH.hm(d.asleep), asleepWidth: Math.min(100, d.asleep / needTot * 100).toFixed(1) + '%',
+      needBaseW: (needBase / needTot * 100).toFixed(1) + '%', needStrainW: (needStrain / needTot * 100).toFixed(1) + '%', needDebtW: (needDebt / needTot * 100).toFixed(1) + '%',
+      need: [{ name: 'Mínimo saudável', value: BH.hm(needBase), c: '#3A4350' }, { name: 'Esforço recente', value: '+' + BH.hm(needStrain), c: '#4C8DFF' }, { name: 'Dívida de sono', value: '+' + BH.hm(needDebt), c: '#E3E8EE' }],
+      consPct: d.cons + '%', consBars, consBedLine, consWakeLine,
+      effPct: d.eff + '%', effSegs, awakeText: BH.hm(d.awake), wakeTicks, wakeEvents: d.wakes,
+      hssPct: d.hss + '%', nightStress: ns, stressLevels,
+      sleepCards: [this.card('perf'), this.card('resto', 'SONO RESTAURADOR (HORAS)'), this.card('cons'), this.card('hours', 'TEMPO NA CAMA')],
+
+      recColor: rc, bigRecDash: dash(d.rec / 100, CB), recPct: d.rec + '%', recMetrics, recInsight,
+      insights: [{ text: '▲ Sem tela à noite +9%', bg: '#123524', fg: '#7DEBB0' }, { text: '▲ Treino cedo +4%', bg: '#123524', fg: '#7DEBB0' }, { text: '▼ Cafeína tarde −7%', bg: '#3A2A14', fg: '#F7C27A' }, { text: '▼ Álcool −12%', bg: '#3A2A14', fg: '#F7C27A' }],
+      recCards: [this.card('rec'), this.card('hrv', 'VARIABILIDADE CARDÍACA'), this.card('rhr'), this.card('resp'), this.card('perf')],
+
+      bigStrainDash: dash(strain / 21, CB), optTick: (CB * tickA).toFixed(1) + ' 0 0.01 ' + CB, strainValue: strain.toFixed(1), strainRows, strainInsight,
+      strainCards: [this.card('strain'), this.card('z13', 'FC ZONAS 1–3'), this.card('kcal'), this.card('str'), this.card('steps')],
+
+      trend, trendBack: () => this.setState({ screen: T.from || 'home' }),
+      trendChips: groupKeys.map((k) => ({ name: METRICS[k].name, pick: () => this.setState({ trend: { ...T, key: k, off: 0 } }), bg: k === T.key ? '#F5F7FA' : '#151B23', fg: k === T.key ? '#0B0F14' : '#C9D1DB', border: k === T.key ? '#F5F7FA' : '#232B36' })),
+      rangeTabs: [['w', 'S'], ['m', 'M'], ['6m', '6M']].map((r) => ({ name: r[1], pick: () => this.setState({ trend: { ...T, range: r[0], off: 0 } }), bg: T.range === r[0] ? '#3A4350' : 'transparent', fg: T.range === r[0] ? '#F5F7FA' : '#8E98A6' })),
+      trendPrev: () => this.setState({ trend: { ...T, off: T.off + 1 } }), trendNext: () => this.setState({ trend: { ...T, off: Math.max(0, T.off - 1) } }), trendNextColor: T.off > 0 ? '#C9D1DB' : '#3A4350',
+
+      stressDayPts: Array.from({ length: 58 }, (_, i) => { const v = 1.1 + 0.4 * Math.sin(i / 3) + (i > 30 ? 0.3 : 0) + (i > 50 ? (i - 50) * 0.12 : 0) + 0.15 * Math.cos(i * 1.9); return (i * 5.5).toFixed(1) + ',' + (150 - Math.min(3, v) / 3 * 140).toFixed(1); }).join(' '),
+      stressSplit: [['BAIXO', '9:12', '#7DEBB0'], ['MÉDIO', '4:31', '#F7D772'], ['ALTO', '0:22', '#FF9B9B']].map((x) => ({ name: x[0], time: x[1], c: x[2] })),
+      stressPeaks: [['09:12', 'Trânsito', '2.4', '#F2C230'], ['11:35', 'Corrida', 'treino', '#8E98A6'], ['14:20', 'Reunião', '2.8', '#F28A3D']].map((x) => ({ t: x[0], why: x[1], v: x[2], c: x[3] })),
+      breathing: S.breathing, notBreathing: !S.breathing, breathLabel: S.breathing ? 'PARAR' : 'COMEÇAR RESPIRAÇÃO', toggleBreath: () => this.setState({ breathing: !S.breathing }),
+      monitorRows,
+
+      openHabits: modal('habits'), journalQuestion: (S.jday === 6 ? 'O que aconteceu hoje, ' : 'O que aconteceu em ') + jDate.getDate() + ' de ' + ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][jDate.getMonth()] + '?',
+      journalDays: Array.from({ length: 7 }, (_, i) => { const dt = BH.dateOf(6 - i); return { label: BH.WD[dt.getDay()].slice(0, 3), num: dt.getDate(), aria: dt.getDate() + ' de dezembro', pick: () => this.setState({ jday: i }), bg: i < 6 || S.journalSaved ? '#2BD47D' : '#3A4350', cardBg: i === S.jday ? '#00000055' : 'transparent' }; }),
+      journalGroups, note: S.note, onNote: (e) => this.setState({ note: e.target.value }),
+      saveJournal: () => this.setState({ journalSaved: true, modal: 'success', successText: 'Seu diário foi salvo.' }),
+      impacts: [lf('Tela antes de dormir', 1.8, 'Recuperação 9% menor nas manhãs seguintes (18 dias marcados).'), lf('Álcool', 2.0, 'Recuperação 12% menor no dia seguinte (6 dias).'), lf('Cafeína depois das 14h', 1.4, 'Recuperação 7% menor; sono profundo 14 min mais curto.'), lf('Fita bucal', -0.6, 'Recuperação 3% maior (11 noites).'), lf('Trabalho remoto', -0.8, 'Recuperação 4% maior: menos estresse no fim do dia.'), lf('Suplementos', -0.2, 'Efeito pequeno até agora (24 dias).')].map((x) => ({ ...x, v: x.years.replace(' anos', ' p.p.').replace('+', '−').replace(/^−(?=[\d])/, (m) => m) })).map((x, i) => ({ ...x, v: ['−9%', '−12%', '−7%', '+3%', '+4%', '+1%'][i] })),
+
+      dots, paceTicks, healthRows, spanAge, spanYounger: (4.1 - S.spanOff * 0.2).toFixed(1).replace('.', ',') + ' anos mais jovem',
+      spanWeek: sw0.getDate() + ' ' + BH.MONTHS[sw0.getMonth()] + ' – ' + sw1.getDate() + ' ' + BH.MONTHS[sw1.getMonth()],
+      spanPrev: () => this.setState({ spanOff: S.spanOff + 1 }), spanNext: () => this.setState({ spanOff: Math.max(0, S.spanOff - 1) }), spanNextColor: S.spanOff > 0 ? '#C9D1DB' : '#3A4350',
+      spanInsight: S.spanOff === 0 ? 'Melhor marca até agora. Sua idade biológica caiu 0,2 ano nesta semana e o ritmo de envelhecimento está lento. Sono regular e mais tempo nas zonas 4–5 foram os maiores responsáveis.' : 'Semana estável: idade biológica de ' + spanAge + ' e ritmo de envelhecimento parecido com o da semana anterior.',
+      longevity: [lf('Sono', -1.6, 'Média de 8:02 por noite, acima da necessidade em 5 de 7 dias.'), lf('Zonas 4–5', -1.2, 'Tempo em alta intensidade acima da sua média semanal.'), lf('FC em repouso', -0.9, '57 bpm de média nas últimas 4 semanas.'), lf('Passos', -0.8, '8.526 por dia; 10.000 trariam mais ganho.'), lf('Consistência do sono', 0.3, 'Horários de deitar variam mais de 1 hora.'), lf('VFC', 0.5, 'Média de 44 ms, um pouco abaixo do esperado para a idade.')],
+      moreRows: [{ t: 'Perfil', v: '19 anos · masculino ›' }, { t: 'Pulseira', v: 'Amazfit Helio Strap · 85% ›' }, { t: 'Metas', v: '›' }, { t: 'Privacidade', v: 'Sem internet ›' }],
+
+      modalOpen: !!S.modal, modalTitle: titles[S.modal] || '', closeModal: () => { this.stopTimer(); this.setState({ modal: null, live: { ...S.live, running: false } }); },
+      mInfo: S.modal === 'info', infoT: (() => { const x = INFO[S.infoKey] || INFO.perf; return { what: x[1], how: x[2], good: x[3], diff: x[4], hasDiff: !!x[4] }; })(),
+      infoPerf: info('perf'), infoHours: info('hours'), infoCons: info('cons'), infoEff: info('eff'), infoHss: info('hss'), infoResto: info('resto'), infoRec: info('rec'), infoStrain: info('strain'), infoStress: info('stress'),
+      themeVars: (() => { const T0 = THEMES.find((t) => t.id === S.theme) || THEMES[0]; return Object.keys(T0.vars).filter((k) => k !== '--fonts-url').map((k) => k + ':' + T0.vars[k] + ';').join(''); })(),
+      fontsUrl: (THEMES.find((t) => t.id === S.theme) || THEMES[0]).vars['--fonts-url'],
+      themeName: (THEMES.find((t) => t.id === S.theme) || THEMES[0]).name,
+      themes: THEMES.map((t) => { const v = t.vars, on = t.id === S.theme; return { name: t.name, desc: t.desc, on, url: v['--fonts-url'], pick: () => this.setState({ theme: t.id }), bg: v['--bg'], card: v['--card'], card2: v['--card2'], line: v['--line'], tx: v['--tx'], mut: v['--mut'], accent: v['--accent'], font: v['--font'], num: v['--num'], border: on ? v['--accent'] : v['--line'], check: on ? '✓' : '' }; }),
+      syncText: S.syncing ? 'Buscando dados novos…' : 'Dados do Zepp de ' + S.syncAt + ' · atualizar', syncDot: S.syncing ? '#F2C230' : '#2BD47D',
+      syncNow: () => { if (S.syncing) return; this.setState({ syncing: true }); setTimeout(() => this.setState({ syncing: false, syncAt: nowHM() }), 1200); },
+      isFood: s === 'food', mFood: S.modal === 'food', mFoodGoal: S.modal === 'foodGoal',
+      fEaten: eaten, fGoal: goal, fLeft: Math.abs(left), fLeftLabel: left >= 0 ? 'Restante' : 'Acima da meta', fRingDash: (377 * fRingF).toFixed(1) + ' 377', fRingColor: left >= 0 ? '#2EC4B6' : '#F28A3D',
+      fBurned: burned.toLocaleString('pt-BR'), fBalance: (eaten - burned > 0 ? '+' : '−') + Math.abs(eaten - burned).toLocaleString('pt-BR') + ' kcal', fBalanceColor: eaten - burned > 0 ? '#F2A93B' : '#7DEBB0',
+      fMacros, fLoggedMeals: loggedMeals, fAnalysis,
+      thumbUp: () => this.setState({ thumb: S.thumb === 'up' ? null : 'up' }), thumbDown: () => this.setState({ thumb: S.thumb === 'down' ? null : 'down' }),
+      thumbUpOn: S.thumb === 'up', thumbDownOn: S.thumb === 'down', thumbUpBg: S.thumb === 'up' ? '#1E3A63' : '#1A212B', thumbDownBg: S.thumb === 'down' ? '#3A2424' : '#1A212B',
+      fMeals: FD.map((m) => { const k = m.items.reduce((a, x) => a + x.kcal, 0); return { name: m.time, period: periodOf(m.time), sub: k + ' kcal · ' + m.items.length + (m.items.length > 1 ? ' itens' : ' item'), add: openLog(m.time), items: m.items.map((x, i) => ({ ...x, remove: () => setDayFood(FD.map((e) => e === m ? { ...e, items: e.items.filter((_, j) => j !== i) } : e)) })) }; }), fNoMeals: FD.length === 0,
+      openFoodLog: openLog(), openFoodGoal: modal('foodGoal'),
+      fGoalMinus: () => this.setState({ foodGoal: Math.max(1200, S.foodGoal - 100) }), fGoalPlus: () => this.setState({ foodGoal: Math.min(5000, S.foodGoal + 100) }),
+      fTime: S.foodTime, onFoodTime: (e) => this.setState({ foodTime: e.target.value || S.foodTime }), fNowText: clockNow, fUseNow: () => this.setState({ foodTime: nowHM() }), fIsNow: S.foodTime === clockNow,
+      fDraft: S.foodDraft, onFoodDraft: (e) => this.setState({ foodDraft: e.target.value }),
+      fCopyLabel: S.copied ? '✓ INSTRUÇÕES COPIADAS' : 'COPIAR INSTRUÇÕES PARA O CLAUDE',
+      fCopyPrompt: () => { try { navigator.clipboard.writeText(CLAUDE_PROMPT); } catch (e) {} this.setState({ copied: true }); },
+      fSample: () => this.setState({ foodDraft: SAMPLE_REPLY }),
+      fHasParsed: parsed.length > 0, fParsed: parsed.map((x) => ({ name: x.name, qty: x.qty, macros: x.unknown ? 'confira o formato da linha' : 'P ' + x.p + ' g · C ' + x.c + ' g · G ' + x.f + ' g', kcal: x.unknown ? '—' : x.kcal + ' kcal', color: x.unknown ? '#F28A3D' : '#F5F7FA' })), fPT: pT, 
+      fConfirmBorder: known.length ? '#4C8DFF' : '#2A3441', fConfirmFg: known.length ? '#7FB0FF' : '#4A5563',
+      fConfirm: () => { if (!known.length) return; const t = S.foodTime || nowHM(); const list = S.food[S.day] || []; const hit = list.find((e) => e.time === t); setDayFood(hit ? list.map((e) => e === hit ? { ...e, items: e.items.concat(known) } : e) : list.concat([{ time: t, items: known }])); this.setState({ modal: 'success', successText: known.length + (known.length > 1 ? ' itens registrados' : ' item registrado') + ' às ' + t + '.', foodDraft: '' }); },
+      mPlus: S.modal === 'plus', mActivity: S.modal === 'activity', mAdd: S.modal === 'add', mLive: S.modal === 'live', mAlarm: S.modal === 'alarm', mDash: S.modal === 'dash', mHabits: S.modal === 'habits', mSuccess: S.modal === 'success', successText: S.successText,
+      openPlus: modal('plus'),
+      plusItems: [['◷', 'INICIAR ATIVIDADE', () => { this.setState({ modal: 'live', live: { ...S.live, running: true, secs: 0, hrSum: 0, zoneSecs: [0, 0, 0, 0, 0, 0], hr: 0 } }); this.startTimer(); }], ['+', 'ADICIONAR ATIVIDADE', modal('add', { add: { ...S.add, step: 'pick', query: '' } })], ['✎', 'PREENCHER DIÁRIO', go('journal')], ['🍽', 'REGISTRAR ALIMENTO', () => this.setState({ screen: 'food', modal: 'food', foodDraft: '', copied: false, foodTime: nowHM() })], ['◎', 'PERGUNTAR AO COACH', () => this.setState({ modal: null, coach: true })]].map((p) => ({ icon: p[0], t: p[1], go: p[2] })),
+      act,
+      openAdd: modal('add', { add: { ...S.add, step: 'pick', query: '' } }), addPicking: AD.step === 'pick', addDetails: AD.step === 'details',
+      addQuery: AD.query, onAddQuery: (e) => this.setState({ add: { ...AD, query: e.target.value } }),
+      addCats: ['TODAS', 'ESFORÇO', 'RECUPERAÇÃO', 'SONO'].map((c) => ({ t: c, pick: () => this.setState({ add: { ...AD, cat: c } }), bg: AD.cat === c ? '#F5F7FA' : '#1A212B', fg: AD.cat === c ? '#0B0F14' : '#C9D1DB' })),
+      addListTitle: aq ? 'RESULTADOS' : AD.cat === 'TODAS' ? 'TODAS DE A–Z' : AD.cat, addList,
+      addRepick: () => this.setState({ add: { ...AD, step: 'pick' } }), addTypeUpper: (AD.type || '').toUpperCase(),
+      addStart: AD.start, addEnd: AD.end, onAddStart: (e) => this.setState({ add: { ...AD, start: e.target.value } }), onAddEnd: (e) => this.setState({ add: { ...AD, end: e.target.value } }),
+      wearSpots: ['Pulso', 'Bíceps'].map((w) => ({ t: w.toUpperCase(), pick: () => this.setState({ add: { ...AD, wear: w } }), bg: AD.wear === w ? '#F5F7FA' : '#1A212B', fg: AD.wear === w ? '#0B0F14' : '#C9D1DB' })),
+      addSummary: BH.hm(durAdd) + ' de ' + (AD.type || '').toLowerCase() + ' · esforço estimado ' + addStrain.toFixed(1),
+      saveAdd: () => { const z = [0.1, 0.35, 0.3, 0.15, 0.07, 0.03].map((f) => Math.round(durAdd * f * Math.min(1.6, typeInfo[3] / 0.18 + 0.2))); this.setState({ modal: 'success', successText: AD.type + ' adicionada ao seu dia.', extra: pushAct({ name: AD.type, value: addStrain.toFixed(1), start: AD.start, end: AD.end, dur: durAdd, hr: Math.round(95 + typeInfo[3] * 230), hrMax: Math.round(120 + typeInfo[3] * 260), kcal: Math.round(durAdd * (3.5 + typeInfo[3] * 32)), cardio: AD.type === 'Musculação' ? 35 : 100, steps: AD.type === 'Caminhada' || AD.type === 'Corrida' ? durAdd * 110 : 0, zones: z, strainAdd: addStrain * 0.55 }) }); },
+      openLive: () => { this.setState({ modal: 'live', live: { ...S.live, running: true, secs: 0, hrSum: 0, zoneSecs: [0, 0, 0, 0, 0, 0], hr: 0 } }); this.startTimer(); },
+      liveTypes: ['Musculação', 'Corrida', 'Caminhada', 'Ciclismo'].map((t) => ({ name: t.toUpperCase(), pick: () => this.setState({ live: { ...L, type: t } }), bg: L.type === t ? '#F5F7FA' : '#1A212B', fg: L.type === t ? '#0B0F14' : '#C9D1DB' })),
+      liveClock: String(Math.floor(L.secs / 60)).padStart(2, '0') + ':' + String(L.secs % 60).padStart(2, '0'),
+      liveHr: L.secs ? L.hr : '—', liveZone: lz >= 0 ? 'ZONA ' + lz : 'AQUECENDO', liveZoneColor: lz >= 0 ? (lz >= 4 ? '#F28A3D' : '#1E9BF0') : '#2A3441', liveStrain: liveStrain.toFixed(1),
+      targetOn: L.target, targetText: L.target ? '· ' + opt[1] : '· DESLIGADA', targetProgress: L.target ? Math.min(100, liveStrain / opt[1] * 100).toFixed(0) + '%' : '0%', targetTrack: sw(L.target).track, targetKnob: sw(L.target).knob,
+      toggleTarget: () => this.setState({ live: { ...L, target: !L.target } }),
+      liveToggleLabel: L.running ? 'PAUSAR' : 'RETOMAR',
+      toggleLive: () => { const run = !L.running; this.setState({ live: { ...L, running: run } }); if (run) this.startTimer(); else this.stopTimer(); },
+      saveLive: () => { this.stopTimer(); const mins = Math.max(1, Math.round(L.secs / 60)); const zones = L.zoneSecs.map((x) => Math.round(x / 60)); if (!zones.some((x) => x)) zones[0] = mins; const st = Math.max(0.1, Math.round(liveStrain * 10) / 10); const nowM = 14 * 60 + 41; this.setState({ modal: 'success', successText: L.type + ' salva no seu dia.', live: { ...L, running: false }, extra: pushAct({ name: L.type, value: st.toFixed(1), start: BH.clock(nowM - mins), end: BH.clock(nowM), dur: mins, hr: L.secs ? Math.round(L.hrSum / L.secs) : 0, hrMax: L.secs ? L.hr + 18 : 0, kcal: Math.round(mins * (3.5 + lInt * 32)), cardio: L.type === 'Musculação' ? 35 : 100, steps: 0, zones, strainAdd: st * 0.55 }) }); },
+      openAlarm: modal('alarm'), alarmOn: S.alarmOn, alarmTrack: sw(S.alarmOn).track, alarmKnob: sw(S.alarmOn).knob, toggleAlarm: () => this.setState({ alarmOn: !S.alarmOn }),
+      alarmMinus: () => this.setState({ alarmMin: (S.alarmMin - 15 + 1440) % 1440 }), alarmPlus: () => this.setState({ alarmMin: (S.alarmMin + 15) % 1440 }),
+      alarmModes: [['exact', 'Hora exata'], ['peak', 'Sono leve'], ['need', 'Necessidade']].map((m) => ({ t: m[1], pick: () => this.setState({ alarmMode: m[0] }), bg: S.alarmMode === m[0] ? '#3A4350' : 'transparent', fg: S.alarmMode === m[0] ? '#F5F7FA' : '#8E98A6' })),
+      alarmModeHelp: { exact: 'Vibra exatamente no horário escolhido.', peak: 'Vibra na fase de sono mais leve, até 30 minutos antes do horário escolhido.', need: 'Vibra quando sua necessidade de sono for atingida, nunca depois do horário escolhido.' }[S.alarmMode],
+      openDash: modal('dash'),
+      dashOn: S.dash.filter((k) => dashDefs[k]).map((k) => ({ name: dashDefs[k][0], toggle: () => this.setState({ dash: S.dash.filter((x) => x !== k) }) })),
+      dashOff: allDash.filter((k) => !S.dash.includes(k)).map((k) => ({ name: dashDefs[k][0], toggle: () => this.setState({ dash: S.dash.concat([k]) }) })),
+      saveDash: () => this.setState({ modal: 'success', successText: 'Suas preferências foram salvas.' }),
+      habitQuery: S.habitQuery, onHabitQuery: (e) => this.setState({ habitQuery: e.target.value }),
+      habitCats: cats.map((c) => ({ t: c, pick: () => this.setState({ habitCat: c }), bg: S.habitCat === c ? '#F5F7FA' : '#1A212B', fg: S.habitCat === c ? '#0B0F14' : '#C9D1DB' })),
+      habitList, saveHabits: () => this.setState({ modal: 'success', successText: 'Seus hábitos foram salvos.' }),
+
+      coachOpen: S.coach, openCoach: () => this.setState({ coach: true, modal: null }), closeCoach: () => this.setState({ coach: false }),
+      chat, coachTyping: S.typing, draft: S.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }), onDraftKey: (e) => { if (e.key === 'Enter') this.send(S.draft); },
+      sendDraft: () => this.send(S.draft),
+      suggestions: ['Vou descansar hoje', 'Quero treinar leve', 'Como foi meu sono?', 'Por que a VFC caiu?'].map((t) => ({ text: t, send: () => this.send(t) })),
+      tabs: tabDefs.map((t) => ({ label: t[1], icon: t[2], go: go(t[0]), color: (t[0] === 'home' ? homeLike : t[0] === 'health' ? s === 'health' : s === t[0]) ? 'var(--tx)' : 'var(--mut)' }))
+    };
+  }
+}
+</script>
+</body>
+</html>
