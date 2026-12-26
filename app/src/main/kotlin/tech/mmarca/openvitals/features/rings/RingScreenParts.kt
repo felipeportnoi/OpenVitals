@@ -37,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -91,6 +93,7 @@ private val WeekChartHeight = 130.dp
 internal fun DayDetailScaffold(viewModel: DayDetailViewModel, content: LazyListScope.(DayDetailDisplay) -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resume() }
     WithHealthConnectFeatureScreen(
         feature = HealthConnectFeature.TODAY,
         isLoading = state.isLoading,

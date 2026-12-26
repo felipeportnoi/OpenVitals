@@ -48,9 +48,10 @@ internal fun FoodPasteDialog(
     enabled: Boolean,
     onDismiss: () -> Unit,
     onSave: (List<PastedMealItem>, Instant) -> Unit,
+    initialTime: Instant? = null,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
-    var entryTime by remember { mutableStateOf(Instant.now()) }
+    var entryTime by remember { mutableStateOf(initialTime ?: Instant.now()) }
     var copied by remember { mutableStateOf(false) }
     val meal = remember(text) { ClaudeMealParser.parse(text) }
     val clipboard = LocalClipboard.current

@@ -480,9 +480,21 @@ Current files:
 - [`MetricInfo.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/rings/MetricInfo.kt) says what each figure is, how it is worked out and what a good one looks like. A change to a formula in `domain/daily` changes the text there.
 - "See all the data" leads to the metric's period-based screen, which keeps the records and their sources.
 
-### Area tabs (Sleep, Heart, Activity, Body)
+### Tabs: Home, Food, Health, More
 
-The bottom bar is Today and four area tabs: Sleep, Heart and recovery, Activity, Body and nutrition. Each shows only the area's main metrics for today (at most four cards), each rated against the user's population (age from the body profile's birth year, and sex) on five levels, from very poor to excellent, with a scale bar and a one-line tip per side of the scale. The ratings come from `rateAgainstPopulation` in `domain/daily/PopulationNorms.kt`; a metric with no reference (HRV, sleep score, cardio load, intake) shows its figure alone, and one whose reference needs a missing age or sex asks for the body profile. A card opens the metric's detail screen through `dashboardTileDestination`. Every area ends with a row to Statistics; Heart and recovery also links Trends and Journal, which are no longer tabs.
+The bottom bar ([`AppNavigationTabRoutes.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/navigation/AppNavigationTabRoutes.kt)) is the prototype's: Today, Food, Health and More. Health is the health monitor's vital signs, then links to the ring screens, the stress monitor and the four areas. More ([`features/more/`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/more/MoreScreen.kt)) links what the other tabs do not hold: adding a record, the journal, trends, statistics, achievements, sensors and settings.
+
+### Food (tab)
+
+`features/food/` is one day's nutrition records by the time they were eaten, not by meal type: records within 15 minutes of a meal's first are that meal. Above the list are the energy eaten against the goal, over what the day spent, the three macros, and a short reading of the day (`dayFood` in `domain/daily/DayFood.kt`: what to change, the pace against a 7:00-21:00 day, and a hard day with little eaten). The goals are the app's own daily goals; macros left at their defaults follow the energy goal at 60/20/20 %.
+
+The one way in offered here is a pasted reply (`FoodPasteDialog`, `ClaudeMealParser`), one record per food. The food catalog screen stays for the home widget that opens it. A food logged in the app can be removed from the list; another app's record and a drink's calories cannot.
+
+Current files: [`FoodDayViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/food/FoodDayViewModel.kt), [`FoodDayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/food/FoodDayScreen.kt), [`FoodDayCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/food/FoodDayCards.kt), [`FoodGoalsDialog.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/food/FoodGoalsDialog.kt).
+
+### Area screens (Sleep, Heart, Activity, Body)
+
+Reached from the Health tab. Each shows only the area's main metrics for today (at most four cards), each rated against the user's population (age from the body profile's birth year, and sex) on five levels, from very poor to excellent, with a scale bar and a one-line tip per side of the scale. The ratings come from `rateAgainstPopulation` in `domain/daily/PopulationNorms.kt`; a metric with no reference (HRV, sleep score, cardio load, intake) shows its figure alone, and one whose reference needs a missing age or sex asks for the body profile. A card opens the metric's detail screen through `dashboardTileDestination`. Every area ends with a row to Statistics; Heart and recovery also links Trends and Journal.
 
 Current files: [`features/areas/AreaTab.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaTab.kt) (the tabs and their metrics), [`AreaDisplay.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaDisplay.kt) (`buildAreaDisplay`, the pure step), [`AreaViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaViewModel.kt) (one per tab, keyed by the tab), [`AreaScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaScreen.kt), [`AreaCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaCards.kt), [`AreaScale.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/areas/AreaScale.kt).
 
@@ -498,9 +510,9 @@ A few yes/no questions about a day (a workout, caffeine after 2 pm, a screen in 
 
 Current files: [`features/journal/JournalViewModel.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalViewModel.kt), [`JournalDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalDisplayState.kt), [`JournalCards.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalCards.kt), [`JournalScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/JournalScreen.kt), [`ScreenUseSource.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/journal/ScreenUseSource.kt).
 
-### Statistics (reached from every area tab)
+### Statistics (reached from More and every area)
 
-The bottom navigation is Today, Trends, Journal and Statistics: the main tabs keep only recovery, strain and sleep. The statistics tab lists every metric in groups (sleep and recovery, activity and training, heart and vitals, body, nutrition and hydration, mind and health), each row opening the metric's own detail screen through `dashboardTileDestination`. Its first entry is the day summary, the customizable dashboard below, which is now a pushed screen with a back arrow rather than a tab. `StatsGroups` holds the groups; `StatsGroupsTest` fails when a new dashboard tile is in no group, so a tile is placed or left out on purpose (`StatsExcludedWidgets`: the watch tile, and the daily cardio load, which opens the weekly one's screen).
+The statistics screen lists every metric in groups (sleep and recovery, activity and training, heart and vitals, body, nutrition and hydration, mind and health), each row opening the metric's own detail screen through `dashboardTileDestination`. Its first entry is the day summary, the customizable dashboard below, which is now a pushed screen with a back arrow rather than a tab. `StatsGroups` holds the groups; `StatsGroupsTest` fails when a new dashboard tile is in no group, so a tile is placed or left out on purpose (`StatsExcludedWidgets`: the watch tile, and the daily cardio load, which opens the weekly one's screen).
 
 Current files: [`features/stats/StatsGroups.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/stats/StatsGroups.kt), [`StatsScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/stats/StatsScreen.kt).
 

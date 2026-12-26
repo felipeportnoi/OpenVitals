@@ -5,8 +5,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,10 +46,20 @@ class DayDetailViewModel @Inject constructor(
         DayDetailUiState(selectedDate = (savedStateHandle.selectedDayOrNull() ?: LocalDate.now()).coerceAtMost(LocalDate.now())),
     )
     val uiState: StateFlow<DayDetailUiState> = _uiState.asStateFlow()
+    /** When the page shown was read; null until it is. */
+    private var readAt: Instant? = null
     private val loadCoordinator = LoadCoordinator()
 
     init {
         load(_uiState.value.selectedDate)
+    }
+
+    /** Back on the screen: a page left open for a while, as the health tab is, is read again. */
+    fun resume() {
+        val readAt = readAt ?: return
+        if (Duration.between(readAt, Instant.now()) < StaleAfter) return
+        val wasToday = readAt.atZone(ZoneId.systemDefault()).toLocalDate() == _uiState.value.selectedDate
+        load(if (wasToday) LocalDate.now() else _uiState.value.selectedDate)
     }
 
     fun refresh() = load(_uiState.value.selectedDate)
@@ -79,6 +91,7 @@ class DayDetailViewModel @Inject constructor(
                 withContext(Dispatchers.Default) { buildDayDetail(date, Instant.now(), reads, figures) }
             }.onSuccess { display ->
                 if (!isCurrent) return@load
+                readAt = Instant.now()
                 _uiState.value = _uiState.value.copy(display = display, isLoading = false)
             }.onFailure { error ->
                 if (!isCurrent) return@load
@@ -90,6 +103,9 @@ class DayDetailViewModel @Inject constructor(
         }
     }
 }
+
+/** A page older than this is read again when the user comes back to it. */
+private val StaleAfter: Duration = Duration.ofMinutes(15)
 
 /** Days before the one shown that strain and zones are averaged over, as on the home screen. */
 private const val SampleDays = 7L

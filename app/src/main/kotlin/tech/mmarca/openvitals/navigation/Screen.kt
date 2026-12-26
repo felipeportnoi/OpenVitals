@@ -104,6 +104,15 @@ sealed class Screen(
     /** The journal tab: a day's habits beside the next morning's recovery. */
     data object Journal : Screen("journal", R.string.journal_title)
 
+    /** The food tab: a day's food by the time it was eaten. */
+    data object Food : Screen("food_day", R.string.food_day_title)
+
+    /** The health tab: the vital signs, and the way to every screen about the body. */
+    data object Health : Screen("health", R.string.health_tab_title)
+
+    /** The last tab: what the others do not hold. */
+    data object More : Screen("more", R.string.more_title)
+
     /** The rings' own screens and the two monitors, each one day in full. */
     data object RingSleep : Screen("ring/sleep", R.string.metric_sleep)
     data object RingRecovery : Screen("ring/recovery", R.string.metric_recovery)
@@ -119,7 +128,7 @@ sealed class Screen(
     /** Every metric, grouped, each opening its detail screen. Reached from the area tabs. */
     data object Stats : Screen("stats", R.string.stats_title)
 
-    /** The area tabs: an area's main metrics against the user's population. */
+    /** The area screens: an area's main metrics against the user's population. */
     data object AreaSleep : Screen("area/sleep", R.string.area_sleep_title)
     data object AreaHeart : Screen("area/heart", R.string.area_heart_title)
     data object AreaActivity : Screen("area/activity", R.string.area_activity_title)
@@ -362,6 +371,9 @@ sealed class Screen(
                 Today,
                 Trends,
                 Journal,
+                Food,
+                Health,
+                More,
                 RingSleep,
                 RingRecovery,
                 RingStrain,

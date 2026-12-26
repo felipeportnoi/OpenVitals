@@ -35,6 +35,12 @@ object BrandColors {
         Color(0xFFF05A2B),
     )
 
+    /** Food: energy eaten and the three macros. */
+    val Energy = Color(0xFF2EC4B6)
+    val Carbs = Color(0xFF3FA9F5)
+    val Protein = Color(0xFF9B6BFF)
+    val Fat = Color(0xFFF2A93B)
+
     /** Ink on a filled data colour: every one of them is light enough for it. */
     val OnData = Color(0xFF0B0F14)
 }

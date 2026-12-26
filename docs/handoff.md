@@ -118,7 +118,7 @@ python3 scripts/verify-translations.py
   - tipo com GPS esperando sinal preciso (a solução é a chave "Gravar sem GPS");
   - falta de permissão de escrita (`canWrite`);
   - tipo que exige um sensor que o celular não tem.
-- **Caminho atual para iniciar um treino** (escondido): aba de área → "Todas as estatísticas" → "Resumo do dia" → "Iniciar treino". O widget "Iniciar atividade" também abre a gravação.
+- **Caminho atual para iniciar um treino** (o "Iniciar cardio" fica na aba Início): Mais → "Todas as estatísticas" → "Resumo do dia" → "Iniciar treino". O widget "Iniciar atividade" também abre a gravação.
 - **A rota de gravação aceita tipo:** `Screen.ActivityEntry.createRoute(mode = ActivityEntryMode.RECORD, activityTypeId = ...)`. O `ActivityEntryViewModel` pré-seleciona o tipo.
   - Os tipos estão em `features/manualentry/activity/ActivityEntryTypes.kt`.
   - **O tipo "Cardio" agora existe** (item 1 do backlog). O plano era um `timedActivity` com id `"cardio"` (sensor BLE, sem GPS) e `EXERCISE_TYPE_OTHER_WORKOUT` ou HIIT, mais strings novas em EN e pt-BR.
@@ -152,7 +152,12 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - as zonas são 2–3 e 4–5, porque a zona 1 começa perto do repouso;
    - "Ver todos os dados" leva à tela antiga da métrica, com os registros e as fontes;
    - a respiração guiada é a tela de meditação que o app já tinha.
-3. **Comida por horário,** com o "Colar do Claude" como única entrada. O parser já existe em `ClaudeMealParser`.
+3. **Feito: aba Comida por horário** (`features/food/`), com o "Colar do Claude" como única entrada, e as abas do protótipo: Início, Comida, Saúde e Mais. Escolhas que diferem do protótipo:
+   - o que foi registrado em até 15 minutos conta como a mesma refeição;
+   - as metas são as que o app já tinha; os macros seguem 60/20/20 das calorias até você mudar algum;
+   - a aba Saúde também leva às telas de Sono, Recuperação, Esforço e estresse e às antigas abas de área (que ainda têm a comparação de 5 níveis);
+   - conquistas e configurações saíram da barra de cima e foram para a aba Mais;
+   - a tela antiga de alimentos só abre pelo widget.
 4. **Os 6 temas** (`docs/design/prototype/themes.json`) na aba Mais/Configurações, ao lado das paletas de `f66e1ba`. As fontes precisam ser empacotadas no app, porque não há internet para buscar Google Fonts.
 5. Opcional: "Dados do Zepp de HH:MM" no topo da aba Hoje, usando o horário do último registro no mirror.
 

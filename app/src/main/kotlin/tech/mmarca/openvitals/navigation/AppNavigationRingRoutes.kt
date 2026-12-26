@@ -21,7 +21,7 @@ private val DayArgument = navArgument(SELECTED_DAY_ARG) {
     defaultValue = null
 }
 
-private fun ringsNavigation(navController: NavController) = RingsNavigation(
+internal fun ringsNavigation(navController: NavController) = RingsNavigation(
     onOpenTrend = { metric, date -> navController.navigate(Screen.MetricTrend.createRoute(metric.name).withSelectedDay(date)) },
     onOpenAllData = { metric, date -> navController.navigate(dashboardTileDestination(metric.widget, date)) },
     onOpenActivity = { navController.navigate(Screen.ActivityDetail.createRoute(it)) },

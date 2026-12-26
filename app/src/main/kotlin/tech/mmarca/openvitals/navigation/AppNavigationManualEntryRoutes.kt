@@ -64,7 +64,7 @@ internal fun NavGraphBuilder.manualEntryRoutes(
                     navController.navigate(Screen.NutritionEntry.route)
                 },
                 onOpenFoodEntry = {
-                    navController.navigate(Screen.FoodEntry.route)
+                    navController.navigate(Screen.Food.route)
                 },
                 onOpenActivityEntry = {
                     navController.navigate(Screen.ActivityEntry.createRoute())

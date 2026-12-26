@@ -5,14 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.DonutLarge
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.MonitorWeight
-import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SelfImprovement
-import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -51,8 +43,6 @@ import tech.mmarca.openvitals.features.bodyenergy.BodyEnergyViewModel
 import tech.mmarca.openvitals.features.caffeine.CaffeineDrinkScreen
 import tech.mmarca.openvitals.features.caffeine.CaffeineViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardScreen
-import tech.mmarca.openvitals.features.today.TodayScreen
-import tech.mmarca.openvitals.features.today.TodayViewModel
 import tech.mmarca.openvitals.features.journal.JournalScreen
 import tech.mmarca.openvitals.features.stats.StatsScreen
 import tech.mmarca.openvitals.features.areas.AreaNavigation
@@ -64,10 +54,7 @@ import tech.mmarca.openvitals.features.trends.TrendsScreen
 import tech.mmarca.openvitals.features.trends.TrendsViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
-import tech.mmarca.openvitals.features.heart.HeartViewModel
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
-import tech.mmarca.openvitals.domain.model.BodyMeasurementType
-import tech.mmarca.healthcalculations.model.VitalsMeasurementType
 import tech.mmarca.openvitals.features.manualentry.body.titleRes
 import tech.mmarca.openvitals.features.manualentry.vitals.titleRes
 import tech.mmarca.openvitals.features.nutrition.NutritionScreen
@@ -89,7 +76,6 @@ import tech.mmarca.openvitals.features.sleep.SleepScreen
 import tech.mmarca.openvitals.features.sleep.SleepViewModel
 import tech.mmarca.openvitals.ui.components.MetricAction
 import tech.mmarca.openvitals.ui.components.OpenVitalsAdaptiveScaffold
-import tech.mmarca.openvitals.ui.components.OpenVitalsNavigationDestination
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
 import tech.mmarca.openvitals.ui.components.HealthConnectNewPermissionsPrompt
 import tech.mmarca.openvitals.ui.components.LocalAppBarState
@@ -192,44 +178,7 @@ fun AppNavigation(
         navigateToDashboardAfterActivitySave()
     }
 
-    val topLevelDestinations = remember {
-        listOf(
-            OpenVitalsNavigationDestination(
-                route = Screen.Today.route,
-                labelRes = R.string.bottom_nav_today,
-                icon = Icons.Outlined.DonutLarge,
-            ),
-            OpenVitalsNavigationDestination(
-                route = Screen.AreaSleep.route,
-                labelRes = R.string.bottom_nav_area_sleep,
-                icon = Icons.Outlined.Bedtime,
-            ),
-            OpenVitalsNavigationDestination(
-                route = Screen.AreaHeart.route,
-                labelRes = R.string.bottom_nav_area_heart,
-                icon = Icons.Outlined.FavoriteBorder,
-            ),
-            OpenVitalsNavigationDestination(
-                route = Screen.AreaActivity.route,
-                labelRes = R.string.bottom_nav_area_activity,
-                icon = Icons.AutoMirrored.Outlined.DirectionsRun,
-            ),
-            OpenVitalsNavigationDestination(
-                route = Screen.AreaBody.route,
-                labelRes = R.string.bottom_nav_area_body,
-                icon = Icons.Outlined.MonitorWeight,
-            ),
-        )
-    }
-    val topLevelRoutes = remember {
-        setOf(
-            Screen.Today.route,
-            Screen.AreaSleep.route,
-            Screen.AreaHeart.route,
-            Screen.AreaActivity.route,
-            Screen.AreaBody.route,
-        )
-    }
+    val topLevelRoutes = remember { TabDestinations.map { it.route }.toSet() }
     val isActivityEntryRoute =
         currentRoute == Screen.ActivityEntry.basePath ||
             currentRoute == Screen.ActivityEntryEdit.basePath
@@ -237,7 +186,7 @@ fun AppNavigation(
         currentRoute != Screen.Onboarding.route &&
         screenAppBar?.hidesAppBar != true
     val showNavigation =
-        topLevelDestinations.size > 1 && currentRoute?.let { it in topLevelRoutes } == true
+        currentRoute?.let { it in topLevelRoutes } == true
     val canNavigateBack =
         currentRoute != null &&
             currentRoute != Screen.Onboarding.route &&
@@ -299,7 +248,7 @@ fun AppNavigation(
 
     OpenVitalsAdaptiveScaffold(
         title = topBarTitle,
-        navigationDestinations = topLevelDestinations,
+        navigationDestinations = TabDestinations,
         currentRoute = navigationSelectedRoute,
         showTopBar = showTopBar,
         showNavigation = showNavigation,
@@ -347,32 +296,6 @@ fun AppNavigation(
                     )
                 }
             }
-            if (currentRoute in topLevelRoutes) {
-                OpenVitalsIconButton(
-                    onClick = {
-                        navController.navigate(Screen.Achievements.route) {
-                            launchSingleTop = true
-                        }
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.WorkspacePremium,
-                        contentDescription = stringResource(R.string.cd_achievements),
-                    )
-                }
-                OpenVitalsIconButton(
-                    onClick = {
-                        navController.navigate(Screen.Settings.route) {
-                            launchSingleTop = true
-                        }
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(R.string.cd_settings),
-                    )
-                }
-            }
         },
     ) { innerPadding ->
         NavHost(
@@ -394,13 +317,7 @@ fun AppNavigation(
                 )
             }
 
-            composable(Screen.Today.route) {
-                TodayScreen(
-                    viewModel = hiltViewModel<TodayViewModel>(),
-                    unitFormatter = unitFormatter,
-                    navigation = remember(navController) { todayNavigation(navController) },
-                )
-            }
+            tabRoutes(navController, unitFormatter)
 
             val areaNavigation = AreaNavigation(
                 onOpenMetric = { metric -> navController.navigate(dashboardTileDestination(metric, LocalDate.now())) },
