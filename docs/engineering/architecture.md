@@ -484,6 +484,10 @@ Current files:
 
 The bottom bar ([`AppNavigationTabRoutes.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/navigation/AppNavigationTabRoutes.kt)) is the prototype's: Today, Food, Health and More. Health is the health monitor's vital signs, then links to the ring screens, the stress monitor and the four areas. More ([`features/more/`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/more/MoreScreen.kt)) links what the other tabs do not hold: adding a record, the journal, trends, statistics, achievements, sensors and settings.
 
+### Looks (visual themes)
+
+`AppVisualTheme` is the look in the dark: page, cards, text, accent, fonts and card corners together, after `docs/design/prototype/themes.json`. The values are in [`ui/theme/VisualThemes.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/ui/theme/VisualThemes.kt) (a `DarkPalette` each; the editorial grey is a touch lighter than the prototype's, for contrast) and `Fonts.kt`; the choice is in `VisualThemePreferencesStore`. The picker in `features/appearance/` is on the More tab and in the display settings. Choosing a look goes back to dark mode, to its own accent and off dynamic color, so it shows as its card does; any of them can be chosen again on top. The light scheme takes only the fonts and corners. The data colours (`BrandColors`) are the same in every look.
+
 ### Food (tab)
 
 `features/food/` is one day's nutrition records by the time they were eaten, not by meal type: records within 15 minutes of a meal's first are that meal. Above the list are the energy eaten against the goal, over what the day spent, the three macros, and a short reading of the day (`dayFood` in `domain/daily/DayFood.kt`: what to change, the pace against a 7:00-21:00 day, and a hard day with little eaten). The goals are the app's own daily goals; macros left at their defaults follow the energy goal at 60/20/20 %.

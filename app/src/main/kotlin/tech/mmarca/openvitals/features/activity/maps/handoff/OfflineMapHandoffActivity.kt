@@ -20,6 +20,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.withContext
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.data.repository.contract.VisualThemePreferences
 import tech.mmarca.openvitals.features.activity.maps.OfflineMapImportWorkController
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
@@ -38,6 +39,8 @@ class OfflineMapHandoffActivity : AppCompatActivity() {
 
     @Inject lateinit var preferencesRepository: PreferencesRepository
 
+    @Inject lateinit var visualThemePreferences: VisualThemePreferences
+
     @Inject lateinit var importWorkController: OfflineMapImportWorkController
 
     @Inject lateinit var dispatchers: DispatcherProvider
@@ -50,7 +53,8 @@ class OfflineMapHandoffActivity : AppCompatActivity() {
             val themeMode by preferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle()
             val dynamicColor by preferencesRepository.dynamicColorFlow.collectAsStateWithLifecycle()
             val colorTheme by preferencesRepository.appColorThemeFlow.collectAsStateWithLifecycle()
-            OpenVitalsTheme(themeMode = themeMode, dynamicColor = dynamicColor, colorTheme = colorTheme) {
+            val visualTheme by visualThemePreferences.visualThemeFlow.collectAsStateWithLifecycle()
+            OpenVitalsTheme(themeMode, dynamicColor, colorTheme, visualTheme) {
                 var request by remember { mutableStateOf<OfflineMapHandoffRequest?>(null) }
                 LaunchedEffect(Unit) {
                     request = withContext(dispatchers.io) { load(caller, offered) }

@@ -30,6 +30,7 @@ import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
 import tech.mmarca.openvitals.data.repository.contract.ScreenshotPreferences
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.data.repository.contract.VisualThemePreferences
 import tech.mmarca.openvitals.ui.components.AppLockGate
 import tech.mmarca.openvitals.ui.components.LocalChartAggregationMode
 import tech.mmarca.openvitals.navigation.AppNavigation
@@ -48,6 +49,8 @@ import tech.mmarca.openvitals.ui.components.SecureWindow
 class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var preferencesRepository: PreferencesRepository
+
+    @Inject lateinit var visualThemePreferences: VisualThemePreferences
     @Inject lateinit var screenshotPreferences: ScreenshotPreferences
     @Inject lateinit var healthRepository: HealthRepository
     @Inject lateinit var unitFormatter: UnitFormatter
@@ -77,6 +80,7 @@ class MainActivity : AppCompatActivity() {
             val appThemeMode by preferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle()
             val dynamicColor by preferencesRepository.dynamicColorFlow.collectAsStateWithLifecycle()
             val appColorTheme by preferencesRepository.appColorThemeFlow.collectAsStateWithLifecycle()
+            val visualTheme by visualThemePreferences.visualThemeFlow.collectAsStateWithLifecycle()
             val blockScreenshots by screenshotPreferences.blockScreenshotsFlow.collectAsStateWithLifecycle()
             val appDarkTheme = appThemeMode.isDarkTheme(isSystemInDarkTheme())
 
@@ -101,6 +105,7 @@ class MainActivity : AppCompatActivity() {
                 themeMode = appThemeMode,
                 dynamicColor = dynamicColor,
                 colorTheme = appColorTheme,
+                visualTheme = visualTheme,
             ) {
                 val resolvedStartDestination = startDestination ?: run {
                     if (

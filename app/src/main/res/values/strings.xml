@@ -4923,4 +4923,18 @@
         <item quantity="one">%1$d meal</item>
         <item quantity="other">%1$d meals</item>
     </plurals>
+    <string name="visual_theme_title">Appearance</string>
+    <string name="visual_theme_current">Current theme: %1$s</string>
+    <string name="visual_theme_standard">Standard</string>
+    <string name="visual_theme_standard_body">The original Be Healthy look: night blue with bold numbers.</string>
+    <string name="visual_theme_oled">OLED</string>
+    <string name="visual_theme_oled_body">Pure black and the most contrast; saves battery on an OLED screen.</string>
+    <string name="visual_theme_night">Night</string>
+    <string name="visual_theme_night_body">Amber and sepia with little blue light, for checking your sleep in bed.</string>
+    <string name="visual_theme_soft">Soft</string>
+    <string name="visual_theme_soft_body">Round corners and a cosy lilac, with light, friendly letters.</string>
+    <string name="visual_theme_sport">Sport</string>
+    <string name="visual_theme_sport_body">Graphite with condensed numbers and a lime accent, in a training mood.</string>
+    <string name="visual_theme_editorial">Editorial</string>
+    <string name="visual_theme_editorial_body">Ink blue with serif numbers, like a health magazine to read slowly.</string>
 </resources>

@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
+import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
 import tech.mmarca.openvitals.ui.theme.Emphasis
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -42,6 +43,7 @@ private val SelectedRingWidth = 2.dp
 @Composable
 internal fun ColorThemePicker(
     selected: AppColorTheme,
+    visualTheme: AppVisualTheme,
     onSelect: (AppColorTheme) -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,
@@ -67,7 +69,7 @@ internal fun ColorThemePicker(
             AppColorTheme.entries.forEach { theme ->
                 val name = stringResource(theme.labelRes)
                 val swatchDescription = stringResource(R.string.settings_color_theme_swatch, name)
-                val scheme = theme.colorScheme(dark)
+                val scheme = theme.colorScheme(dark, visualTheme)
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier

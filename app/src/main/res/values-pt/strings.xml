@@ -4905,4 +4905,18 @@
         <item quantity="many">%1$d refeições</item>
         <item quantity="other">%1$d refeições</item>
     </plurals>
+    <string name="visual_theme_title">Aparência</string>
+    <string name="visual_theme_current">Tema atual: %1$s</string>
+    <string name="visual_theme_standard">Padrão</string>
+    <string name="visual_theme_standard_body">O visual original do Be Healthy: azul-noite com números marcantes.</string>
+    <string name="visual_theme_oled">OLED</string>
+    <string name="visual_theme_oled_body">Preto absoluto e contraste máximo, ideal para economizar bateria na tela OLED.</string>
+    <string name="visual_theme_night">Noturno</string>
+    <string name="visual_theme_night_body">Tons âmbar e sépia com pouca luz azul, para você conferir o sono sem perder o sono.</string>
+    <string name="visual_theme_soft">Suave</string>
+    <string name="visual_theme_soft_body">Cantos arredondados e lilás aconchegante, com letras amigáveis e leves.</string>
+    <string name="visual_theme_sport">Esportivo</string>
+    <string name="visual_theme_sport_body">Grafite com números condensados e destaque limão, no clima do treino.</string>
+    <string name="visual_theme_editorial">Editorial</string>
+    <string name="visual_theme_editorial_body">Azul-tinta com números em serifa, como uma revista de saúde para você ler com calma.</string>
 </resources>

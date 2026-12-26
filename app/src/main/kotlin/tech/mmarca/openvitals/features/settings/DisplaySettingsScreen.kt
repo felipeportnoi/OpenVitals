@@ -9,24 +9,41 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
+import tech.mmarca.openvitals.features.appearance.AppearanceViewModel
+import tech.mmarca.openvitals.features.appearance.VisualThemePicker
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** Display: language, units, theme, charts, the dashboard order and the week. */
 @Composable
-fun DisplaySettingsScreen(viewModel: DisplaySettingsViewModel) {
+fun DisplaySettingsScreen(viewModel: DisplaySettingsViewModel, appearance: AppearanceViewModel) {
+    val visualTheme by appearance.visualTheme.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     // The resolved unit follows the system locale, which can change while the app is away.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
-    SettingsSectionList { displaySettingsCards(state, viewModel) }
+    SettingsSectionList { 
+        displaySettingsCards(
+            state = state,
+            viewModel = viewModel,
+            visualTheme = visualTheme,
+            onVisualThemeSelect = { theme ->
+                appearance.select(theme)
+                // The look also sets the mode and the accent shown below it.
+                viewModel.refresh()
+            },
+        )
+    }
 }
 
 private fun LazyListScope.displaySettingsCards(
     state: DisplaySettingsUiState,
     viewModel: DisplaySettingsViewModel,
+    visualTheme: AppVisualTheme,
+    onVisualThemeSelect: (AppVisualTheme) -> Unit,
 ) {
     item { SectionHeader(stringResource(SettingsSection.DISPLAY.titleRes)) }
     item {
@@ -56,12 +73,21 @@ private fun LazyListScope.displaySettingsCards(
     }
     item { SettingsCardSpacer() }
     item {
+        VisualThemePicker(
+            selected = visualTheme,
+            onSelect = onVisualThemeSelect,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
+    }
+    item { SettingsCardSpacer() }
+    item {
         ThemeModeCard(
             selected = state.appThemeMode,
             onSelect = viewModel::selectAppThemeMode,
             dynamicColor = state.dynamicColor,
             onDynamicColorChange = viewModel::setDynamicColor,
             colorTheme = state.appColorTheme,
+            visualTheme = visualTheme,
             onColorThemeSelect = viewModel::selectAppColorTheme,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )

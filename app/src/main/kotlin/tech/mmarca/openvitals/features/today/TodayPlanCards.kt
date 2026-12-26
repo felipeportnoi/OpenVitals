@@ -183,7 +183,7 @@ internal fun MetricRow(
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(end = Spacing.md)) {
             Text(text = stringResource(metric.labelRes), style = MaterialTheme.typography.titleSmall)
             description?.let {
                 Text(

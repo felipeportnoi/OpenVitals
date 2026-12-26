@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.luminance
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
+import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
 
 class ColorPalettesTest {
 
@@ -38,13 +39,31 @@ class ColorPalettesTest {
     @Test
     fun `text on every accent role is readable`() {
         val failures = AppColorTheme.entries.flatMap { theme ->
-            listOf(false, true).flatMap { dark -> theme.colorScheme(dark).accentPairs(theme, dark) }
+            listOf(false, true).flatMap { dark -> theme.colorScheme(dark).accentPairs("$theme dark=$dark") }
         }.filter { (_, ratio) -> ratio < TextContrastFloor }
 
         assertWithMessage("accent text pairs under 4.5:1").that(failures).isEmpty()
     }
 
-    private fun ColorScheme.accentPairs(theme: AppColorTheme, dark: Boolean): List<Pair<String, Double>> =
+    @Test
+    fun `every look is readable with every palette`() {
+        val failures = AppVisualTheme.entries.flatMap { look ->
+            AppColorTheme.entries.flatMap { theme ->
+                val scheme = theme.colorScheme(dark = true, visualTheme = look)
+                scheme.accentPairs("$look $theme") + scheme.pagePairs("$look $theme")
+            }
+        }.filter { (_, ratio) -> ratio < TextContrastFloor }
+
+        assertWithMessage("text pairs under 4.5:1").that(failures).isEmpty()
+    }
+
+    private fun ColorScheme.pagePairs(name: String): List<Pair<String, Double>> =
+        listOf(background, surfaceContainer, surfaceContainerHigh, surfaceContainerHighest).flatMapIndexed { index, page ->
+            listOf("text" to contrast(onSurface, page), "muted" to contrast(onSurfaceVariant, page))
+                .map { (role, ratio) -> "$name $role on surface $index" to ratio }
+        }
+
+    private fun ColorScheme.accentPairs(name: String): List<Pair<String, Double>> =
         listOf(
             "primary" to contrast(onPrimary, primary),
             "primaryContainer" to contrast(onPrimaryContainer, primaryContainer),
@@ -52,7 +71,7 @@ class ColorPalettesTest {
             "secondaryContainer" to contrast(onSecondaryContainer, secondaryContainer),
             "tertiary" to contrast(onTertiary, tertiary),
             "tertiaryContainer" to contrast(onTertiaryContainer, tertiaryContainer),
-        ).map { (role, ratio) -> "$theme dark=$dark $role" to ratio }
+        ).map { (role, ratio) -> "$name $role" to ratio }
 
     private fun contrast(a: Color, b: Color): Double {
         val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()

@@ -4,15 +4,14 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
+import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
 
 /*
  * The accent palettes behind [AppColorTheme]. Each one changes only the accent roles (primary,
  * secondary, tertiary and their containers) of the default schemes below; backgrounds and surfaces
- * stay the default near-neutral ones, so a palette tints the controls and never the page. Graphite
+ * stay those of the default light scheme or of the chosen look ([AppVisualTheme]), so a palette tints the controls and never the page. Graphite
  * also takes the blue tint out of the variant surfaces and outlines.
  */
-
-internal val DefaultDarkColorScheme = StandardPalette.toColorScheme()
 
 internal val DefaultLightColorScheme = lightColorScheme(
     primary = Blue40,
@@ -46,9 +45,12 @@ internal val DefaultLightColorScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE3E6E9),
 )
 
-/** The scheme [this] palette gives in light or dark mode. Built once per palette and mode. */
-internal fun AppColorTheme.colorScheme(dark: Boolean): ColorScheme =
-    if (dark) darkSchemes.getValue(this) else lightSchemes.getValue(this)
+/** The scheme [this] palette gives in light mode, or over [visualTheme] in dark mode. Built once each. */
+internal fun AppColorTheme.colorScheme(
+    dark: Boolean,
+    visualTheme: AppVisualTheme = AppVisualTheme.STANDARD,
+): ColorScheme =
+    if (dark) darkSchemes.getValue(visualTheme to this) else lightSchemes.getValue(this)
 
 /** One mode's accent roles: everything a palette changes. */
 private data class Accent(
@@ -140,12 +142,14 @@ private val lightSchemes: Map<AppColorTheme, ColorScheme> =
             .let { if (theme == AppColorTheme.GRAPHITE) it.neutralLight() else it }
     }
 
-private val darkSchemes: Map<AppColorTheme, ColorScheme> =
-    AppColorTheme.entries.associateWith { theme ->
-        val palette = palettes[theme] ?: return@associateWith DefaultDarkColorScheme
-        DefaultDarkColorScheme.withAccent(palette.dark, inverse = palette.light)
-            .let { if (theme == AppColorTheme.GRAPHITE) it.neutralDark() else it }
-    }
+private val darkSchemes: Map<Pair<AppVisualTheme, AppColorTheme>, ColorScheme> =
+    AppVisualTheme.entries.flatMap { visual -> AppColorTheme.entries.map { visual to it } }
+        .associateWith { (visual, theme) ->
+            val look = visual.palette.toColorScheme()
+            val palette = palettes[theme] ?: return@associateWith look
+            look.withAccent(palette.dark, inverse = palette.light)
+                .let { if (theme == AppColorTheme.GRAPHITE && visual == AppVisualTheme.STANDARD) it.neutralDark() else it }
+        }
 
 private fun ColorScheme.withAccent(accent: Accent, inverse: Accent): ColorScheme =
     copy(

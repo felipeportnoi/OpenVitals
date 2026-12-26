@@ -105,6 +105,7 @@ import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.AppLanguage
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
+import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
 import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.openvitals.domain.preferences.ChartAggregationMode
@@ -526,6 +527,7 @@ internal fun ThemeModeCard(
     onDynamicColorChange: (Boolean) -> Unit,
     colorTheme: AppColorTheme,
     onColorThemeSelect: (AppColorTheme) -> Unit,
+    visualTheme: AppVisualTheme,
     modifier: Modifier = Modifier,
 ) {
     OpenVitalsCard(
@@ -575,7 +577,7 @@ internal fun ThemeModeCard(
             )
             // Dynamic color, where Android has it, replaces the palette.
             val paletteShown = !dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-            ColorThemePicker(selected = colorTheme, onSelect = onColorThemeSelect, enabled = paletteShown)
+            ColorThemePicker(colorTheme, visualTheme, onSelect = onColorThemeSelect, enabled = paletteShown)
         }
     }
 }

@@ -2,10 +2,8 @@ package tech.mmarca.openvitals.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -14,24 +12,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
-
-/** The shape scale, one name per [Radii] step. `medium` is the 16dp card corner. */
-private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(Radii.xs),
-    small = RoundedCornerShape(Radii.sm),
-    medium = RoundedCornerShape(Radii.md),
-    large = RoundedCornerShape(Radii.lg),
-    extraLarge = RoundedCornerShape(Radii.xl),
-)
+import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
 
 @Composable
 fun OpenVitalsTheme(
     themeMode: AppThemeMode = AppThemeMode.DARK,
     dynamicColor: Boolean = false,
     colorTheme: AppColorTheme = AppColorTheme.DEFAULT,
+    visualTheme: AppVisualTheme = AppVisualTheme.STANDARD,
     content: @Composable () -> Unit,
 ) {
     val systemInDarkTheme = isSystemInDarkTheme()
@@ -46,7 +36,7 @@ fun OpenVitalsTheme(
             val baseColorScheme = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 dynamicDarkColorScheme(LocalContext.current)
             } else {
-                colorTheme.colorScheme(dark = true)
+                colorTheme.colorScheme(dark = true, visualTheme = visualTheme)
             }
             baseColorScheme.toAmoledColorScheme()
         }
@@ -54,13 +44,13 @@ fun OpenVitalsTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        else -> colorTheme.colorScheme(dark = darkTheme)
+        else -> colorTheme.colorScheme(dark = darkTheme, visualTheme = visualTheme)
     }
 
     // Resolved once, so every screen reads the same answer.
     val reducedMotion = !animatorsEnabled()
 
-    val fonts = StandardFonts
+    val fonts = visualTheme.fonts
     val typography = remember(fonts) { typographyWith(fonts) }
 
     CompositionLocalProvider(
@@ -70,7 +60,7 @@ fun OpenVitalsTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
-            shapes = AppShapes,
+            shapes = visualTheme.shapes,
             content = content,
         )
     }

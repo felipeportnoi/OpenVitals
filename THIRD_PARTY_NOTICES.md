@@ -24,6 +24,16 @@ The fonts under `app/src/main/res/font`, bundled because the app has no internet
 
 - `inter.ttf`: Inter, Copyright 2020 The Inter Project Authors. https://github.com/rsms/inter
 - `space_grotesk.ttf`: Space Grotesk, Copyright 2020 The Space Grotesk Project Authors. https://github.com/floriankarsten/space-grotesk
+- `oled_text.ttf`: from IBM Plex Sans, Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". https://github.com/IBM/plex
+- `oled_numbers.ttf`: from JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors. https://github.com/JetBrains/JetBrainsMono
+- `night_text.ttf`: from Lora, Copyright 2011 The Lora Project Authors, with Reserved Font Name "Lora". https://github.com/cyrealtype/Lora-Cyrillic
+- `soft_text.ttf`: from Nunito, Copyright 2014 The Nunito Project Authors. https://github.com/googlefonts/nunito
+- `soft_numbers.ttf`: from Quicksand, Copyright 2011 The Quicksand Project Authors, with Reserved Font Name "Quicksand". https://github.com/andrew-paglinawan/QuicksandFamily
+- `sport_text_*.ttf` and `sport_numbers_*.ttf`: from Barlow and Barlow Condensed, Copyright 2017 The Barlow Project Authors. https://github.com/jpt/barlow
+- `editorial_text.ttf`: from Source Sans 3, Copyright 2010-2020 Adobe, with Reserved Font Name "Source". https://github.com/adobe-fonts/source-sans
+- `editorial_numbers.ttf`: from Fraunces, Copyright 2018 The Fraunces Project Authors. https://github.com/undercasetype/Fraunces
+
+The files named after a look are renamed inside as well: a changed font may not carry a reserved name.
 
 ## Bundled Medicine Names
 

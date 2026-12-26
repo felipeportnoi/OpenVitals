@@ -13,6 +13,7 @@ import tech.mmarca.openvitals.data.repository.MedicationPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.ScreenshotPreferencesStore
 import tech.mmarca.openvitals.data.repository.TodayPanelPreferencesStore
+import tech.mmarca.openvitals.data.repository.VisualThemePreferencesStore
 import tech.mmarca.openvitals.data.repository.SessionDistancePreferencesRepository
 import tech.mmarca.openvitals.data.repository.WatchDrinkSizesStore
 import tech.mmarca.openvitals.data.repository.contract.ActivitySplitPreferences
@@ -39,6 +40,7 @@ import tech.mmarca.openvitals.data.repository.contract.NutritionDisplayPreferenc
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.ScreenshotPreferences
 import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
+import tech.mmarca.openvitals.data.repository.contract.VisualThemePreferences
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
@@ -135,6 +137,9 @@ abstract class PreferencesModule {
 
     @Binds
     abstract fun bindTodayPanelPreferences(impl: TodayPanelPreferencesStore): TodayPanelPreferences
+
+    @Binds
+    abstract fun bindVisualThemePreferences(impl: VisualThemePreferencesStore): VisualThemePreferences
 
     /** Its own store, for the same reason. */
     @Binds

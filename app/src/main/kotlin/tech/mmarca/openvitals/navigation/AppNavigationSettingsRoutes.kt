@@ -51,7 +51,7 @@ internal fun NavGraphBuilder.settingsRoutes(
     }
 
     composable(Screen.SettingsDisplay.route) {
-        DisplaySettingsScreen(viewModel = hiltViewModel())
+        DisplaySettingsScreen(viewModel = hiltViewModel(), appearance = hiltViewModel())
     }
 
     composable(Screen.SettingsActivities.route) {

@@ -12,8 +12,8 @@ import tech.mmarca.openvitals.R
 
 /*
  * The fonts ship inside the app, cut to the Latin alphabet: there is no
- * network to fetch them from. Each file is one variable font, so one resource
- * gives every weight. Their licences are in THIRD_PARTY_NOTICES.md.
+ * network to fetch them from. Most files are one variable font, so one
+ * resource gives every weight; the sport ones are a file per weight. Their licences are in THIRD_PARTY_NOTICES.md.
  */
 
 private val Weights = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold)
@@ -33,4 +33,35 @@ internal fun variableFamily(@FontRes resource: Int, maxWeight: Int = FontWeight.
 internal val StandardFonts = AppFonts(
     text = variableFamily(R.font.inter),
     numbers = variableFamily(R.font.space_grotesk, maxWeight = FontWeight.Bold.weight),
+)
+
+internal val OledFonts = AppFonts(
+    text = variableFamily(R.font.oled_text, maxWeight = FontWeight.Bold.weight),
+    numbers = variableFamily(R.font.oled_numbers),
+)
+
+/** One serif for both. */
+internal val NightFonts = variableFamily(R.font.night_text, maxWeight = FontWeight.Bold.weight)
+    .let { AppFonts(text = it, numbers = it) }
+
+internal val SoftFonts = AppFonts(
+    text = variableFamily(R.font.soft_text),
+    numbers = variableFamily(R.font.soft_numbers, maxWeight = FontWeight.Bold.weight),
+)
+
+internal val SportFonts = AppFonts(
+    text = FontFamily(
+        Font(R.font.sport_text_regular, FontWeight.Normal),
+        Font(R.font.sport_text_semibold, FontWeight.SemiBold),
+        Font(R.font.sport_text_bold, FontWeight.Bold),
+    ),
+    numbers = FontFamily(
+        Font(R.font.sport_numbers_semibold, FontWeight.SemiBold),
+        Font(R.font.sport_numbers_bold, FontWeight.Bold),
+    ),
+)
+
+internal val EditorialFonts = AppFonts(
+    text = variableFamily(R.font.editorial_text),
+    numbers = variableFamily(R.font.editorial_numbers),
 )

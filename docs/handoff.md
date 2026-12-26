@@ -158,7 +158,7 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - a aba Saúde também leva às telas de Sono, Recuperação, Esforço e estresse e às antigas abas de área (que ainda têm a comparação de 5 níveis);
    - conquistas e configurações saíram da barra de cima e foram para a aba Mais;
    - a tela antiga de alimentos só abre pelo widget.
-4. **Os 6 temas** (`docs/design/prototype/themes.json`) na aba Mais/Configurações, ao lado das paletas de `f66e1ba`. As fontes precisam ser empacotadas no app, porque não há internet para buscar Google Fonts.
+4. **Feito: os 6 temas** na aba Mais e em Configurações → Exibição, com as fontes dentro do app. Escolher um tema volta para o modo escuro e para a cor do próprio tema; a paleta de cores e os modos claro e AMOLED podem ser escolhidos depois, por cima.
 5. Opcional: "Dados do Zepp de HH:MM" no topo da aba Hoje, usando o horário do último registro no mirror.
 
 Pergunte ao usuário por qual parte começar, se ele não disser.

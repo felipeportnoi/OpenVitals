@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.data.repository.contract.VisualThemePreferences
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.openvitals.features.onboarding.OnboardingScreen
 import tech.mmarca.openvitals.features.onboarding.OnboardingViewModel
@@ -25,6 +26,8 @@ class HealthConnectOnboardingActivity : AppCompatActivity() {
 
     @Inject lateinit var preferencesRepository: PreferencesRepository
 
+    @Inject lateinit var visualThemePreferences: VisualThemePreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -33,6 +36,7 @@ class HealthConnectOnboardingActivity : AppCompatActivity() {
             val appThemeMode by preferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle()
             val dynamicColor by preferencesRepository.dynamicColorFlow.collectAsStateWithLifecycle()
             val appColorTheme by preferencesRepository.appColorThemeFlow.collectAsStateWithLifecycle()
+            val visualTheme by visualThemePreferences.visualThemeFlow.collectAsStateWithLifecycle()
             val appDarkTheme = appThemeMode.isDarkTheme(isSystemInDarkTheme())
 
             LaunchedEffect(appDarkTheme) {
@@ -54,6 +58,7 @@ class HealthConnectOnboardingActivity : AppCompatActivity() {
                 themeMode = appThemeMode,
                 dynamicColor = dynamicColor,
                 colorTheme = appColorTheme,
+                visualTheme = visualTheme,
             ) {
                 val viewModel = hiltViewModel<OnboardingViewModel>()
                 OnboardingScreen(
