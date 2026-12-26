@@ -99,7 +99,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
         refreshKey = state.selectedDate,
     ) { _ ->
         PullToRefreshBox(
-            isRefreshing = state.isLoading && state.display != null,
+            isRefreshing = (state.isLoading || state.isPulling) && state.display != null,
             onRefresh = viewModel::refresh,
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -115,14 +115,16 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                     unitFormatter = unitFormatter,
                     navigation = navigation,
                     dayNavigator = { modifier ->
-                        DayNavigator(
-                            date = state.selectedDate,
-                            canGoForward = state.selectedDate.isBefore(LocalDate.now()),
-                            onPreviousDay = viewModel::previousDay,
-                            onNextDay = viewModel::nextDay,
-                            onOpenCalendar = { showDatePicker = true },
-                            modifier = modifier,
-                        )
+                        Column(modifier) {
+                            DayNavigator(
+                                date = state.selectedDate,
+                                canGoForward = state.selectedDate.isBefore(LocalDate.now()),
+                                onPreviousDay = viewModel::previousDay,
+                                onNextDay = viewModel::nextDay,
+                                onOpenCalendar = { showDatePicker = true },
+                            )
+                            DataTimeLine(state.latestRecord, state.isPulling, onRefresh = viewModel::refresh)
+                        }
                     },
                     onCustomizePanel = { showPanelSheet = true },
                 )

@@ -4919,4 +4919,8 @@
     <string name="visual_theme_sport_body">Grafite com números condensados e destaque limão, no clima do treino.</string>
     <string name="visual_theme_editorial">Editorial</string>
     <string name="visual_theme_editorial_body">Azul-tinta com números em serifa, como uma revista de saúde para você ler com calma.</string>
+    <string name="today_data_zepp">Dados do Zepp de %1$s · atualizar</string>
+    <string name="today_data_other">Dados de %1$s · atualizar</string>
+    <string name="today_data_none">Sem dados recentes · atualizar</string>
+    <string name="today_data_refreshing">Buscando dados novos…</string>
 </resources>

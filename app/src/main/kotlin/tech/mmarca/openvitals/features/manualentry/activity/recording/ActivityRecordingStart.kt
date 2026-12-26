@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.data.mirror.read.ZeppPackage
 import tech.mmarca.openvitals.domain.model.BleConnectionStatus
 import tech.mmarca.openvitals.domain.model.BleDeviceConnectionStatus
 import tech.mmarca.openvitals.domain.model.BleSensorCapability
@@ -70,9 +71,6 @@ internal fun RecordingStartBlockerText(blocker: RecordingStartBlocker?) {
         modifier = Modifier.fillMaxWidth(),
     )
 }
-
-/** Zepp, which has to be told to broadcast the band's heart rate before a recording can find it. */
-private const val ZeppPackage = "com.huami.watch.hmwatchmanager"
 
 /** With no heart rate sensor connected: how to make a Zepp band send it, and the way there. */
 @Composable

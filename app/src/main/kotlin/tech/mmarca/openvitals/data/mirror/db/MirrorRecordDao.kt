@@ -151,6 +151,25 @@ interface MirrorRecordDao {
     @Query("SELECT MAX(end_millis) FROM mirror_records WHERE type = :type AND start_millis >= :sinceMillis")
     suspend fun latestEndSince(type: Int, sinceMillis: Long): Long?
 
+    /**
+     * For each app but [ownPackage], the latest end by [untilMillis] of a record of [types] that
+     * starts at or after [sinceMillis].
+     */
+    @Query(
+        """
+        SELECT origin_package, MAX(end_millis) AS end_millis FROM mirror_records
+        WHERE type IN (:types) AND start_millis >= :sinceMillis AND end_millis <= :untilMillis
+          AND origin_package != :ownPackage
+        GROUP BY origin_package
+        """,
+    )
+    suspend fun latestEndByOrigin(
+        types: List<Int>,
+        sinceMillis: Long,
+        untilMillis: Long,
+        ownPackage: String,
+    ): List<MirrorOriginEnd>
+
     /** The latest start of a record of [type], or null when the copy holds none. */
     @Query("SELECT MAX(start_millis) FROM mirror_records WHERE type = :type")
     suspend fun latestStart(type: Int): Long?

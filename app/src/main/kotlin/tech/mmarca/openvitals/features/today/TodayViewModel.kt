@@ -15,12 +15,16 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.mirror.read.LatestRecord
+import tech.mmarca.openvitals.data.mirror.read.LatestRecords
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.JournalRepository
 import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
@@ -38,6 +42,10 @@ data class TodayUiState(
     val display: TodayDisplay? = null,
     val isLoading: Boolean = true,
     val error: ScreenError? = null,
+    /** How far the data in the copy goes; null when no other app wrote any lately. */
+    val latestRecord: LatestRecord? = null,
+    /** The copy is being brought level because the user asked. */
+    val isPulling: Boolean = false,
 )
 
 /**
@@ -54,6 +62,8 @@ class TodayViewModel @Inject constructor(
     private val nextAlarmSource: NextAlarmSource,
     private val dailyGoalPreferences: DailyGoalPreferences,
     private val panelPreferences: TodayPanelPreferences,
+    private val latestRecords: LatestRecords,
+    private val mirrorSync: MirrorSync,
 ) : ViewModel() {
 
     private class CachedFigures(val date: LocalDate, val readAt: Instant, val figures: HistoryFigures)
@@ -65,14 +75,30 @@ class TodayViewModel @Inject constructor(
     private var userPinnedPastDay = false
     private var resumedOnce = false
     private var cachedFigures: CachedFigures? = null
+    private var loadRunning = false
+    private var changedWhileLoading = false
 
     init {
         load(_uiState.value.selectedDate)
+        viewModelScope.launch {
+            mirrorSync.dataChanged.collect {
+                // A load under way is left to finish, both steps of it, then the day is read again:
+                // a first copy of the history brings news every few seconds.
+                if (loadRunning) changedWhileLoading = true else load(_uiState.value.selectedDate)
+            }
+        }
     }
 
+    /** What the user asked for: Health Connect's news first, then the day again. */
     fun refresh() {
+        if (_uiState.value.isPulling) return
         cachedFigures = null
-        load(_uiState.value.selectedDate)
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isPulling = true)
+            optional(Unit) { withContext(Dispatchers.IO) { mirrorSync.pull() } }
+            _uiState.value = _uiState.value.copy(isPulling = false)
+            load(_uiState.value.selectedDate)
+        }
     }
 
     /** On return to the screen: today moves on, a day the user chose stays. The first resume is the load [init] made. */
@@ -108,6 +134,9 @@ class TodayViewModel @Inject constructor(
                 error = null,
                 display = _uiState.value.display.takeIf { _uiState.value.selectedDate == date },
             )
+            loadRunning = true
+            changedWhileLoading = false
+            _uiState.value = _uiState.value.copy(latestRecord = optional(null) { latestRecords.latest() })
             runCatching {
                 val inputs = loadDay(date)
                 val cached = cachedFigures
@@ -124,6 +153,9 @@ class TodayViewModel @Inject constructor(
                     error = error.toScreenError(R.string.screen_error_generic),
                 )
             }
+            if (!isCurrent) return@load
+            loadRunning = false
+            if (changedWhileLoading) load(date)
         }
     }
 

@@ -4937,4 +4937,8 @@
     <string name="visual_theme_sport_body">Graphite with condensed numbers and a lime accent, in a training mood.</string>
     <string name="visual_theme_editorial">Editorial</string>
     <string name="visual_theme_editorial_body">Ink blue with serif numbers, like a health magazine to read slowly.</string>
+    <string name="today_data_zepp">Zepp data from %1$s · refresh</string>
+    <string name="today_data_other">Data from %1$s · refresh</string>
+    <string name="today_data_none">No recent data · refresh</string>
+    <string name="today_data_refreshing">Looking for new data…</string>
 </resources>

@@ -97,3 +97,9 @@ class MirrorRecordKey(
     @ColumnInfo(name = "local_id") val localId: String?,
     @ColumnInfo(name = "last_modified_millis") val lastModifiedMillis: Long,
 )
+
+/** How far the records of one app reach. */
+class MirrorOriginEnd(
+    @ColumnInfo(name = "origin_package") val originPackage: String,
+    @ColumnInfo(name = "end_millis") val endMillis: Long,
+)
