@@ -171,9 +171,9 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 11. **Feito: recuperação e esforço por uma fórmula aberta** (whoop-formulas, MIT; constantes em `domain/daily/ScoreConstants.kt`), a pedido do usuário. O sono não mudou. O que vale lembrar:
    - a recuperação ganhou pesos novos depois da fork-24, reajustados em 3.951 noites de 16 pessoas (exports públicos; erro médio de 4,4 fora do ajuste, segundo a pesquisa que os gerou, não conferido aqui); a regularidade do sono saiu da conta;
    - o esforço continua ajustado em uma pessoa. As duas são aproximações, não a fórmula oficial de ninguém; a tela diz isso sem citar marca;
-   - decisões próprias: musculação soma 1 de carga por minuto, até 90 min; minuto sem batimento não soma nada;
+   - decisões próprias: musculação soma 1,85 de carga por minuto, até 60 min por sessão (medido em 110 treinos de 2 pessoas; o teto é a parte menos certa); minuto sem batimento não soma nada;
    - FC máxima medida só vale quando passa da prevista pela idade; menos de 7 noites com VFC, só "Calibrando"; de 7 a 13, a nota e "Calibrando"; esforço só depois de 7 dias com FC em repouso;
-   - nenhuma nota é gravada: tudo é recalculado ao abrir. Para voltar às notas da fork-23, reverta o commit dos pesos novos e o 145ad27, nessa ordem;
+   - nenhuma nota é gravada: tudo é recalculado ao abrir. Para voltar às notas da fork-23, reverta o commit da musculação, o fee5772 e o 145ad27, nessa ordem;
    - não testado com os dados reais do usuário.
 
 Pergunte ao usuário por qual parte começar, se ele não disser.

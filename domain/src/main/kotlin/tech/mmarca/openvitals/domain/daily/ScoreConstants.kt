@@ -32,10 +32,10 @@ internal object StrainConstants {
 
     /**
      * The load of a minute of strength training on top of its heart rate, which stays low while the muscles
-     * work: that of a minute at half the heart rate reserve, 1 by the curve above. This app's own choice.
+     * work. Measured on 110 strength sessions of two people in public exports.
      */
-    const val StrengthLoadPerMinute = 1.0
+    const val StrengthLoadPerMinute = 1.85
 
     /** Past this a strength session adds no more: long ones are mostly rest between sets, or a timer left on. */
-    const val MaxStrengthMinutes = 90.0
+    const val MaxStrengthMinutes = 60.0
 }

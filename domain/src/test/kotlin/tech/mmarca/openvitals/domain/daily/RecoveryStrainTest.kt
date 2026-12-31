@@ -88,10 +88,16 @@ class RecoveryStrainTest {
     }
 
     @Test fun `strength adds inside the logarithm`() {
-        val without = calculateStrain(minutes(60, 90), 60.0, scale)!!
-        val with = calculateStrain(minutes(60, 90), 60.0, scale, strengthMinutes = 60.0)!!
-        assertThat(with.load).isWithin(1e-6).of(without.load + 60)
-        assertThat(with.strain).isWithin(0.1).of(8.0)
+        // Reference values from the measurement, an hour at 90 bpm with these sessions in the day.
+        fun strain(vararg sessions: ExerciseData): Double {
+            val strength = strengthByDay(sessions.toList(), ZoneOffset.UTC).values.singleOrNull()?.loadMinutes ?: 0.0
+            return calculateStrain(minutes(60, 90), 60.0, scale, strength)!!.strain
+        }
+        assertThat(strain()).isWithin(0.006).of(3.76)
+        assertThat(strain(lifting(0, 30))).isWithin(0.006).of(7.72)
+        assertThat(strain(lifting(0, 60))).isWithin(0.006).of(10.41)
+        assertThat(strain(lifting(0, 90))).isWithin(0.006).of(10.41)
+        assertThat(strain(lifting(0, 40), lifting(200, 40))).isWithin(0.006).of(11.83)
     }
 
     @Test fun `no strain without two readings or with a rest above the maximum`() {
@@ -109,12 +115,12 @@ class RecoveryStrainTest {
         source = "test",
     )
 
-    @Test fun `a session recorded twice counts once and a long one stops adding at 90 minutes`() {
+    @Test fun `a session recorded twice counts once and a long one stops adding at 60 minutes`() {
         val day = LocalDate.of(2026, 12, 20)
         assertThat(strengthByDay(listOf(lifting(5, 60), lifting(0, 60), lifting(0, 60, type = 0)), ZoneOffset.UTC))
-            .containsExactly(day, StrengthDay(minutes = 65.0, loadMinutes = 65.0))
+            .containsExactly(day, StrengthDay(minutes = 65.0, loadMinutes = 60.0))
         assertThat(strengthByDay(listOf(lifting(0, 150), lifting(300, 30)), ZoneOffset.UTC))
-            .containsExactly(day, StrengthDay(minutes = 180.0, loadMinutes = 120.0))
+            .containsExactly(day, StrengthDay(minutes = 180.0, loadMinutes = 90.0))
     }
 
     @Test fun `a measured maximum counts only above the one of the age`() {

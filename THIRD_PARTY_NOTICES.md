@@ -81,9 +81,9 @@ One register is not bundled. Spain's (AEMPS, Nomenclátor de prescripción) allo
 
 ## Recovery and strain formulas
 
-`calculateStrain` and its constants in `ScoreConstants.kt` (`domain/daily`) are ported to Kotlin from whoop-formulas, https://github.com/majcheradam/whoop-formulas, commit 61f0854901ec, `formulas.py` and `constants.json`, used under the MIT License. `recoveryPercent` is a form derived from the same project's, with weights fitted again on public data exports. The licence text and the project's NOTICE ship in the APK at `app/src/main/assets/licenses/MIT_whoop-formulas.txt`. They approximate the scores of a product this app has no tie to. Changes made to strain: time without heart rate adds nothing, and strength training adds a load of this app's own choosing.
+`calculateStrain` and its constants in `ScoreConstants.kt` (`domain/daily`) are ported to Kotlin from whoop-formulas, https://github.com/majcheradam/whoop-formulas, commit 61f0854901ec, `formulas.py` and `constants.json`, used under the MIT License. `recoveryPercent` is a form derived from the same project's, with weights fitted again on public data exports. The licence text and the project's NOTICE ship in the APK at `app/src/main/assets/licenses/MIT_whoop-formulas.txt`. They approximate the scores of a product this app has no tie to. Changes made to strain: time without heart rate adds nothing, and strength training adds a load measured on public exports.
 
-The recovery weights were fitted on several public exports, among them whoop-dataset by tanarchytan, licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Only the fitted weights are in this app; none of the data is.
+The recovery weights and the strength training load were fitted on several public exports, among them whoop-dataset by tanarchytan, licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Only the fitted weights are in this app; none of the data is.
 
 ## Helio Strap protocol
 

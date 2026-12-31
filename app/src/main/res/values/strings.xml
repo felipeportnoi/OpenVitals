@@ -4771,7 +4771,7 @@
     <string name="info_skin_temperature_how">The difference from the baseline your band keeps.</string>
     <string name="info_skin_temperature_good">Close to zero. A rise of 0.5 °C or more can be fever, alcohol, a warm room or the cycle.</string>
     <string name="info_strain_what">How hard your heart worked in the day, on a scale of 0 to 21.</string>
-    <string name="info_strain_how">Each minute counts by how far your heart rate is above rest, and hard minutes count for far more. Strength training adds a little per minute, since it tires the muscles without raising the heart rate much. A day at rest reads about 4, and 18 to 19 takes far more than 8 to 9. It is an approximation, not an official score.</string>
+    <string name="info_strain_how">Each minute counts by how far your heart rate is above rest, and hard minutes count for far more. Strength training adds to every minute, up to an hour a session, since it tires the muscles without raising the heart rate much. A day at rest reads about 4, and 18 to 19 takes far more than 8 to 9. It is an approximation, not an official score.</string>
     <string name="info_strain_good">It depends on recovery. Up to 10 on a red day, 10 to 14 on a yellow one and 14 to 18 on a green one.</string>
     <string name="info_moderate_zones_what">Time at a light to moderate effort.</string>
     <string name="info_moderate_zones_how">Minutes in zones 2 and 3, the whole day counted. Zone 1 is left out, since it starts near rest.</string>

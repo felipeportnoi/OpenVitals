@@ -4752,7 +4752,7 @@
     <string name="info_skin_temperature_how">A diferença em relação à referência que a pulseira guarda.</string>
     <string name="info_skin_temperature_good">Perto de zero. Subir 0,5 °C ou mais pode ser febre, álcool, quarto quente ou o ciclo menstrual.</string>
     <string name="info_strain_what">O quanto seu coração trabalhou no dia, numa escala de 0 a 21.</string>
-    <string name="info_strain_how">Cada minuto conta pelo quanto o batimento passa do repouso, e os minutos fortes contam muito mais. A musculação soma um pouco por minuto, porque cansa os músculos sem subir tanto o batimento. Um dia parado fica perto de 4, e ir de 18 para 19 exige muito mais que de 8 para 9. É uma aproximação, não uma nota oficial.</string>
+    <string name="info_strain_how">Cada minuto conta pelo quanto o batimento passa do repouso, e os minutos fortes contam muito mais. A musculação soma a cada minuto, até uma hora por sessão, porque cansa os músculos sem subir tanto o batimento. Um dia parado fica perto de 4, e ir de 18 para 19 exige muito mais que de 8 para 9. É uma aproximação, não uma nota oficial.</string>
     <string name="info_strain_good">Depende da recuperação: até 10 em dia vermelho, de 10 a 14 no amarelo e de 14 a 18 no verde.</string>
     <string name="info_moderate_zones_what">Tempo em intensidade leve a moderada.</string>
     <string name="info_moderate_zones_how">Minutos nas zonas 2 e 3, contando o dia todo. A zona 1 fica de fora porque começa perto do repouso.</string>
