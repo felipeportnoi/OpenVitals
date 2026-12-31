@@ -79,8 +79,7 @@ private val ContentMaxWidth = 720.dp
 private const val SummaryIndex = 1
 
 /**
- * The home screen: recovery as the one big figure, three figures under it,
- * one tip, the two monitors, the day itself (activities, tonight, the
+ * The home screen: sleep, recovery and strain as three rings, one tip, the two monitors, the day itself (activities, tonight, the
  * journal), the plan and the user's own panel. The figures come first; what
  * compares with the days before follows once those are read.
  */

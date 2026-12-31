@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,12 +23,11 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.ui.theme.Spacing
 
-private val HeroWidth = 160.dp
-private val HeroHeight = 88.dp
-private val FigureHeight = 64.dp
+private val LineWidth = 200.dp
+private val LineHeight = 24.dp
 private val RowHeight = 56.dp
 
-/** The home screen's shape while the first day is read: the big figure, the three under it, and rows. */
+/** The home screen's shape while the first day is read: the three rings, a line, and rows. */
 @Composable
 internal fun TodaySkeleton(modifier: Modifier = Modifier) {
     val loading = stringResource(R.string.loading)
@@ -38,10 +39,10 @@ internal fun TodaySkeleton(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
-        Block(HeroHeight, Modifier.width(HeroWidth))
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-            repeat(3) { Block(FigureHeight, Modifier.weight(1f)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            repeat(3) { Box(Modifier.weight(1f).aspectRatio(1f).background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)) }
         }
+        Block(LineHeight, Modifier.width(LineWidth))
         repeat(3) { Block(RowHeight, Modifier.fillMaxWidth()) }
     }
 }

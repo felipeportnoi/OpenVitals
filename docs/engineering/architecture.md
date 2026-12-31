@@ -452,7 +452,7 @@ There is no Room table and no DataStore here, and nothing is cached: a backup is
 The start destination and the first bottom-navigation tab, laid out after `DESIGN.md`. It is a daily snapshot navigated by day, like the dashboard, not a period-based detail screen. From the top:
 
 - How far the data goes: the end of Zepp's last record in the local copy, or of any other app's without one (`LatestRecords`, seven days back). A tap, like pulling the screen down, pulls the copy level and reads the day again.
-- The summary (`TodaySummary`): recovery (0-100 %) as the one big figure, with its band as an icon and a word, then sleep (the night's mark, `sleepScore`), strain (0-21) and HRV. A tap opens the figure's screen. Under each, `NormalBand` draws the user's usual range (`MetricStanding.typical`) and today's dot. A figure that is missing shows a dash and the reason. Past the summary, a bar with recovery, sleep and strain stays at the top.
+- The summary (`TodaySummary`): three rings, sleep (the night's mark, `sleepScore`), recovery (0-100 %) and strain (0-21), then recovery's band as an icon and words. A tap opens the ring's screen. A thin arc inside each ring is the user's usual range (`MetricStanding.typical`). A figure that is missing shows a dash and the reason. Past the summary, a bar with recovery, sleep and strain stays at the top.
 - One tip (`CoachTip`), at most two short sentences; nothing without data.
 - Health monitor: how many of HRV, resting heart rate, respiratory rate, blood oxygen and skin temperature are inside the user's own range (`healthMonitor`; the mean of 30 days and 1.5 standard deviations, from five days on).
 - Stress monitor: 0-3 from heart rate alone, workouts and sleep left out (`stressDay`). It is not the 0-100 stress of the readiness screens.
@@ -475,7 +475,7 @@ Current files:
 - [`DailyHistorySource.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/DailyHistorySource.kt): the reads behind `buildDailyHistory`; a figure without a grant is empty, not an error
 - [`DailyRingSources.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/DailyRingSources.kt): the reads and settings the rings and the trends share (heart rate, sleep sessions, zones, sleep goal)
 - [`TodayDisplayState.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayDisplayState.kt): `buildTodayDisplay`, the pure step from those reads to the screen
-- [`TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt) and its parts: `TodaySummary.kt`, `NormalBand.kt`, `TodayCoachTip.kt`, `TodayMonitorRows.kt`, `TodaySkeleton.kt`, `TodayDayCards.kt`, `TodayPlanCards.kt`, `DayLineChart.kt`; `RingGauge.kt` is the ring other screens draw; `DailyMetricText.kt` names and formats each metric
+- [`TodayScreen.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/today/TodayScreen.kt) and its parts: `TodaySummary.kt`, `RingGauge.kt`, `TodayCoachTip.kt`, `TodayMonitorRows.kt`, `TodaySkeleton.kt`, `TodayDayCards.kt`, `TodayPlanCards.kt`, `DayLineChart.kt`; `DailyMetricText.kt` names and formats each metric
 
 ### Ring screens, monitors and trends
 

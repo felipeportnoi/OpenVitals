@@ -37,7 +37,7 @@ class TodayVisualRegressionTest {
 
     private fun check(golden: String, display: TodayDisplay, themeMode: AppThemeMode = AppThemeMode.DARK) {
         composeRule.setContent {
-            OpenVitalsVisualTestSurface(height = 352.dp, themeMode = themeMode) {
+            OpenVitalsVisualTestSurface(height = 264.dp, themeMode = themeMode) {
                 // The app's scaffold sets this; the bare surface does not.
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
                     TodaySummary(display, testUnitFormatter(), TodayFixtures.navigation, Modifier.padding(horizontal = Spacing.lg))

@@ -6,8 +6,8 @@ Regras de interface para o app. Coloque na raiz do projeto como `DESIGN.md` e ci
 
 ## 1. Tela inicial
 
-- Uma resposta principal para "como estou hoje?". Um único número grande. [P]
-- Abaixo dele, no máximo 3 métricas de apoio. O resto vai em linhas simples, não em grade de cards iguais. [P]
+- "Como estou hoje?" se responde com três anéis: sono, recuperação e esforço, com o "seu normal" num arco fino dentro de cada um. Decisão do usuário: um único número grande foi testado e recusado.
+- Abaixo deles, no máximo uma dica. O resto vai em linhas simples, não em grade de cards iguais. [P]
 - Três níveis: resumo → métrica → histórico. Gráfico detalhado só a partir do segundo. [F1, F2]
 - Números e gráficos antes de qualquer texto de IA. [F3]
 
@@ -74,7 +74,7 @@ Paleta de partida [P]. Contraste medido nas três superfícies.
 - Rótulo direto no gráfico em vez de legenda, quando couber. [F7]
 - Sem rótulo girado e sem casa decimal inútil. [F7]
 - No máximo 3 marcas no eixo vertical. [P]
-- Anel só para meta com 100% real (passos, água). Nunca para HRV ou frequência em repouso. [P]
+- Anel só para meta com 100% real (passos, água) e para os três da tela inicial. Nunca para HRV ou frequência em repouso. [P]
 - Dia sem dado é um buraco na linha, nunca zero. [P]
 
 ## 7. Estados e movimento

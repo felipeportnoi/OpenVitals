@@ -4497,10 +4497,10 @@
     <string name="today_sleep_performance_label">Desempenho do sono</string>
     <string name="today_zone_label">Zona %1$d</string>
     <string name="today_calibrating">Calibrando</string>
-    <string name="today_recovery_high">Alta</string>
-    <string name="today_recovery_medium">Média</string>
-    <string name="today_recovery_low">Baixa</string>
-    <string name="today_normal_range">Seu normal: %1$d–%2$d%%</string>
+    <string name="today_recovery_high">Recuperação alta</string>
+    <string name="today_recovery_medium">Recuperação média</string>
+    <string name="today_recovery_low">Recuperação baixa</string>
+    <string name="today_normal_range">Arco fino: seu normal. Recuperação %1$d–%2$d%%</string>
     <string name="today_normal_learning">Ainda aprendendo seu normal</string>
     <string name="today_strain_calibrating">O esforço aparece depois de 7 dias com frequência cardíaca em repouso.</string>
     <string name="ring_recovery_calibrating">Aprendendo a sua VFC normal: %1$d de %2$d noites até agora.</string>
