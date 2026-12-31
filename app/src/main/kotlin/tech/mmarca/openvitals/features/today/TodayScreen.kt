@@ -5,8 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.provider.AlarmClock
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,8 +34,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -48,13 +51,16 @@ import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
-import tech.mmarca.openvitals.ui.components.DayNavigator
+import tech.mmarca.openvitals.ui.components.DeclareAppBar
 import tech.mmarca.openvitals.ui.components.ErrorMessage
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.PullToRefreshBox
+import tech.mmarca.openvitals.ui.components.ScreenAppBar
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
+import tech.mmarca.openvitals.ui.theme.Motion
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.animationDuration
 
 /** Where the home screen's parts lead. */
 data class TodayNavigation(
@@ -75,12 +81,12 @@ data class TodayNavigation(
 
 private val ContentMaxWidth = 720.dp
 
-/** The summary's place in the list; past it the one-line bar takes over. */
+/** The summary's place in the list; past it the small rings take over. */
 private const val SummaryIndex = 1
 
 /**
- * The home screen: sleep, recovery and strain as three rings, one tip, the two monitors, the day itself (activities, tonight, the
- * journal), the plan and the user's own panel. The figures come first; what
+ * The home screen: sleep, recovery and strain as three rings, the two monitors, the day itself (one tip, activities,
+ * tonight, the journal), the plan and the user's own panel. The figures come first; what
  * compares with the days before follows once those are read.
  */
 @Composable
@@ -89,6 +95,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
     val panelMetrics by viewModel.panelMetrics.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showPanelSheet by rememberSaveable { mutableStateOf(false) }
+    DeclareAppBar(ScreenAppBar(containerColor = homeBackdropTop()))
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resume() }
 
     WithHealthConnectFeatureScreen(
@@ -114,7 +121,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                     navigation = navigation,
                     dayNavigator = { modifier ->
                         Column(modifier) {
-                            DayNavigator(
+                            DayPill(
                                 date = state.selectedDate,
                                 canGoForward = state.selectedDate.isBefore(LocalDate.now()),
                                 onPreviousDay = viewModel::previousDay,
@@ -163,7 +170,7 @@ internal fun TodayContent(
     val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
     val summaryGone by remember { derivedStateOf { listState.firstVisibleItemIndex > SummaryIndex } }
     val gutter = Modifier.padding(horizontal = Spacing.lg)
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Box(modifier = Modifier.fillMaxSize().homeBackdrop().clipToBounds(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -175,10 +182,7 @@ internal fun TodayContent(
             item(key = "day") { dayNavigator(gutter.padding(vertical = Spacing.sm)) }
             // One item, or the bar would take over with half of it still in view.
             item(key = "summary") { TodaySummary(display, unitFormatter, navigation, gutter) }
-            display.coaching?.takeIf { coachCopy(it) != null }?.let { coaching ->
-                item(key = "tip") { CoachTip(coaching, gutter.padding(top = Spacing.md)) }
-            }
-            item(key = "monitors") { MonitorRows(display, navigation, unitFormatter, timeFormatter, gutter) }
+            item(key = "monitors") { MonitorCards(display, navigation, unitFormatter, timeFormatter, gutter) }
             dayItems(date, display, unitFormatter, timeFormatter, navigation, gutter)
             comparisonItems(display, panelMetrics, unitFormatter, navigation, onCustomizePanel, gutter)
             item(key = "disclaimer") {
@@ -190,7 +194,12 @@ internal fun TodayContent(
                 )
             }
         }
-        AnimatedVisibility(visible = summaryGone, enter = fadeIn(), exit = fadeOut()) {
+        val slide = tween<IntOffset>(animationDuration(Motion.standardMillis))
+        AnimatedVisibility(
+            visible = summaryGone,
+            enter = slideInVertically(slide) { -it },
+            exit = slideOutVertically(slide) { -it },
+        ) {
             SummaryBar(display, unitFormatter, Modifier.widthIn(max = ContentMaxWidth))
         }
     }
@@ -210,6 +219,9 @@ private fun LazyListScope.dayItems(
                 Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.today_cd_add))
             }
         }
+    }
+    display.coaching?.takeIf { coachCopy(it) != null }?.let { coaching ->
+        item(key = "tip") { CoachTip(coaching, gutter) }
     }
     item(key = "activities") {
         ActivitiesSection(

@@ -7,7 +7,9 @@ Regras de interface para o app. Coloque na raiz do projeto como `DESIGN.md` e ci
 ## 1. Tela inicial
 
 - "Como estou hoje?" se responde com três anéis: sono, recuperação e esforço, com o "seu normal" num arco fino dentro de cada um. Decisão do usuário: um único número grande foi testado e recusado.
-- Abaixo deles, no máximo uma dica. O resto vai em linhas simples, não em grade de cards iguais. [P]
+- A tela segue a estrutura do app da WHOOP, a pedido do usuário, que achou a versão em linhas sem graça: o dia numa pílula, os três anéis, os dois monitores lado a lado, "Meu dia" (uma dica, atividades, sono desta noite, diário), "Meu plano" e "Meu painel". Nome, logo e textos são só nossos.
+- Ao rolar, os três anéis viram uma barra de anéis pequenos no topo.
+- No máximo uma dica.
 - Três níveis: resumo → métrica → histórico. Gráfico detalhado só a partir do segundo. [F1, F2]
 - Números e gráficos antes de qualquer texto de IA. [F3]
 
@@ -33,14 +35,15 @@ Paleta de partida [P]. Contraste medido nas três superfícies.
 | Texto secundário | `#9DB0AE` | 5,7:1 |
 | Destaque (só o que é tocável) | `#8FD3FF` | 8,0:1 |
 | Faixa normal nos gráficos | `#6B8A90` | acima de 3:1 |
-| Bom | `#6FCF97` | 6,8:1 |
-| Atenção | `#F2C14E` | 7,8:1 |
-| Ruim | `#F58A80` | 5,5:1 |
+| Bom | `#19E62E` | 7,6:1 |
+| Atenção | `#FFD23F` | 9,0:1 |
+| Ruim | `#FF7468` | 4,9:1 |
 
 - Cor de status só para status, sempre junto de ícone ou palavra. Cor nunca é o único sinal. [F4]
 - Texto: 4,5:1 no mínimo. Texto grande e partes essenciais de gráficos: 3:1. [F4]
 - Separar áreas pelo tom da superfície, não por borda e sombra. [F5]
 - Cor dinâmica do Android desligada por padrão; pode ser uma opção. [P]
+- Fundo da tela inicial: começa no tom da superfície elevada e chega à cor do fundo a 40% da altura. Só ali, e só entre esses dois tons.
 - Proibido: gradiente roxo/azul, brilho colorido, texto em gradiente, vidro fosco. [P]
 
 ## 4. Tipografia
@@ -63,7 +66,7 @@ Paleta de partida [P]. Contraste medido nas três superfícies.
 ## 5. Espaço e forma
 
 - Só 4, 8, 12, 16, 24 e 32dp. Espaço entre seções no mínimo o dobro do espaço dentro delas. [P]
-- Card só quando o bloco inteiro é tocável. Nunca card dentro de card. [P]
+- Card só quando o bloco inteiro é tocável; na tela inicial, cada bloco é um card. Nunca card dentro de card. [P]
 - Três raios: 8dp (campos), 16dp (cards), total (botão principal). [P]
 - Alinhar à esquerda; centralizar só o número principal. [P]
 - Um único conjunto de ícones, com o mesmo traço. Nada de emoji como ícone. [F6]

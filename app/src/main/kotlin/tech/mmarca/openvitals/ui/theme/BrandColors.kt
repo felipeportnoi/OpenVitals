@@ -14,9 +14,9 @@ object BrandColors {
     val Strain = Color(0xFF1E9BF0)
 
     /** Recovery's three bands; green is also "in range" and "better than usual". */
-    val Good = Color(0xFF6FCF97)
-    val Medium = Color(0xFFF2C14E)
-    val Low = Color(0xFFF58A80)
+    val Good = Color(0xFF19E62E)
+    val Medium = Color(0xFFFFD23F)
+    val Low = Color(0xFFFF7468)
 
     /** Worse than usual, or a figure to improve. */
     val Attention = Medium

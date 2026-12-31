@@ -2,7 +2,6 @@ package tech.mmarca.openvitals.features.today
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,11 +50,14 @@ import tech.mmarca.openvitals.domain.daily.PlanGoal
 import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.domain.daily.StressDay
 import tech.mmarca.openvitals.domain.daily.stressLevel
+import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.IconSizes
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.asText
+import tech.mmarca.openvitals.ui.theme.microLabelStyle
 import tech.mmarca.openvitals.ui.theme.numberStyle
+import tech.mmarca.openvitals.ui.theme.uppercaseLabel
 
 /** The goals followed from the day's own records. */
 @Composable
@@ -66,8 +68,8 @@ internal fun PlanSection(
     modifier: Modifier = Modifier,
 ) {
     val filled by rememberRevealed(plan.percent / 100f)
-    Box(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(
                 text = stringResource(R.string.today_plan_percent, plan.percent),
                 style = MaterialTheme.typography.bodySmall,
@@ -143,11 +145,10 @@ internal fun PanelSection(
     modifier: Modifier = Modifier,
 ) {
     val comparison = display.comparison ?: return
-    Box(modifier = modifier.fillMaxWidth()) {
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column {
             DailyMetric.entries.filter { it in metrics }.forEach { metric ->
                 MetricRow(
-                    inset = Dp.Hairline,
                     standing = comparison.standings.getValue(metric),
                     unitFormatter = unitFormatter,
                     onClick = { navigation.onOpenMetric(metric, display.day.date) },
@@ -174,19 +175,17 @@ internal fun MetricRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
-    /** Room at the sides: a card's, or none on the bare page. */
-    inset: Dp = Spacing.lg,
 ) {
     val metric = standing.metric
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = inset, vertical = Spacing.md),
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = Spacing.md)) {
-            Text(text = stringResource(metric.labelRes), style = MaterialTheme.typography.titleSmall)
+            Text(text = stringResource(metric.labelRes).uppercaseLabel(), style = microLabelStyle())
             description?.let {
                 Text(
                     text = it,
@@ -244,13 +243,13 @@ private fun StressRow(stress: StressDay, date: LocalDate, unitFormatter: UnitFor
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = Spacing.lg),
+            .padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = stringResource(R.string.today_panel_stress),
-                style = MaterialTheme.typography.titleSmall,
+                text = stringResource(R.string.today_panel_stress).uppercaseLabel(),
+                style = microLabelStyle(),
                 modifier = Modifier.weight(1f),
             )
             Text(text = unitFormatter.decimal(latest.score, 1), style = numberStyle(18.sp))

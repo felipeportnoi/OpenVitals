@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.DailyCoaching
+import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** The tip's headline and sentence; without one of its own, the sentence is the suggested strain. */
@@ -39,7 +41,7 @@ internal fun coachCopy(coaching: DailyCoaching): CoachCopy? = when (coaching.adv
     CoachAdvice.NO_DATA -> null
 }
 
-/** One tip for the day, under the figures it comes from: at most two short sentences. Nothing without data. */
+/** One tip for the day, the first card of the day: at most two short sentences. Nothing without data. */
 @Composable
 internal fun CoachTip(coaching: DailyCoaching, modifier: Modifier = Modifier) {
     val copy = coachCopy(coaching) ?: return
@@ -52,10 +54,12 @@ internal fun CoachTip(coaching: DailyCoaching, modifier: Modifier = Modifier) {
         R.string.today_coach_sleep_debt_body_no_bedtime -> stringResource(copy.body, percent)
         else -> stringResource(copy.body)
     }
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(text = stringResource(copy.headline), style = MaterialTheme.typography.titleMedium)
-        body?.let {
-            Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(text = stringResource(copy.headline), style = MaterialTheme.typography.titleMedium)
+            body?.let {
+                Text(text = it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

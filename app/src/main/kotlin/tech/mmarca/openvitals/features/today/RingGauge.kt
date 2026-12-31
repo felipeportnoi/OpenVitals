@@ -36,9 +36,11 @@ internal fun RingGauge(
     usual: ClosedFloatingPointRange<Float>? = null,
     /** How long after the first of a row of rings this one starts to fill. */
     delayMillis: Int = 0,
+    /** How long it takes to fill; zero for a ring that is there already. */
+    durationMillis: Int = Motion.ambientMillis,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val revealed by rememberRevealed(fraction.coerceIn(0f, 1f), delayMillis = delayMillis)
+    val revealed by rememberRevealed(fraction.coerceIn(0f, 1f), durationMillis, delayMillis = delayMillis)
     // The usual range is often read after the day: it comes in once the ring is on its way.
     val usualAlpha by animateFloatAsState(
         targetValue = if (usual == null) 0f else 1f,

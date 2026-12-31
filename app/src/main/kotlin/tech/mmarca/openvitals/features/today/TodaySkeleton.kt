@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,15 +26,16 @@ import tech.mmarca.openvitals.ui.theme.Spacing
 
 private val LineWidth = 200.dp
 private val LineHeight = 24.dp
-private val RowHeight = 56.dp
+private val CardHeight = 104.dp
 
-/** The home screen's shape while the first day is read: the three rings, a line, and rows. */
+/** The home screen's shape while the first day is read: the three rings, a line, the two monitors and cards. */
 @Composable
 internal fun TodaySkeleton(modifier: Modifier = Modifier) {
     val loading = stringResource(R.string.loading)
     Column(
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxSize()
+            .homeBackdrop()
             .padding(horizontal = Spacing.lg, vertical = Spacing.xxl)
             .clearAndSetSemantics { contentDescription = loading },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -43,7 +45,10 @@ internal fun TodaySkeleton(modifier: Modifier = Modifier) {
             repeat(3) { Box(Modifier.weight(1f).aspectRatio(1f).background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)) }
         }
         Block(LineHeight, Modifier.width(LineWidth))
-        repeat(3) { Block(RowHeight, Modifier.fillMaxWidth()) }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            repeat(2) { Block(CardHeight, Modifier.weight(1f)) }
+        }
+        repeat(2) { Block(CardHeight, Modifier.fillMaxWidth()) }
     }
 }
 

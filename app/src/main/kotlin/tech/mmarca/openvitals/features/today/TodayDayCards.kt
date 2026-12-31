@@ -80,18 +80,18 @@ internal fun ActivitiesSection(
     timeFormatter: DateTimeFormatter,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxWidth()) {
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column {
             CardLabel(
                 stringResource(R.string.today_activities),
-                Modifier.padding(vertical = Spacing.sm),
+                Modifier.padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg, bottom = Spacing.sm),
             )
             if (activities.isEmpty()) {
                 Text(
                     text = stringResource(R.string.today_activities_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = Spacing.sm),
+                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                 )
             }
             activities.forEach { activity ->
@@ -111,7 +111,7 @@ internal fun ActivitiesSection(
             if (canStart) {
                 CardLabel(
                     stringResource(R.string.today_quick_start),
-                    Modifier.padding(top = Spacing.lg),
+                    Modifier.padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg),
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
                     CardAction(
@@ -153,7 +153,7 @@ private fun ActivityRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = Spacing.sm),
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
@@ -218,9 +218,9 @@ internal fun TonightSection(
     onEditAlarm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxWidth()) {
+    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column {
-            Column(modifier = Modifier.padding(vertical = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 CardLabel(stringResource(R.string.today_tonight_title))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TimeFigure(stringResource(R.string.today_tonight_bedtime), tonight.bedtime.format(timeFormatter))
