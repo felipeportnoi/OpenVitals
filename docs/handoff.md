@@ -13,10 +13,10 @@ Documento para retomar o trabalho numa sessão nova. Leia junto com `AGENTS.md` 
 
 ## 2. Repositório e regras de git
 
-- Repo: `felipeportnoi/OpenVitals`. Branch de trabalho: `claude/admiring-mccarthy-ln7k69`. Faça push **só** nesse branch e **não** abra PR sem pedido.
+- Repo: `felipeportnoi/OpenVitals`. Branch de trabalho: `claude/elegant-hawking-l31q74` (muda a cada sessão). Faça push **só** nesse branch e **não** abra PR sem pedido.
 - Mensagens de commit terminam com:
   ```
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
   Claude-Session: <link da sessão atual>
   ```
 - O e-mail do usuário é privado: não use em lugar nenhum.
@@ -39,8 +39,9 @@ python3 scripts/verify-translations.py
 
 ## 4. Como sai um APK
 
-- Cada push no branch dispara `.github/workflows/fork-apk.yml`, que publica uma release `fork-<N>` com o APK assinado. O usuário instala por cima.
-- Último APK instalado: **fork-12**, do commit `ff84564`.
+- Cada push no branch dispara `.github/workflows/fork-apk.yml`, que roda os testes e o lint e só então publica uma release `fork-<N>` com o APK assinado. O usuário instala por cima.
+- A release só vira a "latest" (a que o Obtainium segue) se o commit contém o da latest atual. Senão sai como prerelease. Para forçar, rode o workflow à mão.
+- Último APK publicado: **fork-26**, do commit `533cca8`.
 - Para listar as releases: `gh api 'repos/felipeportnoi/OpenVitals/releases?per_page=30'`. A ordem não é cronológica, então filtre por `target_commitish`.
 - O GraphQL está bloqueado, então `gh release download` não funciona. Para baixar um asset: `gh api repos/felipeportnoi/OpenVitals/releases/assets/<id> -H "Accept: application/octet-stream" > arquivo`.
 
@@ -164,7 +165,7 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 6. **Feito: Configurações → Exportar dados** (`features/dataexport/`): 7, 14 ou 30 dias, em .md ou .txt, com o resumo do período e depois dia a dia. Dia sem dado sai "sem dado", nunca zero. Ciclo, medicamentos e registros médicos não entram.
 7. **Feito: "atualizar" mais rápido.** A tela lê o dia assim que as mudanças do Health Connect entram na cópia local; a manutenção da cópia (conferência diária, rotas, registros médicos, batimentos por minuto) continua por trás. No primeiro pedido do dia, em teste, são 9 leituras até a notícia em vez de 29. Se a manutenção de um pedido anterior ainda está rodando, o novo espera ela terminar.
 
-8. **Feito: visual novo, etapa 1** (`DESIGN.md` na raiz): paleta petróleo como tema "Padrão", Barlow e Barlow Semi Condensed em cinco tamanhos, espaços de 4 a 32dp, e nos gráficos a faixa "seu normal", só o último dia em destaque, no máximo três marcas e um buraco nos dias sem dado. O "Padrão" antigo virou "Clássico"; quem tinha "Padrão" recebe o novo. As cores de status (bom, atenção, ruim) e os gráficos mudam em todos os temas. **Falta a etapa 2:** a tela Início, depois que as notas novas estiverem prontas; os três anéis ficam até lá.
+8. **Feito: visual novo** (`DESIGN.md` na raiz): paleta petróleo como tema "Padrão", Barlow e Barlow Semi Condensed em cinco tamanhos, espaços de 4 a 32dp, e nos gráficos a faixa "seu normal", só o último dia em destaque, no máximo três marcas e um buraco nos dias sem dado. O "Padrão" antigo virou "Clássico"; quem tinha "Padrão" recebe o novo. As cores de status (bom, atenção, ruim) e os gráficos mudam em todos os temas. Na etapa 2, o Início trocou os três anéis por um número grande (recuperação), sono, esforço e VFC embaixo com a faixa "seu normal", uma dica só e linhas no lugar dos cards. As imagens de referência estão em `TodayVisualRegressionTest`.
 
 9. **Feito: início rápido** no cartão de atividades do Início: "Treino de força" e "Cardio". O app não pede nota de esforço no fim do treino, e o usuário não quer isso.
 10. **Primeira versão: ler a Helio Strap direto por Bluetooth,** sem o Zepp no meio (Configurações, Helio Strap), ao tocar em "atualizar" no Início. Testada só com pulseira simulada: falta testar no celular. Lê passos, frequência cardíaca, sono, VFC, FC de repouso, oxigênio, respiração e treinos; calorias, estresse e temperatura da pele ainda não. Só leitura; a chave da pulseira fica no Keystore, fora de log, backup e exportação.
@@ -174,6 +175,6 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - decisões próprias: musculação soma 1,85 de carga por minuto, até 60 min por sessão (medido em 110 treinos de 2 pessoas; o teto é a parte menos certa); minuto sem batimento não soma nada;
    - FC máxima medida só vale quando passa da prevista pela idade; menos de 7 noites com VFC, só "Calibrando"; de 7 a 13, a nota e "Calibrando"; esforço só depois de 7 dias com FC em repouso;
    - nenhuma nota é gravada: tudo é recalculado ao abrir. Para voltar às notas da fork-23, reverta o commit da musculação, o fee5772 e o 145ad27, nessa ordem;
-   - não testado com os dados reais do usuário.
+   - conferido com 13 noites reais do Zepp (só 6 com noites anteriores suficientes): a nota acompanha a VFC e cai em noite curta, sem nada quebrado, mas é pouco para julgar. O esforço não foi conferido com dados reais.
 
 Pergunte ao usuário por qual parte começar, se ele não disser.

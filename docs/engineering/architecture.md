@@ -881,7 +881,7 @@ The sync table (`synced_record_origins`) exists because Health Connect has no re
 WorkManager is used for the Apple Health import worker and the offline map import worker because those workflows can be long-running and user-visible.
 It is also used for one scheduled job, the home widget refresh.
 
-A phone-to-phone sync holds its own coroutine scope, is foreground and user-initiated, and has no background variant. Do not read any of this as a general background-sync layer, and do not design new features as if the mirror were already filled: read its "State of the work" first.
+A phone-to-phone sync holds its own coroutine scope, is foreground and user-initiated, and has no background variant. Do not read any of this as a general background-sync layer. The Health Connect mirror is live, but its first fill takes a while and a grant can be missing: read its "State of the work" before a feature relies on it.
 
 ### 5. Do not over-correct into a universal framework
 
