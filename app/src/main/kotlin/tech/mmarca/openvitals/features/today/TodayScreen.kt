@@ -67,6 +67,7 @@ data class TodayNavigation(
     val onOpenStress: (LocalDate) -> Unit,
     val onOpenMetric: (DailyMetric, LocalDate) -> Unit,
     val onOpenActivity: (String) -> Unit,
+    val onStartStrength: () -> Unit,
     val onStartCardio: () -> Unit,
     val onAddActivity: () -> Unit,
     val onAddRecord: () -> Unit,

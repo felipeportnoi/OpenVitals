@@ -12,7 +12,7 @@ import tech.mmarca.openvitals.domain.model.NutritionEntry
 
 class DayFoodTest {
 
-    private val goals = FoodGoals(2000.0, Macros(carbs = 300.0, protein = 100.0, fat = 45.0))
+    private val goals = FoodGoals(2000.0)
 
     private fun at(time: String) = Instant.parse("2026-09-30T$time:00Z")
 

@@ -1,18 +1,20 @@
 package tech.mmarca.openvitals.domain.daily
 
+import java.time.Instant
 import kotlin.math.floor
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
+import tech.mmarca.healthcalculations.model.ExerciseData
 
 /*
- * The food goals: an energy goal and the three macros that share it. The
- * macros never hold more energy than the goal: raising one lowers the others.
+ * The food goals: an energy goal and the share of it each macro takes. The
+ * shares are whole percents that make 100, so the macros never hold more
+ * energy than the goal.
  */
 
-/** [share] is its part of the energy until the user picks another. */
-enum class Macro(val kcalPerGram: Double, val share: Double, val goalKey: MetricDailyGoalKey) {
-    CARBS(4.0, 0.6, MetricDailyGoalKey.CARBS_GRAMS),
-    PROTEIN(4.0, 0.2, MetricDailyGoalKey.PROTEIN_GRAMS),
-    FAT(9.0, 0.2, MetricDailyGoalKey.FAT_GRAMS),
+enum class Macro(val kcalPerGram: Double, val goalKey: MetricDailyGoalKey) {
+    CARBS(4.0, MetricDailyGoalKey.CARBS_GRAMS),
+    PROTEIN(4.0, MetricDailyGoalKey.PROTEIN_GRAMS),
+    FAT(9.0, MetricDailyGoalKey.FAT_GRAMS),
 }
 
 /** Grams of the three macros. */
@@ -29,50 +31,65 @@ data class Macros(val carbs: Double, val protein: Double, val fat: Double) {
     fun energyOf(macro: Macro): Double = gramsOf(macro) * macro.kcalPerGram
 }
 
-data class FoodGoals(val energyKcal: Double, val macros: Macros) {
+/** Percent of the energy each macro takes. Only one that [isWhole] is a goal; the others are still being typed. */
+data class MacroSplit(val carbs: Int, val protein: Int, val fat: Int) {
 
-    /** Another energy goal, split between the macros as this one is. */
-    fun withEnergy(kcal: Double): FoodGoals =
-        FoodGoals(kcal, divide(kcal, Macro.entries.associateWith(macros::energyOf)).toMacros())
+    val total: Int get() = carbs + protein + fat
+    val isWhole: Boolean get() = total == WholePercent && Macro.entries.all { percentOf(it) in 0..WholePercent }
 
-    /** [grams] of [macro], as far as the energy goal allows; the other two share what is left as they do now. */
-    fun withMacro(macro: Macro, grams: Double): FoodGoals {
-        val others = Macro.entries - macro
-        val room = (energyKcal - others.sumOf { it.goalKey.minValue * it.kcalPerGram }) / macro.kcalPerGram
-        val kept = grams.coerceAtMost(floor(room)).coerceIn(macro.goalKey.minValue, macro.goalKey.maxValue)
-        val rest = divide(energyKcal - kept * macro.kcalPerGram, others.associateWith(macros::energyOf))
-        return copy(macros = (rest + (macro to kept)).toMacros())
+    fun percentOf(macro: Macro): Int = when (macro) {
+        Macro.CARBS -> carbs
+        Macro.PROTEIN -> protein
+        Macro.FAT -> fat
     }
 
-    /** These goals with the macros on the energy goal, for ones saved when nothing kept them there. */
-    fun fitted(): FoodGoals =
-        if (macros.energyKcal in energyKcal - WholeGramLoss..energyKcal) this else withEnergy(energyKcal)
+    /** What the split gives of [energyKcal], in whole grams rounded down so the sum never passes it. */
+    fun macrosOf(energyKcal: Double): Macros {
+        // The small addition keeps 135 g from coming out as 134 when the division lands a hair under.
+        fun grams(macro: Macro) = floor(energyKcal * percentOf(macro) / WholePercent / macro.kcalPerGram + 1e-6)
+        return Macros(grams(Macro.CARBS), grams(Macro.PROTEIN), grams(Macro.FAT))
+    }
+
+    companion object {
+        /** Until the user picks another. */
+        val Default = MacroSplit(carbs = 60, protein = 20, fat = 20)
+
+        /** The nearest split to [macros], for goals saved in grams, whatever they add up to. */
+        fun of(macros: Macros): MacroSplit {
+            val energy = macros.energyKcal
+            if (energy <= 0.0) return Default
+            val exact = Macro.entries.associateWith { macros.energyOf(it) / energy * WholePercent }
+            val left = WholePercent - exact.values.sumOf { floor(it).toInt() }
+            // The points rounding down lost go to those that lost most.
+            val raised = exact.entries.sortedByDescending { it.value - floor(it.value) }.take(left).map { it.key }
+            fun percent(macro: Macro) = floor(exact.getValue(macro)).toInt() + if (macro in raised) 1 else 0
+            return MacroSplit(percent(Macro.CARBS), percent(Macro.PROTEIN), percent(Macro.FAT))
+        }
+    }
 }
 
-/** [energyKcal] split into 60 % carbohydrate, 20 % protein and 20 % fat. */
-fun splitMacros(energyKcal: Double): Macros = divide(energyKcal, Macro.entries.associateWith { it.share }).toMacros()
+const val WholePercent = 100
 
-/** What rounding three macros down to whole grams can leave unused: a gram of each. */
-private val WholeGramLoss = Macro.entries.sumOf { it.kcalPerGram }
+data class FoodGoals(val energyKcal: Double, val split: MacroSplit = MacroSplit.Default) {
+    val macros: Macros get() = split.macrosOf(energyKcal)
+
+    /** The day's goal with what exercise burned on top; the macros grow with it. */
+    fun withExercise(burnedKcal: Double): FoodGoals = copy(energyKcal = energyKcal + burnedKcal.coerceAtLeast(0.0))
+}
 
 /**
- * [energyKcal] shared by [weights], in whole grams rounded down so the sum never passes it. A
- * macro whose part is outside what its goal may be takes the limit, and the others share the rest.
+ * The energy [workouts] burned over resting, a stretch of time counted once: two apps often record the
+ * same session, and the one with more energy stands. A session without a figure adds nothing.
  */
-private fun divide(energyKcal: Double, weights: Map<Macro, Double>): Map<Macro, Double> {
-    if (weights.isEmpty()) return emptyMap()
-    val total = weights.values.sum()
-    val grams = weights.mapValues { (macro, weight) ->
-        energyKcal * (if (total > 0.0) weight / total else 1.0 / weights.size) / macro.kcalPerGram
-    }
-    val limited = grams.entries.firstOrNull { (macro, value) -> value < macro.goalKey.minValue }
-        ?: grams.entries.firstOrNull { (macro, value) -> value > macro.goalKey.maxValue }
-        // The small addition keeps 135 g from coming out as 134 when the division lands a hair under.
-        ?: return grams.mapValues { (_, value) -> floor(value + 1e-6) }
-    val macro = limited.key
-    val fixed = macro.goalKey.normalize(limited.value)
-    return divide(energyKcal - fixed * macro.kcalPerGram, weights - macro) + (macro to fixed)
+fun exerciseEnergy(workouts: List<ExerciseData>): Double {
+    val counted = mutableListOf<Pair<Instant, Instant>>()
+    var energy = 0.0
+    workouts.mapNotNull { workout -> workout.activeCaloriesKcal?.let { workout to it } }
+        .sortedByDescending { it.second }
+        .forEach { (workout, burned) ->
+            if (counted.any { (start, end) -> workout.startTime < end && start < workout.endTime }) return@forEach
+            counted += workout.startTime to workout.endTime
+            energy += burned
+        }
+    return energy
 }
-
-private fun Map<Macro, Double>.toMacros() =
-    Macros(carbs = getValue(Macro.CARBS), protein = getValue(Macro.PROTEIN), fat = getValue(Macro.FAT))

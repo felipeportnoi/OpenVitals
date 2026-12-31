@@ -305,6 +305,9 @@ val DefaultActivityEntryTypes: List<ActivityEntryType> = listOf(
 /** Any cardio at all, recorded by time and the strap's heart rate: Health Connect has no such type. */
 const val CardioActivityTypeId = "cardio"
 
+/** A strength session by time and heart rate, with no sets to count. */
+val StrengthActivityTypeId: String = ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING.toString()
+
 /** The title a cardio session is saved under, which is how it is told from another "other workout". */
 const val CardioTitle = "Cardio"
 

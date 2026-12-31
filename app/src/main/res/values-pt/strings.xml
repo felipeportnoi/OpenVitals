@@ -4660,7 +4660,7 @@
     <string name="today_activities">Atividades</string>
     <string name="today_activity_sleep">Sono</string>
     <string name="today_activities_empty">Nada registrado neste dia ainda.</string>
-    <string name="today_start_cardio">Iniciar cardio</string>
+    <string name="today_start_cardio">Cardio</string>
     <string name="today_add_activity">Adicionar</string>
     <string name="today_tonight_title">Sono desta noite</string>
     <string name="today_tonight_bedtime">Hora ideal de deitar</string>
@@ -4898,9 +4898,6 @@
     <string name="food_day_remove_body">O registro também é apagado do Health Connect.</string>
     <string name="food_day_goals_title">Metas de alimentação</string>
     <string name="food_day_grams">%1$d g</string>
-    <string name="food_day_goals_note">Os macros sempre cabem nas calorias: ao aumentar um, os outros diminuem. Ao mudar as calorias, a divisão entre eles se mantém.</string>
-    <string name="food_day_cd_less">Diminuir: %1$s</string>
-    <string name="food_day_cd_more">Aumentar: %1$s</string>
     <plurals name="food_day_meal_count">
         <item quantity="one">%1$d refeição</item>
         <item quantity="many">%1$d refeições</item>
@@ -4926,7 +4923,6 @@
     <string name="today_data_other">Dados de %1$s · atualizar</string>
     <string name="today_data_none">Sem dados recentes · atualizar</string>
     <string name="today_data_refreshing">Buscando dados novos…</string>
-    <string name="food_day_goals_sum">Os macros somam %1$s de %2$s</string>
     <string name="settings_data_export_group_title">Exportar dados</string>
     <string name="settings_data_export_group_body">Suas estatísticas dos últimos 7, 14 ou 30 dias em um arquivo de texto.</string>
     <string name="data_export_body">Cria um arquivo com o resumo do período e todos os dias dele: sono, recuperação, esforço, coração, atividade, corpo, comida, treinos e diário.</string>
@@ -4972,4 +4968,14 @@
     <string name="data_export_journal">Diário</string>
     <string name="data_export_yes">sim</string>
     <string name="data_export_no">não</string>
+    <string name="today_quick_start">Início rápido</string>
+    <string name="today_start_strength">Treino de força</string>
+    <string name="food_goals_energy_hint">De %1$s a %2$s</string>
+    <string name="food_goals_split_title">Macros em %</string>
+    <string name="food_goals_split_whole">Somam 100%%</string>
+    <string name="food_goals_split_under">Somam %1$d%%: faltam %2$d%%</string>
+    <string name="food_goals_split_over">Somam %1$d%%: sobram %2$d%%</string>
+    <string name="food_goals_exercise">Incluir calorias do exercício</string>
+    <string name="food_goals_exercise_note">Adicione as calorias queimadas durante o exercício à sua meta de calorias diárias.</string>
+    <string name="food_day_goal_exercise">A meta inclui %1$s de exercício</string>
 </resources>

@@ -154,7 +154,7 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - a respiração guiada é a tela de meditação que o app já tinha.
 3. **Feito: aba Comida por horário** (`features/food/`), com o "Colar do Claude" como única entrada, e as abas do protótipo: Início, Comida, Saúde e Mais. Escolhas que diferem do protótipo:
    - o que foi registrado em até 15 minutos conta como a mesma refeição;
-   - as metas são as que o app já tinha; os macros sempre cabem nas calorias: começam em 60/20/20, aumentar um diminui os outros, e mudar as calorias mantém a divisão;
+   - as metas são as que o app já tinha; os macros são porcentagens das calorias que somam 100 (começam em 60/20/20), como no Zepp, com a chave "Incluir calorias do exercício" desligada de início;
    - a aba Saúde também leva às telas de Sono, Recuperação, Esforço e estresse e às antigas abas de área (que ainda têm a comparação de 5 níveis);
    - conquistas e configurações saíram da barra de cima e foram para a aba Mais;
    - a tela antiga de alimentos só abre pelo widget.
@@ -165,5 +165,8 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 7. **Feito: "atualizar" mais rápido.** A tela lê o dia assim que as mudanças do Health Connect entram na cópia local; a manutenção da cópia (conferência diária, rotas, registros médicos, batimentos por minuto) continua por trás. No primeiro pedido do dia, em teste, são 9 leituras até a notícia em vez de 29. Se a manutenção de um pedido anterior ainda está rodando, o novo espera ela terminar.
 
 8. **Feito: visual novo, etapa 1** (`DESIGN.md` na raiz): paleta petróleo como tema "Padrão", Barlow e Barlow Semi Condensed em cinco tamanhos, espaços de 4 a 32dp, e nos gráficos a faixa "seu normal", só o último dia em destaque, no máximo três marcas e um buraco nos dias sem dado. O "Padrão" antigo virou "Clássico"; quem tinha "Padrão" recebe o novo. As cores de status (bom, atenção, ruim) e os gráficos mudam em todos os temas. **Falta a etapa 2:** a tela Início, depois que as notas novas estiverem prontas; os três anéis ficam até lá.
+
+9. **Feito: início rápido** no cartão de atividades do Início: "Treino de força" e "Cardio". O app não pede nota de esforço no fim do treino, e o usuário não quer isso.
+10. **Próximo: ler a Helio Strap direto por Bluetooth,** sem o Zepp no meio, como modo opcional ao lado do Health Connect. Base a estudar: github.com/sayed0am/unstrap (`protocol/`). Só leitura; a chave da pulseira fica no Keystore, fora de log, backup e exportação.
 
 Pergunte ao usuário por qual parte começar, se ele não disser.

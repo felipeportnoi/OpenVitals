@@ -141,14 +141,15 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter) {
                 },
             )
         }
-        state.food?.takeIf { showGoals }?.let { food ->
+        if (showGoals && state.food != null) {
             FoodGoalsDialog(
-                goals = food.goals,
+                goals = state.goals,
+                includesExercise = state.includesExercise,
                 unitFormatter = unitFormatter,
                 onDismiss = { showGoals = false },
-                onSave = {
+                onSave = { goals, includesExercise ->
                     showGoals = false
-                    viewModel.setGoals(it)
+                    viewModel.setGoals(goals, includesExercise)
                 },
             )
         }
@@ -224,7 +225,7 @@ internal fun FoodDayContent(
                     )
                 }
             }
-            item(key = "energy") { EnergyCard(food, state.burnedKcal, unitFormatter) }
+            item(key = "energy") { EnergyCard(food, state.burnedKcal, state.exerciseKcal, unitFormatter) }
             item(key = "macros") { MacrosCard(food, unitFormatter) }
             item(key = "analysis") {
                 FoodAnalysisCard(food, isToday = state.selectedDate == LocalDate.now(), unitFormatter, timeFormatter)

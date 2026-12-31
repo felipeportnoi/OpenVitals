@@ -23,13 +23,16 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
+import tech.mmarca.openvitals.data.repository.contract.FoodGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
 import tech.mmarca.openvitals.domain.daily.DayFood
 import tech.mmarca.openvitals.domain.daily.FoodGoals
+import tech.mmarca.openvitals.domain.daily.Macro
+import tech.mmarca.openvitals.domain.daily.MacroSplit
 import tech.mmarca.openvitals.domain.daily.Macros
 import tech.mmarca.openvitals.domain.daily.buildDailyHistory
 import tech.mmarca.openvitals.domain.daily.dayFood
-import tech.mmarca.openvitals.domain.daily.splitMacros
+import tech.mmarca.openvitals.domain.daily.exerciseEnergy
 import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.NutritionEntry
 import tech.mmarca.openvitals.features.manualentry.food.pastedItemRequests
@@ -41,6 +44,11 @@ import tech.mmarca.openvitals.features.today.toInputs
 data class FoodDayUiState(
     val selectedDate: LocalDate = LocalDate.now(),
     val food: DayFood? = null,
+    /** The goals as the user set them; the day's own, in [food], can have exercise on top. */
+    val goals: FoodGoals = FoodGoals(MetricDailyGoalKey.CALORIES_IN_KCAL.defaultValue),
+    val includesExercise: Boolean = false,
+    /** What exercise adds to the day's goal; null when it is not asked for or cannot be read. */
+    val exerciseKcal: Double? = null,
     /** Energy spent in the day; null without the grant or the data. */
     val burnedKcal: Double? = null,
     val isLoading: Boolean = true,
@@ -61,11 +69,17 @@ class FoodDayViewModel @Inject constructor(
     private val nutritionRepository: NutritionRepository,
     private val activityRepository: ActivityRepository,
     private val goalPreferences: DailyGoalPreferences,
+    private val foodPreferences: FoodGoalPreferences,
     private val historySource: DailyHistorySource,
 ) : ViewModel() {
 
     /** What the day's food is worked out from, so a changed goal needs no new read. */
-    private data class Reads(val date: LocalDate, val entries: List<NutritionEntry>, val strain: Double?)
+    private data class Reads(
+        val date: LocalDate,
+        val entries: List<NutritionEntry>,
+        val strain: Double? = null,
+        val exerciseKcal: Double? = null,
+    )
 
     private val _uiState = MutableStateFlow(FoodDayUiState())
     val uiState: StateFlow<FoodDayUiState> = _uiState.asStateFlow()
@@ -110,12 +124,14 @@ class FoodDayViewModel @Inject constructor(
         write(thenShow = _uiState.value.selectedDate) { nutritionRepository.deleteNutritionEntry(entry.id) }
     }
 
-    fun setGoals(goals: FoodGoals) {
+    /** Kept in grams too, for the nutrition screens and widgets. */
+    fun setGoals(goals: FoodGoals, includesExercise: Boolean) {
         goalPreferences.setDailyGoalFor(MetricDailyGoalKey.CALORIES_IN_KCAL, goals.energyKcal)
-        goalPreferences.setDailyGoalFor(MetricDailyGoalKey.CARBS_GRAMS, goals.macros.carbs)
-        goalPreferences.setDailyGoalFor(MetricDailyGoalKey.PROTEIN_GRAMS, goals.macros.protein)
-        goalPreferences.setDailyGoalFor(MetricDailyGoalKey.FAT_GRAMS, goals.macros.fat)
+        storedGrams(goals).forEach { (macro, grams) -> goalPreferences.setDailyGoalFor(macro.goalKey, grams) }
+        foodPreferences.macroSplit = goals.split
+        foodPreferences.includesExercise = includesExercise
         reads?.let(::show)
+        if (includesExercise && reads?.exerciseKcal == null) load(_uiState.value.selectedDate)
     }
 
     private fun write(thenShow: LocalDate, action: suspend () -> Unit) {
@@ -143,10 +159,11 @@ class FoodDayViewModel @Inject constructor(
                 nutritionRepository.loadNutritionEntries(date, date)
             }.onSuccess { entries ->
                 if (!isCurrent) return@load
-                show(Reads(date, entries, strain = reads?.takeIf { it.date == date }?.strain))
+                show(reads?.takeIf { it.date == date }?.copy(entries = entries) ?: Reads(date, entries))
                 val (burned, strain) = spentOn(date)
+                val exercise = if (foodPreferences.includesExercise) exerciseOn(date) else null
                 if (!isCurrent) return@load
-                show(Reads(date, entries, strain))
+                show(Reads(date, entries, strain, exercise))
                 _uiState.value = _uiState.value.copy(burnedKcal = burned, isLoading = false)
             }.onFailure { error ->
                 if (!isCurrent) return@load
@@ -175,12 +192,22 @@ class FoodDayViewModel @Inject constructor(
         burned.await() to strain.await()
     }
 
+    private suspend fun exerciseOn(date: LocalDate): Double? = optional(null) {
+        exerciseEnergy(activityRepository.loadWorkoutsWithMetrics(date, date))
+    }
+
     private fun show(read: Reads) {
         reads = read
+        val goals = foodGoals(goalPreferences, foodPreferences)
+        val includesExercise = foodPreferences.includesExercise
+        val exercise = read.exerciseKcal?.takeIf { includesExercise }
         _uiState.value = _uiState.value.copy(
+            goals = goals,
+            includesExercise = includesExercise,
+            exerciseKcal = exercise,
             food = dayFood(
                 entries = read.entries,
-                goals = goalPreferences.foodGoals(),
+                goals = goals.withExercise(exercise ?: 0.0),
                 now = Instant.now().takeIf { read.date == LocalDate.now() },
                 strain = read.strain,
                 zone = ZoneId.systemDefault(),
@@ -190,25 +217,27 @@ class FoodDayViewModel @Inject constructor(
 }
 
 /**
- * The user's goals, the macros always within the energy goal, which other screens can change alone.
- * Macros nobody set follow from it instead of their fixed defaults.
+ * The user's goals. The daily goals hold the macros in grams, which other screens can change alone, so the
+ * split typed here stands only while they are what it gives; otherwise the split is the one nearest to them.
+ * Macros nobody set follow the energy instead of their fixed defaults.
  */
-internal fun DailyGoalPreferences.foodGoals(): FoodGoals {
-    val energy = dailyGoalFor(MetricDailyGoalKey.CALORIES_IN_KCAL)
-    val untouched = MacroKeys.all { dailyGoalFor(it) == it.defaultValue }
-    return FoodGoals(
-        energyKcal = energy,
-        macros = if (untouched) {
-            splitMacros(energy)
-        } else {
+internal fun foodGoals(goals: DailyGoalPreferences, food: FoodGoalPreferences): FoodGoals {
+    val energy = goals.dailyGoalFor(MetricDailyGoalKey.CALORIES_IN_KCAL)
+    val typed = food.macroSplit
+    val split = when {
+        Macro.entries.all { goals.dailyGoalFor(it.goalKey) == it.goalKey.defaultValue } -> typed ?: MacroSplit.Default
+        typed != null && storedGrams(FoodGoals(energy, typed)).all { (macro, grams) -> goals.dailyGoalFor(macro.goalKey) == grams } -> typed
+        else -> MacroSplit.of(
             Macros(
-                carbs = dailyGoalFor(MetricDailyGoalKey.CARBS_GRAMS),
-                protein = dailyGoalFor(MetricDailyGoalKey.PROTEIN_GRAMS),
-                fat = dailyGoalFor(MetricDailyGoalKey.FAT_GRAMS),
-            )
-        },
-    ).fitted()
+                carbs = goals.dailyGoalFor(MetricDailyGoalKey.CARBS_GRAMS),
+                protein = goals.dailyGoalFor(MetricDailyGoalKey.PROTEIN_GRAMS),
+                fat = goals.dailyGoalFor(MetricDailyGoalKey.FAT_GRAMS),
+            ),
+        )
+    }
+    return FoodGoals(energy, split)
 }
 
-private val MacroKeys =
-    listOf(MetricDailyGoalKey.CARBS_GRAMS, MetricDailyGoalKey.PROTEIN_GRAMS, MetricDailyGoalKey.FAT_GRAMS)
+/** The grams of [goals] as a daily goal can hold them, each within its own limits. */
+private fun storedGrams(goals: FoodGoals): Map<Macro, Double> =
+    Macro.entries.associateWith { it.goalKey.normalize(goals.macros.gramsOf(it)) }

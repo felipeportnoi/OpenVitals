@@ -4679,7 +4679,7 @@
     <string name="today_activities">Activities</string>
     <string name="today_activity_sleep">Sleep</string>
     <string name="today_activities_empty">Nothing recorded on this day yet.</string>
-    <string name="today_start_cardio">Start cardio</string>
+    <string name="today_start_cardio">Cardio</string>
     <string name="today_add_activity">Add</string>
     <string name="today_tonight_title">Tonight\'s sleep</string>
     <string name="today_tonight_bedtime">Ideal bedtime</string>
@@ -4917,9 +4917,6 @@
     <string name="food_day_remove_body">The record is also deleted from Health Connect.</string>
     <string name="food_day_goals_title">Food goals</string>
     <string name="food_day_grams">%1$d g</string>
-    <string name="food_day_goals_note">The macros always fit in the calories: raise one and the others go down. Change the calories and the split stays the same.</string>
-    <string name="food_day_cd_less">Less: %1$s</string>
-    <string name="food_day_cd_more">More: %1$s</string>
     <plurals name="food_day_meal_count">
         <item quantity="one">%1$d meal</item>
         <item quantity="other">%1$d meals</item>
@@ -4944,7 +4941,6 @@
     <string name="today_data_other">Data from %1$s · refresh</string>
     <string name="today_data_none">No recent data · refresh</string>
     <string name="today_data_refreshing">Looking for new data…</string>
-    <string name="food_day_goals_sum">Macros add up to %1$s of %2$s</string>
     <string name="settings_data_export_group_title">Export data</string>
     <string name="settings_data_export_group_body">Your statistics from the last 7, 14 or 30 days in a text file.</string>
     <string name="data_export_body">Makes one file with a summary of the period and every day in it: sleep, recovery, strain, heart, activity, body, food, workouts and journal.</string>
@@ -4990,4 +4986,14 @@
     <string name="data_export_journal">Journal</string>
     <string name="data_export_yes">yes</string>
     <string name="data_export_no">no</string>
+    <string name="today_quick_start">Quick start</string>
+    <string name="today_start_strength">Strength</string>
+    <string name="food_goals_energy_hint">From %1$s to %2$s</string>
+    <string name="food_goals_split_title">Macros in %</string>
+    <string name="food_goals_split_whole">They add up to 100%%</string>
+    <string name="food_goals_split_under">They add up to %1$d%%: %2$d%% missing</string>
+    <string name="food_goals_split_over">They add up to %1$d%%: %2$d%% too many</string>
+    <string name="food_goals_exercise">Include exercise calories</string>
+    <string name="food_goals_exercise_note">Adds what you burned exercising to the day\'s calorie goal.</string>
+    <string name="food_day_goal_exercise">The goal includes %1$s from exercise</string>
 </resources>

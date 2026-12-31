@@ -5,11 +5,15 @@ import java.time.LocalDate
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 import tech.mmarca.openvitals.features.manualentry.activity.CardioActivityTypeId
+import tech.mmarca.openvitals.features.manualentry.activity.StrengthActivityTypeId
 import tech.mmarca.openvitals.features.today.TodayNavigation
 
 /** Where the home screen's parts lead. */
 internal fun todayNavigation(navController: NavController): TodayNavigation {
     fun open(screen: Screen, date: LocalDate) = navController.navigate(screen.route.withSelectedDay(date))
+    fun record(activityTypeId: String) = navController.navigate(
+        Screen.ActivityEntry.createRoute(mode = Screen.ActivityEntryMode.RECORD, activityTypeId = activityTypeId),
+    )
     return TodayNavigation(
         onOpenSleep = { open(Screen.RingSleep, it) },
         onOpenRecovery = { open(Screen.RingRecovery, it) },
@@ -18,14 +22,8 @@ internal fun todayNavigation(navController: NavController): TodayNavigation {
         onOpenStress = { open(Screen.MonitorStress, it) },
         onOpenMetric = { metric, date -> navController.navigate(Screen.MetricTrend.createRoute(metric.name).withSelectedDay(date)) },
         onOpenActivity = { navController.navigate(Screen.ActivityDetail.createRoute(it)) },
-        onStartCardio = {
-            navController.navigate(
-                Screen.ActivityEntry.createRoute(
-                    mode = Screen.ActivityEntryMode.RECORD,
-                    activityTypeId = CardioActivityTypeId,
-                ),
-            )
-        },
+        onStartStrength = { record(StrengthActivityTypeId) },
+        onStartCardio = { record(CardioActivityTypeId) },
         onAddActivity = { navController.navigate(Screen.ActivityEntry.createRoute()) },
         onAddRecord = { navController.navigate(Screen.ManualEntry.route) },
         onOpenJournal = { navController.navigate(Screen.Journal.route) },

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -68,7 +69,7 @@ private val JournalDotSize = 30.dp
 internal fun Instant.localTime(formatter: DateTimeFormatter): String =
     atZone(ZoneId.systemDefault()).toLocalTime().format(formatter)
 
-/** The day's sleep and workouts, then the way to start cardio or add something. */
+/** The day's sleep and workouts, then what starts a workout with one tap, or adds one done before. */
 @Composable
 internal fun ActivitiesCard(
     activities: List<DayActivity>,
@@ -107,23 +108,35 @@ internal fun ActivitiesCard(
                 color = MaterialTheme.colorScheme.outlineVariant,
                 modifier = Modifier.padding(top = Spacing.sm),
             )
-            Row(modifier = Modifier.fillMaxWidth()) {
-                CardAction(
-                    text = stringResource(R.string.today_add_activity),
-                    icon = Icons.Outlined.Add,
-                    onClick = navigation.onAddActivity,
-                    modifier = Modifier.weight(1f),
+            if (canStart) {
+                CardLabel(
+                    stringResource(R.string.today_quick_start),
+                    Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg),
                 )
-                if (canStart) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    CardAction(
+                        text = stringResource(R.string.today_start_strength),
+                        icon = Icons.Outlined.FitnessCenter,
+                        onClick = navigation.onStartStrength,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
                     CardAction(
                         text = stringResource(R.string.today_start_cardio),
                         icon = Icons.Outlined.FavoriteBorder,
                         onClick = navigation.onStartCardio,
-                        color = BrandColors.Strain,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
                     )
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
+            CardAction(
+                text = stringResource(R.string.today_add_activity),
+                icon = Icons.Outlined.Add,
+                onClick = navigation.onAddActivity,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

@@ -55,7 +55,7 @@ private val MacroRingSize = 76.dp
 
 /** Eaten, left and the goal around a ring, over what the day spent. */
 @Composable
-internal fun EnergyCard(food: DayFood, burnedKcal: Double?, unitFormatter: UnitFormatter) {
+internal fun EnergyCard(food: DayFood, burnedKcal: Double?, exerciseKcal: Double?, unitFormatter: UnitFormatter) {
     val left = food.leftKcal
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -78,6 +78,9 @@ internal fun EnergyCard(food: DayFood, burnedKcal: Double?, unitFormatter: UnitF
                     }
                 }
                 SideFigure(food.goals.energyKcal, stringResource(R.string.food_day_goal), unitFormatter, Modifier.weight(1f))
+            }
+            if (exerciseKcal != null && exerciseKcal >= 1.0) {
+                SmallText(stringResource(R.string.food_day_goal_exercise, unitFormatter.energy(exerciseKcal).text))
             }
             if (burnedKcal != null) {
                 val balance = (food.energyKcal - burnedKcal).roundToInt()
