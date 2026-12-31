@@ -3,26 +3,23 @@ package tech.mmarca.openvitals.domain.daily
 /*
  * The numbers behind recovery and strain, all of them here.
  *
- * [RecoveryConstants] and [StrainConstants] are constants.json of
- * github.com/majcheradam/whoop-formulas (MIT, commit 61f0854), fitted by its
- * author on one person's data. They approximate another product's scores and
- * are not its formulas. See THIRD_PARTY_NOTICES.md.
+ * [StrainConstants] are constants.json of github.com/majcheradam/whoop-formulas
+ * (MIT, commit 61f0854). [RecoveryConstants] belong to a form derived from that
+ * project's and fitted again on public exports of 16 people. Both approximate
+ * another product's scores and are not its formulas. See THIRD_PARTY_NOTICES.md.
  */
 
 internal object RecoveryConstants {
-    const val Intercept = 0.630701
-    const val HrvVs7Nights = 2.959245
-    const val HrvVs7NightsSquared = 5.13287
-    const val HrvVs30NightsSquared = 3.871758
-    const val HrvVs30NightsOverVariability = 0.512569
-    const val Median7BelowMedian30 = -1.217057
-    const val LogHrvVariability = -0.62106
-    const val Sleep = 0.196624
-    const val SleepBelow65 = 0.197666
-    const val SleepConsistency = -0.119744
+    const val Intercept = 0.4752
+    const val Sleep = 0.0751
+    const val SleepBelow65 = 0.3958
+    const val HrvOverMean = 1.7591
+    const val HrvVs7NightsOverVariability = 0.3586
+    const val LogHrvVariability = -0.3251
+    const val HrvAboveUsual = 0.4788
 
-    /** The consistency a night counts with when it has none of its own. */
-    const val UnknownConsistency = 80.0
+    /** The least ln(HRV) is taken to vary from night to night. */
+    const val MinVariability = 0.04
 }
 
 internal object StrainConstants {

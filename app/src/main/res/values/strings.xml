@@ -4519,6 +4519,7 @@
     <string name="today_calibrating">Calibrating</string>
     <string name="today_strain_calibrating">Strain appears after 7 days with a resting heart rate.</string>
     <string name="ring_recovery_calibrating">Learning your usual HRV: %1$d of %2$d nights so far.</string>
+    <string name="ring_recovery_provisional">This score is still calibrating: %1$d of %2$d nights so far.</string>
     <string name="ring_recovery_no_hrv">No HRV recorded in this night, so there is no recovery score.</string>
     <string name="ring_recovery_no_sleep">No sleep recorded in this night, so there is no recovery score.</string>
     <string name="ring_recovery_hrv_spike">Your HRV came in far above your usual. A spike is not always a better recovery: mind how you feel.</string>

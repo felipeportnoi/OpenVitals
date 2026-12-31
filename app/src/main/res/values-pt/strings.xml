@@ -4499,6 +4499,7 @@
     <string name="today_calibrating">Calibrando</string>
     <string name="today_strain_calibrating">O esforço aparece depois de 7 dias com frequência cardíaca em repouso.</string>
     <string name="ring_recovery_calibrating">Aprendendo a sua VFC normal: %1$d de %2$d noites até agora.</string>
+    <string name="ring_recovery_provisional">Esta nota ainda está em calibração: %1$d de %2$d noites até agora.</string>
     <string name="ring_recovery_no_hrv">Nenhuma VFC registrada nesta noite, por isso não há nota de recuperação.</string>
     <string name="ring_recovery_no_sleep">Nenhum sono registrado nesta noite, por isso não há nota de recuperação.</string>
     <string name="ring_recovery_hrv_spike">Sua VFC veio muito acima do seu normal. Um pico nem sempre é recuperação melhor: veja como você se sente.</string>

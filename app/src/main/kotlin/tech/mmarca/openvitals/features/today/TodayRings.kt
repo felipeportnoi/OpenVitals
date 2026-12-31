@@ -41,7 +41,7 @@ private val MiniRingSize = 34.dp
 private const val MiniStrokeShare = 0.12f
 
 /** One ring of the home screen: its label, figure and fill. */
-private data class RingFigure(val label: String, val value: String, val fraction: Float, val color: Color) {
+private data class RingFigure(val label: String, val value: String, val fraction: Float, val color: Color, val note: String? = null) {
     /** A word is long for a ring; a figure is not. */
     val isWord: Boolean get() = value.length > LongestFigure
 }
@@ -67,6 +67,7 @@ private fun ringFigures(display: TodayDisplay): List<RingFigure> {
                 ?: if (display.isCalibrating) stringResource(R.string.today_calibrating) else missing,
             fraction = (recovery?.score ?: 0) / 100f,
             color = recovery?.band?.color() ?: MaterialTheme.colorScheme.outline,
+            note = if (recovery?.isCalibrating == true) stringResource(R.string.today_calibrating) else null,
         ),
         RingFigure(
             label = stringResource(R.string.today_ring_strain),
@@ -88,12 +89,17 @@ internal fun TodayRingsRow(display: TodayDisplay, navigation: TodayNavigation, m
                     .weight(1f)
                     .clip(MaterialTheme.shapes.medium)
                     .clickable(role = Role.Button) { open[index](display.day.date) }
-                    .semantics(mergeDescendants = true) { contentDescription = "${ring.label} ${ring.value}" },
+                    .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(ring.label, ring.value, ring.note).joinToString(" ") },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 RingGauge(fraction = ring.fraction, color = ring.color, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = figureText(ring.value), style = numberStyle(if (ring.isWord) 14.sp else 24.sp), maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics {}) {
+                        Text(text = figureText(ring.value), style = numberStyle(if (ring.isWord) 14.sp else 24.sp), maxLines = 1)
+                        ring.note?.let {
+                            Text(text = it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        }
+                    }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics {}) {
                     Text(text = ring.label.uppercaseLabel(), style = microLabelStyle(10.sp), maxLines = 1)

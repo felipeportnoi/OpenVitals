@@ -25,7 +25,7 @@ import tech.mmarca.healthcalculations.model.HeartRateSample
  * copy of the submodule; then this file moves there unchanged. Nothing else in
  * the app computes these numbers, so there is still one copy of each.
  *
- * Ported from formulas.py of github.com/majcheradam/whoop-formulas (MIT, see
+ * Strain is ported, and recovery derived, from formulas.py of github.com/majcheradam/whoop-formulas (MIT, see
  * THIRD_PARTY_NOTICES.md); what this app adds to it says so. The constants
  * are in ScoreConstants.kt.
  */
@@ -38,7 +38,7 @@ enum class RecoveryGap {
     /** No HRV recorded in the night. */
     NO_HRV,
 
-    /** Fewer than [CalibrationNights] earlier nights with HRV: too few to know what is usual. */
+    /** Fewer than [MinHrvNights] earlier nights with HRV: too few to know what is usual. */
     CALIBRATING,
 
     /** HRV, but no night of sleep to score. */
@@ -46,6 +46,9 @@ enum class RecoveryGap {
 }
 
 /** Nights with HRV before a night, out of the [HrvHistoryDays] days before it, that recovery needs. */
+const val MinHrvNights = 7
+
+/** With fewer nights than this recovery has a score, still marked as calibrating. */
 const val CalibrationNights = 14
 
 /** How many days back recovery looks for what is usual. */
@@ -56,12 +59,10 @@ private const val RecentNights = 7
 data class RecoveryInputs(
     /** The night's RMSSD, in ms. */
     val hrvRmssdMs: Double,
-    /** The RMSSD of the nights before, oldest first, at least [CalibrationNights]. */
+    /** The RMSSD of the nights before, oldest first, at least [MinHrvNights]. */
     val earlierHrvRmssdMs: List<Double>,
     /** The night's sleep mark, 0-100 ([sleepScore]). */
     val sleepScore: Double,
-    /** 0-100; null while there are too few nights. */
-    val sleepConsistencyPercent: Double?,
 )
 
 data class RecoveryScore(
@@ -69,50 +70,47 @@ data class RecoveryScore(
     val band: RecoveryBand,
     /** The HRV is more than [HrvSpikeDeviations] deviations above the usual, which is not always a better recovery. */
     val hrvSpike: Boolean = false,
+    /** Drawn from fewer than [CalibrationNights] earlier nights. */
+    val isCalibrating: Boolean = false,
 )
 
 const val HrvSpikeDeviations = 2.0
 
 /**
- * Recovery 0-100, from the night's HRV against the medians of the last 7 and 30 nights, how much HRV varies,
- * and the night's sleep. Resting heart rate, breathing and temperature do not count.
- *
- * The fitted curve is a parabola in ln(HRV), so far below the usual HRV it would turn and rise again. This app
- * keeps it at its lowest there: a worse night never scores more.
+ * Recovery 0-100, from the night's HRV against the last 7 and 30 nights, how much HRV varies, and the night's
+ * sleep. Resting heart rate, breathing and temperature do not count. A higher HRV never scores less.
  */
 fun calculateRecovery(inputs: RecoveryInputs): RecoveryScore {
     val score = recoveryPercent(inputs).roundToInt().coerceIn(0, 100)
-    val past = inputs.earlierHrvRmssdMs.takeLast(HrvHistoryDays.toInt()).map(::ln)
+    val past = inputs.pastHrv()
     return RecoveryScore(
         score = score,
         band = recoveryBand(score),
-        hrvSpike = ln(inputs.hrvRmssdMs) - median(past) > HrvSpikeDeviations * variability(past),
+        hrvSpike = deviationsAboveUsual(inputs.hrvRmssdMs, past) > HrvSpikeDeviations,
+        isCalibrating = past.size < CalibrationNights,
     )
 }
 
 internal fun recoveryPercent(inputs: RecoveryInputs): Double = with(RecoveryConstants) {
-    val past = inputs.earlierHrvRmssdMs.takeLast(HrvHistoryDays.toInt()).map(::ln)
-    val median7 = median(past.takeLast(RecentNights))
-    val median30 = median(past)
-    val variability = variability(past)
-    // Where the parabola turns: the zero of its slope in ln(HRV).
-    val lowest = (
-        2 * (HrvVs7NightsSquared * median7 + HrvVs30NightsSquared * median30) -
-            HrvVs7Nights - HrvVs30NightsOverVariability / variability
-        ) / (2 * (HrvVs7NightsSquared + HrvVs30NightsSquared))
-    val tonight = max(ln(inputs.hrvRmssdMs), lowest)
-    val vs7 = tonight - median7
-    val vs30 = tonight - median30
+    val past = inputs.pastHrv()
+    val logs = past.map(::ln)
+    val variability = variability(logs)
     val sleep = (inputs.sleepScore - 75) / 10
-    val consistency = inputs.sleepConsistencyPercent?.takeIf { it > 0.0 } ?: UnknownConsistency
     val z = Intercept +
-        HrvVs7Nights * vs7 + HrvVs7NightsSquared * vs7 * vs7 +
-        HrvVs30NightsSquared * vs30 * vs30 + HrvVs30NightsOverVariability * vs30 / variability +
-        Median7BelowMedian30 * max(median30 - median7, 0.0) +
-        LogHrvVariability * ln(variability / 0.15) +
         Sleep * sleep + SleepBelow65 * min(sleep + 1, 0.0) +
-        SleepConsistency * (consistency - 60) / 20
+        HrvOverMean * (inputs.hrvRmssdMs / past.average() - 1) +
+        HrvVs7NightsOverVariability * (ln(inputs.hrvRmssdMs) - median(logs.takeLast(RecentNights))) / variability +
+        LogHrvVariability * ln(variability / 0.15) +
+        HrvAboveUsual * max(deviationsAboveUsual(inputs.hrvRmssdMs, past), 0.0)
     100 / (1 + exp(-z))
+}
+
+private fun RecoveryInputs.pastHrv(): List<Double> = earlierHrvRmssdMs.takeLast(HrvHistoryDays.toInt())
+
+/** How far [hrv] is from the mean of [past], in ln(HRV), counted in deviations. */
+private fun deviationsAboveUsual(hrv: Double, past: List<Double>): Double {
+    val logs = past.map(::ln)
+    return (ln(hrv) - logs.average()) / variability(logs)
 }
 
 private fun median(values: List<Double>): Double {
@@ -121,10 +119,10 @@ private fun median(values: List<Double>): Double {
     return if (sorted.size % 2 == 1) sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2
 }
 
-/** The sample standard deviation, kept off zero. */
+/** The sample standard deviation, at least [RecoveryConstants.MinVariability]. */
 private fun variability(values: List<Double>): Double {
     val mean = values.average()
-    return max(sqrt(values.sumOf { (it - mean) * (it - mean) } / (values.size - 1)), 1e-3)
+    return max(sqrt(values.sumOf { (it - mean) * (it - mean) } / (values.size - 1)), RecoveryConstants.MinVariability)
 }
 
 fun recoveryBand(score: Int): RecoveryBand = when {

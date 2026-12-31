@@ -65,12 +65,13 @@ class DailyRingsSeriesTest {
         zone = zone,
     ).single()
 
-    @Test fun `recovery waits for fourteen nights, for HRV and for a night`() {
-        assertThat(rings(13).recoveryGap).isEqualTo(RecoveryGap.CALIBRATING)
+    @Test fun `recovery waits for seven nights, for HRV and for a night`() {
+        assertThat(rings(6).recoveryGap).isEqualTo(RecoveryGap.CALIBRATING)
         assertThat(rings(0, today = null).recoveryGap).isEqualTo(RecoveryGap.NO_HRV)
         assertThat(rings(14, today = null).recoveryGap).isEqualTo(RecoveryGap.NO_HRV)
         assertThat(rings(14, sleep = emptyList()).recoveryGap).isEqualTo(RecoveryGap.NO_SLEEP)
         assertThat(rings(14, today = null).recovery).isNull()
+        assertThat(rings(7).recovery!!.isCalibrating).isTrue()
         assertThat(rings(14).recoveryGap).isNull()
         assertThat(rings(14).recovery).isNotNull()
     }

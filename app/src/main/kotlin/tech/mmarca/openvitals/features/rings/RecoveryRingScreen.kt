@@ -8,6 +8,7 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.CalibrationNights
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.MetricChange
+import tech.mmarca.openvitals.domain.daily.MinHrvNights
 import tech.mmarca.openvitals.domain.daily.RecoveryBand
 import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
@@ -48,7 +49,10 @@ internal fun LazyListScope.recoveryRing(
         BigRing(
             value = recovery?.let { stringResource(R.string.today_percent_value, it.score) }
                 ?: stringResource(if (display.today.isCalibrating) R.string.today_calibrating else R.string.today_value_missing),
-            label = stringResource(DailyMetric.RECOVERY.labelRes),
+            label = listOfNotNull(
+                stringResource(DailyMetric.RECOVERY.labelRes),
+                if (recovery?.isCalibrating == true) stringResource(R.string.today_calibrating) else null,
+            ).joinToString("\n"),
             fraction = (recovery?.score ?: 0) / 100f,
             color = recovery?.band?.color() ?: BrandColors.Good,
             question = R.string.ring_what_is_recovery,
@@ -69,7 +73,7 @@ internal fun LazyListScope.recoveryRing(
     }
 }
 
-/** What the band allows, then which of its parts moved the most the wrong way, then a word on an HRV far above the usual. */
+/** What the band allows, then which of its parts moved the most the wrong way, then a word on an HRV far above the usual and on a short history. */
 @Composable
 private fun recoveryInsight(recovery: RecoveryScore, display: DayDetailDisplay): String {
     val advice = stringResource(
@@ -87,7 +91,16 @@ private fun recoveryInsight(recovery: RecoveryScore, display: DayDetailDisplay):
         stringResource(R.string.ring_recovery_what_pulls, culprits.joinToString(", "))
     }
     val spike = if (recovery.hrvSpike) stringResource(R.string.ring_recovery_hrv_spike) else null
-    return listOfNotNull(advice, pulled, spike).joinToString(" ")
+    val calibrating = if (recovery.isCalibrating) {
+        stringResource(
+            R.string.ring_recovery_provisional,
+            display.day.rings.vitals.earlierHrvRmssdMs.size,
+            CalibrationNights,
+        )
+    } else {
+        null
+    }
+    return listOfNotNull(advice, pulled, spike, calibrating).joinToString(" ")
 }
 
 @Composable
@@ -95,7 +108,7 @@ private fun missingRecovery(display: DayDetailDisplay): String = when (display.d
     RecoveryGap.CALIBRATING -> stringResource(
         R.string.ring_recovery_calibrating,
         display.day.rings.vitals.earlierHrvRmssdMs.size,
-        CalibrationNights,
+        MinHrvNights,
     )
     RecoveryGap.NO_SLEEP -> stringResource(R.string.ring_recovery_no_sleep)
     RecoveryGap.NO_HRV, null -> stringResource(R.string.ring_recovery_no_hrv)

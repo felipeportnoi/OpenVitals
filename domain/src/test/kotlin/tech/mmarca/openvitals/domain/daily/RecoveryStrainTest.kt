@@ -4,53 +4,59 @@ import com.google.common.truth.Truth.assertThat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import kotlin.math.exp
-import kotlin.math.sqrt
 import org.junit.Test
 import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 
-/** The reference values are the worked examples of whoop-formulas' README. */
+/** Recovery's reference values come from the code its weights were fitted with, on made-up nights; strain's from whoop-formulas' README. */
 class RecoveryStrainTest {
 
     private val start = Instant.parse("2026-12-20T07:00:00Z")
 
-    /** 30 nights whose medians over 7 and 30 are 50 ms, with a deviation of ln(HRV) of 0.15. */
-    private val nights = List(30) { 50 * exp(listOf(0.0, 1.0, -1.0)[it % 3] * 0.15 * sqrt(29.0 / 20.0)) }
+    private val steady = listOf(48, 50, 47, 52, 49, 51, 50).map { it.toDouble() }
+    private val varied = listOf(
+        38, 52, 61, 47, 44, 58, 70, 41, 49, 55, 63, 39, 51, 46, 57,
+        66, 43, 48, 60, 54, 45, 50, 42, 59, 53, 40, 56, 47, 62, 49,
+    ).map { it.toDouble() }
 
-    private fun recovery(hrv: Double, past: List<Double> = nights, sleep: Double = 80.0, consistency: Double? = 60.0) =
-        calculateRecovery(RecoveryInputs(hrv, past, sleep, consistency))
+    private fun recovery(hrv: Double, past: List<Double> = varied, sleep: Double = 80.0) =
+        calculateRecovery(RecoveryInputs(hrv, past, sleep))
 
-    @Test fun `recovery gives the reference's three examples`() {
-        // The README rounds its constants: 55 ms gives 80.5 with the exact ones, 80 there.
-        mapOf(55.0 to 80.0, 50.0 to 67.0, 45.0 to 54.0).forEach { (hrv, expected) ->
-            assertThat(recoveryPercent(RecoveryInputs(hrv, nights, 80.0, 60.0))).isWithin(0.6).of(expected)
-        }
-        assertThat(listOf(55.0, 50.0, 45.0).map { recovery(it).band })
-            .containsExactly(RecoveryBand.GREEN, RecoveryBand.GREEN, RecoveryBand.YELLOW).inOrder()
+    @Test fun `recovery gives the reference values`() {
+        listOf(
+            RecoveryInputs(55.0, steady, 85.0) to 96.36,
+            RecoveryInputs(50.0, steady + steady, 80.0) to 74.40,
+            RecoveryInputs(44.0, varied, 62.0) to 39.33,
+            RecoveryInputs(58.0, varied, 91.0) to 79.76,
+            RecoveryInputs(39.0, varied, 48.0) to 17.84,
+            RecoveryInputs(75.0, varied, 83.0) to 96.11,
+            RecoveryInputs(50.0, varied.take(14), 70.0) to 59.27,
+        ).forEach { (inputs, expected) -> assertThat(recoveryPercent(inputs)).isWithin(0.006).of(expected) }
     }
 
-    @Test fun `a lower HRV never scores more, however low`() {
-        val scores = (10..90).map { recoveryPercent(RecoveryInputs(it.toDouble(), nights, 80.0, 60.0)) }
-        assertThat(scores).isInOrder()
-        assertThat(scores.first()).isLessThan(50.0)
-    }
-
-    @Test fun `better sleep scores more and an unknown consistency counts as 80`() {
-        assertThat(recovery(50.0, sleep = 95.0).score).isGreaterThan(recovery(50.0, sleep = 60.0).score)
-        assertThat(recovery(50.0, consistency = null)).isEqualTo(recovery(50.0, consistency = 80.0))
+    @Test fun `a higher HRV or better sleep never scores less`() {
+        val byHrv = (10..120).map { recoveryPercent(RecoveryInputs(it.toDouble(), varied, 80.0)) }
+        val bySleep = (0..100).map { recoveryPercent(RecoveryInputs(50.0, varied, it.toDouble())) }
+        assertThat(byHrv).isInStrictOrder()
+        assertThat(bySleep).isInStrictOrder()
     }
 
     @Test fun `only an HRV over two deviations above the usual is a spike`() {
-        assertThat(recovery(50 * exp(0.29)).hrvSpike).isFalse()
-        assertThat(recovery(50 * exp(0.32)).hrvSpike).isTrue()
-        assertThat(recovery(50 * exp(-0.5)).hrvSpike).isFalse()
+        assertThat(recovery(55.0, steady).hrvSpike).isTrue()
+        assertThat(recovery(75.0).hrvSpike).isTrue()
+        assertThat(recovery(58.0).hrvSpike).isFalse()
+        assertThat(recovery(20.0).hrvSpike).isFalse()
+    }
+
+    @Test fun `a score from under fourteen nights is marked as calibrating`() {
+        assertThat(recovery(50.0, varied.take(13)).isCalibrating).isTrue()
+        assertThat(recovery(50.0, varied.take(14)).isCalibrating).isFalse()
     }
 
     @Test fun `only the last 30 nights count`() {
-        assertThat(recovery(50.0, past = List(20) { 200.0 } + nights)).isEqualTo(recovery(50.0))
+        assertThat(recovery(50.0, past = List(20) { 200.0 } + varied)).isEqualTo(recovery(50.0))
     }
 
     // -------------------------------------------------------------- strain

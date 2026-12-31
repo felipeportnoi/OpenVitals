@@ -118,7 +118,6 @@ fun calculateDayRings(
                         hrvRmssdMs = dayVitals.hrvRmssdMs!!,
                         earlierHrvRmssdMs = dayVitals.earlierHrvRmssdMs,
                         sleepScore = sleepScore(sleep, stress?.highPercent)!!.toDouble(),
-                        sleepConsistencyPercent = sleep!!.consistencyPercent?.toDouble(),
                     ),
                 )
             },
@@ -134,7 +133,7 @@ fun calculateDayRings(
 
 private fun recoveryGap(vitals: DayVitals, sleep: DailySleepSummary?): RecoveryGap? = when {
     vitals.hrvRmssdMs == null && vitals.earlierHrvRmssdMs.isEmpty() -> RecoveryGap.NO_HRV
-    vitals.earlierHrvRmssdMs.size < CalibrationNights -> RecoveryGap.CALIBRATING
+    vitals.earlierHrvRmssdMs.size < MinHrvNights -> RecoveryGap.CALIBRATING
     vitals.hrvRmssdMs == null -> RecoveryGap.NO_HRV
     sleep == null -> RecoveryGap.NO_SLEEP
     else -> null

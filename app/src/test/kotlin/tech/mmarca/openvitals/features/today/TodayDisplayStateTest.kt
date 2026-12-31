@@ -46,7 +46,7 @@ class TodayDisplayStateTest {
         val none = buildTodayDisplay(inputs(restingBpm = 56, sleep = night))
         assertThat(none.recovery).isNull()
         assertThat(none.day.rings.recoveryGap).isEqualTo(RecoveryGap.NO_HRV)
-        assertThat(buildTodayDisplay(inputs(sleep = night, hrvNights = 10)).isCalibrating).isTrue()
+        assertThat(buildTodayDisplay(inputs(sleep = night, hrvNights = 5)).isCalibrating).isTrue()
         val scored = buildTodayDisplay(inputs(sleep = night, hrvNights = 20))
         assertThat(scored.recovery).isNotNull()
         assertThat(scored.optimalStrain).isNotNull()
