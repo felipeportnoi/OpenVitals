@@ -189,7 +189,10 @@ class FoodDayViewModel @Inject constructor(
     }
 }
 
-/** The user's goals; macros nobody set follow from the energy goal instead of their fixed defaults. */
+/**
+ * The user's goals, the macros always within the energy goal, which other screens can change alone.
+ * Macros nobody set follow from it instead of their fixed defaults.
+ */
 internal fun DailyGoalPreferences.foodGoals(): FoodGoals {
     val energy = dailyGoalFor(MetricDailyGoalKey.CALORIES_IN_KCAL)
     val untouched = MacroKeys.all { dailyGoalFor(it) == it.defaultValue }
@@ -204,7 +207,7 @@ internal fun DailyGoalPreferences.foodGoals(): FoodGoals {
                 fat = dailyGoalFor(MetricDailyGoalKey.FAT_GRAMS),
             )
         },
-    )
+    ).fitted()
 }
 
 private val MacroKeys =

@@ -30,17 +30,17 @@ import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.FoodGoals
-import tech.mmarca.openvitals.domain.daily.splitMacros
+import tech.mmarca.openvitals.domain.daily.Macro
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.numberStyle
 
 private val FigureWidth = 88.dp
 
-/** Macros move by this much; their goals start from round numbers. */
+/** Macros move by this much. */
 private const val MacroStep = 5.0
 
-/** The energy goal and the macros, which follow it until one is changed by hand. */
+/** The energy goal and the macros that share it: raising one lowers the others. */
 @Composable
 internal fun FoodGoalsDialog(
     goals: FoodGoals,
@@ -57,38 +57,37 @@ internal fun FoodGoalsDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                val macros = edited.macros
                 GoalStepper(
                     label = stringResource(R.string.food_day_energy),
-                    value = edited.energyKcal,
-                    key = MetricDailyGoalKey.CALORIES_IN_KCAL,
-                    text = { unitFormatter.energy(it).text },
-                    onChange = { edited = FoodGoals(it, splitMacros(it)) },
+                    value = unitFormatter.energy(edited.energyKcal).text,
+                    detail = null,
+                    current = edited,
+                    less = edited.withEnergy(EnergyKey.normalize(edited.energyKcal - EnergyKey.step)),
+                    more = edited.withEnergy(EnergyKey.normalize(edited.energyKcal + EnergyKey.step)),
+                    onChange = { edited = it },
                 )
-                val grams = @Composable { value: Double -> stringResource(R.string.food_day_grams, value.roundToInt()) }
-                GoalStepper(
-                    label = stringResource(R.string.food_day_carbs),
-                    value = macros.carbs,
-                    key = MetricDailyGoalKey.CARBS_GRAMS,
-                    step = MacroStep,
-                    text = grams,
-                    onChange = { edited = edited.copy(macros = macros.copy(carbs = it)) },
-                )
-                GoalStepper(
-                    label = stringResource(R.string.food_day_protein),
-                    value = macros.protein,
-                    key = MetricDailyGoalKey.PROTEIN_GRAMS,
-                    step = MacroStep,
-                    text = grams,
-                    onChange = { edited = edited.copy(macros = macros.copy(protein = it)) },
-                )
-                GoalStepper(
-                    label = stringResource(R.string.food_day_fat),
-                    value = macros.fat,
-                    key = MetricDailyGoalKey.FAT_GRAMS,
-                    step = MacroStep,
-                    text = grams,
-                    onChange = { edited = edited.copy(macros = macros.copy(fat = it)) },
+                Macro.entries.forEach { macro ->
+                    val grams = edited.macros.gramsOf(macro)
+                    GoalStepper(
+                        label = stringResource(macro.labelRes),
+                        value = stringResource(R.string.food_day_grams, grams.roundToInt()),
+                        detail = stringResource(
+                            R.string.today_percent_value,
+                            (edited.macros.energyOf(macro) / edited.energyKcal * 100).roundToInt(),
+                        ),
+                        current = edited,
+                        less = edited.withMacro(macro, grams - MacroStep),
+                        more = edited.withMacro(macro, grams + MacroStep),
+                        onChange = { edited = it },
+                    )
+                }
+                Text(
+                    text = stringResource(
+                        R.string.food_day_goals_sum,
+                        unitFormatter.count(edited.macros.energyKcal.roundToInt()),
+                        unitFormatter.energy(edited.energyKcal).text,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
                     text = stringResource(R.string.food_day_goals_note),
@@ -106,27 +105,41 @@ internal fun FoodGoalsDialog(
     )
 }
 
+private val EnergyKey = MetricDailyGoalKey.CALORIES_IN_KCAL
+
+private val Macro.labelRes: Int
+    get() = when (this) {
+        Macro.CARBS -> R.string.food_day_carbs
+        Macro.PROTEIN -> R.string.food_day_protein
+        Macro.FAT -> R.string.food_day_fat
+    }
+
+/** One goal between the goals a tap on either side gives; a side that changes nothing is off. */
 @Composable
 private fun GoalStepper(
     label: String,
-    value: Double,
-    key: MetricDailyGoalKey,
-    text: @Composable (Double) -> String,
-    onChange: (Double) -> Unit,
-    step: Double = key.step,
+    value: String,
+    detail: String?,
+    current: FoodGoals,
+    less: FoodGoals,
+    more: FoodGoals,
+    onChange: (FoodGoals) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        FilledTonalIconButton(onClick = { onChange(key.normalize(value - step)) }, enabled = value > key.minValue) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            if (detail != null) Text(text = detail, style = MaterialTheme.typography.bodySmall)
+        }
+        FilledTonalIconButton(onClick = { onChange(less) }, enabled = less != current) {
             Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.food_day_cd_less, label))
         }
         Text(
-            text = text(value),
+            text = value,
             style = numberStyle(16.sp),
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = FigureWidth),
         )
-        FilledTonalIconButton(onClick = { onChange(key.normalize(value + step)) }, enabled = value < key.maxValue) {
+        FilledTonalIconButton(onClick = { onChange(more) }, enabled = more != current) {
             Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.food_day_cd_more, label))
         }
     }

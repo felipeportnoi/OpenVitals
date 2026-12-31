@@ -491,7 +491,7 @@ The bottom bar ([`AppNavigationTabRoutes.kt`](../../app/src/main/kotlin/tech/mma
 
 ### Food (tab)
 
-`features/food/` is one day's nutrition records by the time they were eaten, not by meal type: records within 15 minutes of a meal's first are that meal. Above the list are the energy eaten against the goal, over what the day spent, the three macros, and a short reading of the day (`dayFood` in `domain/daily/DayFood.kt`: what to change, the pace against a 7:00-21:00 day, and a hard day with little eaten). The goals are the app's own daily goals; macros left at their defaults follow the energy goal at 60/20/20 %.
+`features/food/` is one day's nutrition records by the time they were eaten, not by meal type: records within 15 minutes of a meal's first are that meal. Above the list are the energy eaten against the goal, over what the day spent, the three macros, and a short reading of the day (`dayFood` in `domain/daily/DayFood.kt`: what to change, the pace against a 7:00-21:00 day, and a hard day with little eaten). The goals are the app's own daily goals; the macros share the energy goal and never hold more than it (`domain/daily/FoodGoals.kt`): 60/20/20 % until the user picks another split, raising one lowers the others, and another energy goal keeps the split. Goals saved outside it are fitted when read.
 
 The one way in offered here is a pasted reply (`FoodPasteDialog`, `ClaudeMealParser`), one record per food. The food catalog screen stays for the home widget that opens it. A food logged in the app can be removed from the list; another app's record and a drink's calories cannot.
 

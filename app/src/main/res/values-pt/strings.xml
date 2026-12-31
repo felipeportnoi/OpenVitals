@@ -4897,7 +4897,7 @@
     <string name="food_day_remove_body">O registro também é apagado do Health Connect.</string>
     <string name="food_day_goals_title">Metas de alimentação</string>
     <string name="food_day_grams">%1$d g</string>
-    <string name="food_day_goals_note">Ao mudar as calorias, os macros são divididos de novo: carboidratos (60%), proteína (20%) e gorduras (20%). Depois ajuste cada um, se quiser.</string>
+    <string name="food_day_goals_note">Os macros sempre cabem nas calorias: ao aumentar um, os outros diminuem. Ao mudar as calorias, a divisão entre eles se mantém.</string>
     <string name="food_day_cd_less">Diminuir: %1$s</string>
     <string name="food_day_cd_more">Aumentar: %1$s</string>
     <plurals name="food_day_meal_count">
@@ -4923,4 +4923,5 @@
     <string name="today_data_other">Dados de %1$s · atualizar</string>
     <string name="today_data_none">Sem dados recentes · atualizar</string>
     <string name="today_data_refreshing">Buscando dados novos…</string>
+    <string name="food_day_goals_sum">Os macros somam %1$s de %2$s</string>
 </resources>

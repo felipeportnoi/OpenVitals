@@ -126,7 +126,7 @@ python3 scripts/verify-translations.py
 - **Atraso dos dados:**
   - o caminho é pulseira → Zepp → Health Connect → app; o atraso está no Zepp;
   - a "Cópia local" (`data/mirror/`, `features/settings/HealthMirrorCard.kt`) atualiza ao abrir o app e, com a permissão de leitura em segundo plano, também com o app fechado;
-  - **não confirmado:** se o Zepp grava VFC, SpO₂, respiração e temperatura no Health Connect. Sem VFC, a recuperação perde a base.
+  - a VFC aparece no app (o usuário confirmou com a fork-18). **Não confirmado:** se SpO₂, respiração e temperatura também chegam ao Health Connect.
 - **Ligar e desligar a transmissão automaticamente não dá.** Só o Zepp controla isso. A ideia viável é um atalho que abre o Zepp quando o sensor não aparece.
 - **Novo (fora do app):** agora existe um conector **Zepp** no Claude, somente leitura (resumo diário, sono, FC, treinos, peso, métricas). Serve para um resumo diário pelo Claude. Não serve dentro do app, que não pode usar internet (regra do `AGENTS.md`).
 
@@ -154,7 +154,7 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - a respiração guiada é a tela de meditação que o app já tinha.
 3. **Feito: aba Comida por horário** (`features/food/`), com o "Colar do Claude" como única entrada, e as abas do protótipo: Início, Comida, Saúde e Mais. Escolhas que diferem do protótipo:
    - o que foi registrado em até 15 minutos conta como a mesma refeição;
-   - as metas são as que o app já tinha; os macros seguem 60/20/20 das calorias até você mudar algum;
+   - as metas são as que o app já tinha; os macros sempre cabem nas calorias: começam em 60/20/20, aumentar um diminui os outros, e mudar as calorias mantém a divisão;
    - a aba Saúde também leva às telas de Sono, Recuperação, Esforço e estresse e às antigas abas de área (que ainda têm a comparação de 5 níveis);
    - conquistas e configurações saíram da barra de cima e foram para a aba Mais;
    - a tela antiga de alimentos só abre pelo widget.

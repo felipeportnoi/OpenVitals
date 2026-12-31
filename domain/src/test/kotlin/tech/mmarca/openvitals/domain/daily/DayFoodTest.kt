@@ -75,8 +75,4 @@ class DayFoodTest {
             listOf(4, 5, 12, 18).map { dayPart(LocalTime.of(it, 0)) },
         )
     }
-
-    @Test fun `macros follow from the energy goal`() {
-        assertEquals(Macros(carbs = 300.0, protein = 100.0, fat = 45.0), splitMacros(2000.0))
-    }
 }

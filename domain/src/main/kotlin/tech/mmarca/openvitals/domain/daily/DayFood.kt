@@ -8,31 +8,9 @@ import tech.mmarca.openvitals.domain.model.NutritionEntry
 
 /*
  * A day's food by the clock: what was eaten together, against the day's
- * goals, and one line of advice. Same placement note as DailyRings.kt; the
+ * goals (FoodGoals.kt), and one line of advice. Same placement note as DailyRings.kt; the
  * thresholds are app heuristics.
  */
-
-/** Grams of the three macros. */
-data class Macros(val carbs: Double, val protein: Double, val fat: Double)
-
-data class FoodGoals(val energyKcal: Double, val macros: Macros)
-
-private const val CarbsShare = 0.6
-private const val ProteinShare = 0.2
-private const val FatShare = 0.2
-private const val KcalPerGramCarbs = 4.0
-private const val KcalPerGramProtein = 4.0
-private const val KcalPerGramFat = 9.0
-
-/** [energyKcal] split into 60 % carbohydrate, 20 % protein and 20 % fat, to the nearest 5 g. */
-fun splitMacros(energyKcal: Double): Macros {
-    fun grams(share: Double, kcalPerGram: Double) = Math.round(energyKcal * share / kcalPerGram / 5.0) * 5.0
-    return Macros(
-        carbs = grams(CarbsShare, KcalPerGramCarbs),
-        protein = grams(ProteinShare, KcalPerGramProtein),
-        fat = grams(FatShare, KcalPerGramFat),
-    )
-}
 
 enum class DayPart { MORNING, AFTERNOON, EVENING, NIGHT }
 

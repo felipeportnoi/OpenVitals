@@ -4916,7 +4916,7 @@
     <string name="food_day_remove_body">The record is also deleted from Health Connect.</string>
     <string name="food_day_goals_title">Food goals</string>
     <string name="food_day_grams">%1$d g</string>
-    <string name="food_day_goals_note">Changing the calories splits them again: carbs (60%), protein (20%) and fat (20%). Adjust each one after that if you want.</string>
+    <string name="food_day_goals_note">The macros always fit in the calories: raise one and the others go down. Change the calories and the split stays the same.</string>
     <string name="food_day_cd_less">Less: %1$s</string>
     <string name="food_day_cd_more">More: %1$s</string>
     <plurals name="food_day_meal_count">
@@ -4941,4 +4941,5 @@
     <string name="today_data_other">Data from %1$s · refresh</string>
     <string name="today_data_none">No recent data · refresh</string>
     <string name="today_data_refreshing">Looking for new data…</string>
+    <string name="food_day_goals_sum">Macros add up to %1$s of %2$s</string>
 </resources>
