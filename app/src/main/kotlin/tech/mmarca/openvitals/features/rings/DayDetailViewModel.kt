@@ -54,9 +54,15 @@ class DayDetailViewModel @Inject constructor(
         load(_uiState.value.selectedDate)
     }
 
-    /** Back on the screen: a page left open for a while, as the health tab is, is read again. */
+    /**
+     * Back on the screen: a page left open for a while, as the health tab is, is read again,
+     * and so is one that never loaded, since the user may be back from granting access.
+     */
     fun resume() {
-        val readAt = readAt ?: return
+        val readAt = readAt ?: run {
+            if (_uiState.value.error != null) refresh()
+            return
+        }
         if (Duration.between(readAt, Instant.now()) < StaleAfter) return
         val wasToday = readAt.atZone(ZoneId.systemDefault()).toLocalDate() == _uiState.value.selectedDate
         load(if (wasToday) LocalDate.now() else _uiState.value.selectedDate)

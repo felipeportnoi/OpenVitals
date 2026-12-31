@@ -47,7 +47,7 @@ class ChartSemanticsRatchetTest {
         File(SourceRoot).walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             .filter { file ->
-                file.path.contains("/ui/charts/") ||
+                file.invariantSeparatorsPath.contains("/ui/charts/") ||
                     ChartFileName.containsMatchIn(file.name) ||
                     file.name in AlsoCharts
             }

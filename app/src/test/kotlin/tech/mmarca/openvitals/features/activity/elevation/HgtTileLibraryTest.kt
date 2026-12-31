@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -107,6 +108,8 @@ class HgtTileLibraryTest {
     }
 
     @Test fun `re-importing a cell replaces the file and the cached mapping`() {
+        // Windows keeps a mapped file locked until the mapping is collected; Android and Linux do not.
+        assumeFalse(System.getProperty("os.name").orEmpty().startsWith("Windows"))
         library.importTile("N45E007.hgt", flatTile(100).stream())
         assertEquals(100.0, library.elevationAt(45.5, 7.5)!!, 1e-6)
 

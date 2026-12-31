@@ -4988,6 +4988,7 @@
     <string name="strap_key_label">Chave da pulseira</string>
     <string name="strap_key_hint">32 caracteres, de 0 a 9 e de a até f. É a senha da pulseira: fica criptografada neste celular, fora de backups e exportações.</string>
     <string name="strap_key_wrong">A chave tem 32 caracteres, de 0 a 9 e de a até f. Confira o que você colou.</string>
+    <string name="strap_key_not_saved">O celular não conseguiu guardar a chave com segurança. Tente de novo.</string>
     <string name="strap_save_key">Salvar chave</string>
     <string name="strap_forget_key">Remover chave</string>
     <string name="strap_enabled">Ler direto da pulseira</string>

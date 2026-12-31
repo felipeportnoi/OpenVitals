@@ -25,6 +25,8 @@ data class StrapSettingsUiState(
     /** What is typed or pasted; gone from memory once saved. */
     val typedKey: String = "",
     val keyIsWrong: Boolean = false,
+    /** The phone's keystore refused to seal the key; what was typed stays. */
+    val keyNotSaved: Boolean = false,
     val latestRecord: Instant? = null,
     val sync: StrapSyncState = StrapSyncState.Idle,
 )
@@ -50,7 +52,7 @@ class StrapSettingsViewModel @Inject constructor(
         }
     }
 
-    fun typeKey(text: String) = _uiState.update { it.copy(typedKey = text, keyIsWrong = false) }
+    fun typeKey(text: String) = _uiState.update { it.copy(typedKey = text, keyIsWrong = false, keyNotSaved = false) }
 
     /** Saving a key turns the reading on: it is what the key is for. */
     fun saveKey() {
@@ -60,11 +62,14 @@ class StrapSettingsViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                settings.saveKey(key)
-                settings.enabled = true
+            val saved = optional(false) {
+                withContext(Dispatchers.IO) {
+                    settings.saveKey(key)
+                    settings.enabled = true
+                }
+                true
             }
-            _uiState.update { it.copy(typedKey = "") }
+            _uiState.update { if (saved) it.copy(typedKey = "") else it.copy(keyNotSaved = true) }
             showStored()
         }
     }

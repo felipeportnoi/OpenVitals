@@ -321,7 +321,7 @@ class ActivityEntryViewModelTest {
         val strengthTraining = DefaultActivityEntryTypes.first {
             it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
         }
-        val sampleTime = Instant.parse("2026-05-26T08:35:00Z")
+        val sampleTime = java.time.LocalDateTime.parse("2026-05-26T08:35").atZone(ZoneId.systemDefault()).toInstant()
         val state = ActivityEntryUiState(
             selectedActivityType = strengthTraining,
             startDateText = "2026-05-26",
@@ -426,7 +426,7 @@ class ActivityEntryViewModelTest {
 
     @Test fun `buildWriteRequest keeps BLE heart rate samples for repetition recordings`() {
         val repetitionType = DefaultActivityEntryTypes.first { it.id == "pull_ups" }
-        val sampleTime = Instant.parse("2026-05-26T08:35:00Z")
+        val sampleTime = java.time.LocalDateTime.parse("2026-05-26T08:35").atZone(ZoneId.systemDefault()).toInstant()
         val state = ActivityEntryUiState(
             selectedActivityType = repetitionType,
             startDateText = "2026-05-26",

@@ -133,12 +133,17 @@ private fun SmallText(@StringRes text: Int) {
 
 @Composable
 private fun KeyField(state: StrapSettingsUiState, onTypeKey: (String) -> Unit, onSaveKey: () -> Unit) {
+    val supportingText = when {
+        state.keyIsWrong -> R.string.strap_key_wrong
+        state.keyNotSaved -> R.string.strap_key_not_saved
+        else -> R.string.strap_key_hint
+    }
     OutlinedTextField(
         value = state.typedKey,
         onValueChange = onTypeKey,
         label = { Text(stringResource(R.string.strap_key_label)) },
-        supportingText = { Text(stringResource(if (state.keyIsWrong) R.string.strap_key_wrong else R.string.strap_key_hint)) },
-        isError = state.keyIsWrong,
+        supportingText = { Text(stringResource(supportingText)) },
+        isError = state.keyIsWrong || state.keyNotSaved,
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         // A password field, so the keyboard neither learns the key nor suggests it.

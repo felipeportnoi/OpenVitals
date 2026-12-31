@@ -5006,6 +5006,7 @@
     <string name="strap_key_label">Band key</string>
     <string name="strap_key_hint">32 characters, 0 to 9 and a to f. It is the band\'s password: it stays encrypted on this phone, out of backups and exports.</string>
     <string name="strap_key_wrong">The key has 32 characters, 0 to 9 and a to f. Check what you pasted.</string>
+    <string name="strap_key_not_saved">The phone could not store the key safely. Try again.</string>
     <string name="strap_save_key">Save key</string>
     <string name="strap_forget_key">Remove key</string>
     <string name="strap_enabled">Read the band directly</string>

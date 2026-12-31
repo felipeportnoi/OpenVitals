@@ -34,7 +34,7 @@ class ExportStagingTest {
         val file = featureDirectory(RouteExportCacheDirectory)
             .stageExport("morning-run.gpx") { output -> output.write("x".toByteArray()) }
 
-        assertTrue(file.path, file.path.endsWith("/$RouteExportCacheDirectory/morning-run.gpx"))
+        assertTrue(file.path, file.invariantSeparatorsPath.endsWith("/$RouteExportCacheDirectory/morning-run.gpx"))
         // The receiving app is handed a path, so it must exist.
         assertTrue(file.exists())
     }
