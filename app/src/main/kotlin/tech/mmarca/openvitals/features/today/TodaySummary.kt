@@ -2,7 +2,6 @@ package tech.mmarca.openvitals.features.today
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +16,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +42,7 @@ import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.IconSizes
+import tech.mmarca.openvitals.ui.theme.Motion
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.asText
 import tech.mmarca.openvitals.ui.theme.color
@@ -68,9 +69,9 @@ internal fun TodaySummary(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             val share = Modifier.weight(1f)
             val recoveryColor = display.recovery?.band?.color() ?: MaterialTheme.colorScheme.outline
-            SummaryRing(display, DailyMetric.SLEEP_SCORE, R.string.today_ring_sleep, PercentScale, BrandColors.Sleep, unitFormatter, share) { navigation.onOpenSleep(date) }
-            SummaryRing(display, DailyMetric.RECOVERY, R.string.today_ring_recovery, PercentScale, recoveryColor, unitFormatter, share) { navigation.onOpenRecovery(date) }
-            SummaryRing(display, DailyMetric.STRAIN, R.string.today_ring_strain, StrainScale, BrandColors.Strain, unitFormatter, share) { navigation.onOpenStrain(date) }
+            SummaryRing(0, display, DailyMetric.SLEEP_SCORE, R.string.today_ring_sleep, PercentScale, BrandColors.Sleep, unitFormatter, share) { navigation.onOpenSleep(date) }
+            SummaryRing(1, display, DailyMetric.RECOVERY, R.string.today_ring_recovery, PercentScale, recoveryColor, unitFormatter, share) { navigation.onOpenRecovery(date) }
+            SummaryRing(2, display, DailyMetric.STRAIN, R.string.today_ring_strain, StrainScale, BrandColors.Strain, unitFormatter, share) { navigation.onOpenStrain(date) }
         }
         RecoveryInWords(display)
         display.strainGap?.let { StrainGapNote(it, navigation.onOpenBodyProfile) }
@@ -80,6 +81,7 @@ internal fun TodaySummary(
 /** One figure in its ring, with the user's usual range as a thin arc inside. */
 @Composable
 private fun SummaryRing(
+    place: Int,
     display: TodayDisplay,
     metric: DailyMetric,
     @StringRes label: Int,
@@ -96,22 +98,32 @@ private fun SummaryRing(
     val typicalInWords = typical?.let {
         stringResource(R.string.trend_typical_band, metric.format(it.start, unitFormatter), metric.format(it.endInclusive, unitFormatter))
     }
+    val fraction = ((value ?: 0.0) / scale.endInclusive).toFloat()
+    val delay = place * Motion.pressMillis
+    val counted by rememberRevealed(fraction, delayMillis = delay)
     Column(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
+            .springClickable(onClick)
             .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(name, figure, typicalInWords).joinToString(", ") },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         RingGauge(
-            fraction = ((value ?: 0.0) / scale.endInclusive).toFloat(),
+            fraction = fraction,
+            delayMillis = delay,
             color = color,
             modifier = Modifier.fillMaxWidth(),
             strokeShare = RingStroke,
             usual = typical?.let { (it.start / scale.endInclusive).toFloat()..(it.endInclusive / scale.endInclusive).toFloat() },
         ) {
-            Text(text = figureText(figure), style = numberStyle(FigureSize), maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
+            Text(
+                // Counts with its ring; the last step is the figure itself, never a rounded copy of it.
+                text = figureText(if (value == null || counted == fraction) figure else metric.format(counted * scale.endInclusive, unitFormatter)),
+                style = numberStyle(FigureSize),
+                maxLines = 1,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
         }
         Text(text = name, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
     }
@@ -129,7 +141,12 @@ private fun RecoveryInWords(display: TodayDisplay) {
         return
     }
     val typical = display.typical(DailyMetric.RECOVERY)?.within(PercentScale)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    val shown by rememberRevealed(1f, Motion.standardMillis, delayMillis = Motion.revealMillis)
+    Column(
+        modifier = Modifier.graphicsLayer { alpha = shown },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
         RecoveryStatus(recovery)
         SummaryNote(
             when {

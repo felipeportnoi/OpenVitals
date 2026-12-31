@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +65,7 @@ internal fun PlanSection(
     onOpenGoal: (PlanGoalKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val filled by rememberRevealed(plan.percent / 100f)
     Box(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(
@@ -72,7 +74,7 @@ internal fun PlanSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             LinearProgressIndicator(
-                progress = { plan.percent / 100f },
+                progress = { filled },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(ProgressHeight),

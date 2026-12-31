@@ -83,7 +83,9 @@ Paleta de partida [P]. Contraste medido nas três superfícies.
 - Métrica ausente: "—" e o motivo ("pulseira não sincronizou desde 8h"). [P]
 - Tela vazia: dizer o que vai aparecer ali e dar um botão. [F6]
 - Carregando: esqueleto com o formato do conteúdo, não spinner. [F6]
-- Animação só em resposta a um toque ou a uma mudança de valor. Nada de cards entrando em cascata. [P]
+- Ao abrir, os dados se desenham uma vez: os anéis enchem, os números sobem junto e as linhas correm da esquerda para a direita, em até 1,2 s, com o maior trecho no começo. Voltar à tela não repete. Decisão do usuário, que achou a tela parada.
+- O anel tocado cede e volta com mola. Mudou o valor, o anel vai do antigo ao novo.
+- Nada em loop, nada de cards entrando em cascata, e tudo parado quando o Android está com as animações desligadas.
 - Vibração só em registro confirmado e meta batida. [P]
 
 ## 8. Assinatura visual

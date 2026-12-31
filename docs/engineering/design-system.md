@@ -94,6 +94,10 @@ Four durations and nothing else — `Motion.pressMillis` 120, `standardMillis`
 fifth from being whatever someone types that day, which is what had happened:
 five unnamed values were scattered across call sites.
 
+On the home screen and the ring screens data draws itself in once,
+`rememberRevealed` (`features/today/Reveal.kt`): `ambientMillis`, decelerating,
+never again on the way back to the screen.
+
 Two documented exceptions, both at their call sites:
 
 - `Motion.editWiggleMillis` (140) — half a cycle of the edit-mode tilt that says
