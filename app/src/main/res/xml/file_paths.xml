@@ -13,6 +13,9 @@
         name="report_exports"
         path="report_exports/" />
     <cache-path
+        name="data_exports"
+        path="data_exports/" />
+    <cache-path
         name="medical_exports"
         path="medical_exports/" />
     <files-path

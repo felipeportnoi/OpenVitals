@@ -1,9 +1,10 @@
 package tech.mmarca.openvitals.features.today
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import java.util.Locale
 import kotlin.math.roundToInt
 import tech.mmarca.openvitals.R
@@ -41,22 +42,26 @@ internal val DailyMetric.labelRes: Int
 
 /** [value] of this metric with its unit. */
 @Composable
-internal fun DailyMetric.format(value: Double, unitFormatter: UnitFormatter): String = when (this) {
+internal fun DailyMetric.format(value: Double, unitFormatter: UnitFormatter): String =
+    format(value, unitFormatter, LocalResources.current)
+
+/** The same outside a screen. */
+internal fun DailyMetric.format(value: Double, unitFormatter: UnitFormatter, resources: Resources): String = when (this) {
     DailyMetric.SLEEP_SCORE,
     DailyMetric.SLEEP_VS_NEED,
     DailyMetric.SLEEP_CONSISTENCY,
     DailyMetric.SLEEP_EFFICIENCY,
     DailyMetric.SLEEP_STRESS,
     DailyMetric.RECOVERY,
-    DailyMetric.OXYGEN_SATURATION -> stringResource(R.string.today_percent_value, value.roundToInt())
+    DailyMetric.OXYGEN_SATURATION -> resources.getString(R.string.today_percent_value, value.roundToInt())
     DailyMetric.SLEEP_TIME,
     DailyMetric.RESTORATIVE_SLEEP,
     DailyMetric.MODERATE_ZONES,
     DailyMetric.HIGH_ZONES,
     DailyMetric.STRENGTH_TIME -> unitFormatter.duration((value * MillisPerMinute).toLong())
-    DailyMetric.HRV -> stringResource(R.string.today_ms_value, value.roundToInt())
-    DailyMetric.RESTING_HEART_RATE -> stringResource(R.string.today_bpm_value, value.roundToInt())
-    DailyMetric.RESPIRATORY_RATE -> stringResource(R.string.metric_breaths_value, unitFormatter.decimal(value, 1))
+    DailyMetric.HRV -> resources.getString(R.string.today_ms_value, value.roundToInt())
+    DailyMetric.RESTING_HEART_RATE -> resources.getString(R.string.today_bpm_value, value.roundToInt())
+    DailyMetric.RESPIRATORY_RATE -> resources.getString(R.string.metric_breaths_value, unitFormatter.decimal(value, 1))
     DailyMetric.SKIN_TEMPERATURE -> unitFormatter.temperatureDelta(value).text.replace("deg ", "°")
     DailyMetric.STRAIN -> formatStrain(value)
     DailyMetric.STEPS -> unitFormatter.count(value.roundToInt())

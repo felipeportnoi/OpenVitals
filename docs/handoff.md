@@ -161,4 +161,7 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 4. **Feito: os 6 temas** na aba Mais e em Configurações → Exibição, com as fontes dentro do app. Escolher um tema volta para o modo escuro e para a cor do próprio tema; a paleta de cores e os modos claro e AMOLED podem ser escolhidos depois, por cima.
 5. **Feito: "Dados do Zepp de HH:MM · atualizar"** no topo da aba Início, com o horário do último registro do Zepp na cópia local. Sem registros do Zepp, mostra o do último app que gravou ("Dados de HH:MM"). Tocar busca dados novos no Health Connect; o que o Zepp ainda não gravou lá não aparece.
 
+6. **Feito: Configurações → Exportar dados** (`features/dataexport/`): 7, 14 ou 30 dias, em .md ou .txt, com o resumo do período e depois dia a dia. Dia sem dado sai "sem dado", nunca zero. Ciclo, medicamentos e registros médicos não entram.
+7. **Feito: "atualizar" mais rápido.** A tela lê o dia assim que as mudanças do Health Connect entram na cópia local; a manutenção da cópia (conferência diária, rotas, registros médicos, batimentos por minuto) continua por trás. No primeiro pedido do dia, em teste, são 9 leituras até a notícia em vez de 29. Se a manutenção de um pedido anterior ainda está rodando, o novo espera ela terminar.
+
 Pergunte ao usuário por qual parte começar, se ele não disser.

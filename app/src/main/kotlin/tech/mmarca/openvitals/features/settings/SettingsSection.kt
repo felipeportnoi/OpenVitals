@@ -63,6 +63,12 @@ enum class SettingsSection(
         summaryRes = R.string.settings_backup_group_body,
     ),
 
+    /** The last days' statistics as a text file, to read or to paste elsewhere. */
+    DATA_EXPORT(
+        titleRes = R.string.settings_data_export_group_title,
+        summaryRes = R.string.settings_data_export_group_body,
+    ),
+
     DATA_SHARING(
         titleRes = R.string.settings_data_sharing_group_title,
         summaryRes = R.string.settings_data_sharing_group_body,

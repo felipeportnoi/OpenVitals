@@ -228,6 +228,7 @@ internal val SettingsSection.icon: ImageVector
         SettingsSection.OPENWATCH -> Icons.Outlined.Watch
         SettingsSection.DEVICE_SYNC -> Icons.Outlined.Devices
         SettingsSection.BACKUP -> Icons.Outlined.Lock
+        SettingsSection.DATA_EXPORT -> Icons.Outlined.Description
         SettingsSection.DATA_SHARING -> Icons.Outlined.Share
         SettingsSection.HEALTH_CONNECT -> Icons.Outlined.HealthAndSafety
         SettingsSection.DEBUG_DIAGNOSTICS -> Icons.Outlined.BugReport
