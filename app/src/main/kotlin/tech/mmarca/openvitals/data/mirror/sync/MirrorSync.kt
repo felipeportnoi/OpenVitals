@@ -3,6 +3,8 @@ package tech.mmarca.openvitals.data.mirror.sync
 import android.content.Context
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -114,10 +116,34 @@ class MirrorSync @Inject internal constructor(
         }
     }
 
-    /** One push and one pull, waited for. The background worker's. */
-    internal suspend fun pull(): MirrorPullResult {
+    /**
+     * What the user asked for: returns as soon as the copy holds Health Connect's news. The rest of
+     * the pull goes on behind, whether or not the caller stays.
+     */
+    suspend fun refresh() {
+        val level = CompletableDeferred<Unit>()
+        scope.launch {
+            try {
+                pull { level.complete(Unit) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Log.w(TAG, "Refresh failed", failure)
+            } finally {
+                // Paused, refused or failed: there is no news to wait for.
+                level.complete(Unit)
+            }
+        }
+        level.await()
+    }
+
+    /** One push and one pull, waited for. The background worker's. [onLevel]: the news is in the copy. */
+    internal suspend fun pull(onLevel: () -> Unit = {}): MirrorPullResult {
         push()
-        val result = engine.pull()
+        val result = engine.pull { applied ->
+            if (applied > 0) changed()
+            onLevel()
+        }
         if (result is MirrorPullResult.Pulled) aggregates.buildHeartRate(HeartRateStepsPerRound)
         when (result) {
             is MirrorPullResult.Pulled -> {
@@ -128,7 +154,8 @@ class MirrorSync @Inject internal constructor(
                         "${result.routesRead} routes, ${result.recordsFound} records the log never named",
                 )
                 result.medicalFailure?.let { Log.w(TAG, "Medical records not brought level", it) }
-                val brought = result.changesApplied + result.windowsRead + result.routesRead + result.recordsFound
+                // The changes of the log were told of as they came.
+                val brought = result.windowsRead + result.routesRead + result.recordsFound
                 if (brought > 0) changed()
             }
             is MirrorPullResult.Skipped -> Log.d(TAG, "Pull skipped: ${result.reason}")

@@ -96,7 +96,11 @@ internal class MirrorPullEngine(
     private val source = MirrorSourceReader(support)
     private val check = MirrorCopyCheck(state, source, nowMillis, fullBudget = windowBudget)
 
-    suspend fun pull(): MirrorPullResult = mutex.withLock {
+    /**
+     * [onLevel] is told as soon as the change log is applied, with the number of changes: the news is
+     * in the copy, and what a pull does after that is upkeep nobody has to wait for.
+     */
+    suspend fun pull(onLevel: suspend (applied: Int) -> Unit = {}): MirrorPullResult = mutex.withLock {
         if (!access.enabled()) return MirrorPullResult.Skipped(MirrorPullResult.Skipped.Reason.Paused)
         if (!access.readsOtherAppsDataNow()) {
             return MirrorPullResult.Skipped(MirrorPullResult.Skipped.Reason.OtherAppsHidden)
@@ -109,6 +113,8 @@ internal class MirrorPullEngine(
             applyHistoryGrant(access.historyReadGranted())
             var applied = 0
             for (group in MirrorTypeGroup.entries) applied += syncGroup(group, group.types intersect readable)
+            aggregates?.pulled()
+            onLevel(applied)
             val routes = readWithheldRoutes(readable)
             val windows = backfill(readable)
             // The medical records are their own pull: one that fails leaves the records' pull standing.
@@ -121,7 +127,6 @@ internal class MirrorPullEngine(
                 if (HealthConnectRateLimitBackoff.isRateLimitFailure(failure)) throw failure
                 failure
             }
-            aggregates?.pulled()
             val wasComplete = historyComplete()
             val complete = isComplete(readable)
             state.putMeta(MirrorMetaEntity(MetaComplete, if (complete) "1" else "0"))

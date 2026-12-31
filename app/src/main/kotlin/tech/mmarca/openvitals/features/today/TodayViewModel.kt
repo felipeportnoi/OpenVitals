@@ -84,6 +84,8 @@ class TodayViewModel @Inject constructor(
             mirrorSync.dataChanged.collect {
                 // A load under way is left to finish, both steps of it, then the day is read again:
                 // a first copy of the history brings news every few seconds.
+                // A refresh reads the day itself once it has the news.
+                if (_uiState.value.isPulling) return@collect
                 if (loadRunning) changedWhileLoading = true else load(_uiState.value.selectedDate)
             }
         }
@@ -95,7 +97,7 @@ class TodayViewModel @Inject constructor(
         cachedFigures = null
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isPulling = true)
-            optional(Unit) { withContext(Dispatchers.IO) { mirrorSync.pull() } }
+            optional(Unit) { mirrorSync.refresh() }
             _uiState.value = _uiState.value.copy(isPulling = false)
             load(_uiState.value.selectedDate)
         }

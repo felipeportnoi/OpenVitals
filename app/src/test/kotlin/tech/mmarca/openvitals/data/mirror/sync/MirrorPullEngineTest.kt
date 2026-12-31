@@ -597,4 +597,31 @@ class MirrorPullEngineTest {
     private companion object {
         const val OneDay = 24L * 60 * 60 * 1000
     }
+
+    @Test
+    fun `the news is told of once it is in the copy, before the upkeep of the pull`() = runTest {
+        var now = System.currentTimeMillis()
+        val engine = engine(nowMillis = { now })
+        seed(listOf(MirrorSampleRecords.steps(metadata = MirrorSampleRecords.metadata(clientRecordId = "old"))))
+        engine.pull()
+        seed(listOf(MirrorSampleRecords.steps(metadata = MirrorSampleRecords.metadata(clientRecordId = "new"))))
+        // A day later the pull also looks for records the log never named, a read or more per type.
+        now += 25L * 60 * 60 * 1000
+        val before = HealthConnectCallCounters.snapshot()
+        var told = -1
+        var callsWhenTold = 0L
+        var copiedWhenTold = 0
+
+        engine.pull { applied ->
+            told = applied
+            callsWhenTold = HealthConnectCallCounters.deltaSince(before).counts.values.sumOf { it.started.toLong() }
+            copiedWhenTold = copied(MirrorRecordType.Steps).size
+        }
+
+        val calls = HealthConnectCallCounters.deltaSince(before).counts.values.sumOf { it.started.toLong() }
+        assertThat(told).isEqualTo(1)
+        assertThat(copiedWhenTold).isEqualTo(2)
+        assertThat(callsWhenTold).isEqualTo(MirrorTypeGroup.entries.size.toLong())
+        assertThat(calls).isGreaterThan(callsWhenTold * 3)
+    }
 }
