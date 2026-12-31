@@ -22,9 +22,9 @@ import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
-/** How far the data goes, and the way to ask for more: the band reaches the app through Zepp, some time late. */
+/** How far the data goes, and the way to ask for more: the band reaches the app through Zepp, some time late, or directly. */
 @Composable
-internal fun DataTimeLine(latest: LatestRecord?, isPulling: Boolean, onRefresh: () -> Unit) {
+internal fun DataTimeLine(latest: LatestRecord?, isPulling: Boolean, strapFailed: Boolean, onRefresh: () -> Unit) {
     val time = remember(latest) {
         latest?.time?.atZone(ZoneId.systemDefault())?.let {
             val formats = DateTimeFormatterProvider()
@@ -40,11 +40,13 @@ internal fun DataTimeLine(latest: LatestRecord?, isPulling: Boolean, onRefresh: 
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Dot(if (isPulling || latest == null) BrandColors.Medium else BrandColors.Good)
+        Dot(if (isPulling || strapFailed || latest == null) BrandColors.Medium else BrandColors.Good)
         Text(
             text = when {
                 isPulling -> stringResource(R.string.today_data_refreshing)
+                strapFailed -> stringResource(R.string.today_strap_failed)
                 time == null -> stringResource(R.string.today_data_none)
+                latest?.fromStrap == true -> stringResource(R.string.today_data_strap, time)
                 latest?.fromZepp == true -> stringResource(R.string.today_data_zepp, time)
                 else -> stringResource(R.string.today_data_other, time)
             },

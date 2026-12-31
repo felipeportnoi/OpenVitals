@@ -5,7 +5,8 @@
     the user expects. The diagnostic files do not: the last crash report, the import
     reports and the last sync report stay behind. Neither does the local copy of Health
     Connect (health_mirror.db): the record ids and change tokens in it belong to this
-    phone's Health Connect, and the new phone builds its own copy.
+    phone's Health Connect, and the new phone builds its own copy. Nor does the band's key
+    (helio_strap): it is sealed by this phone's Keystore and could not be opened there.
 -->
 <data-extraction-rules>
     <cloud-backup>
@@ -23,5 +24,6 @@
         <exclude domain="database" path="health_mirror.db-wal" />
         <exclude domain="database" path="health_mirror.db-shm" />
         <exclude domain="database" path="health_mirror.db-journal" />
+        <exclude domain="sharedpref" path="helio_strap.xml" />
     </device-transfer>
 </data-extraction-rules>

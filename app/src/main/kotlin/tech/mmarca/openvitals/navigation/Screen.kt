@@ -293,6 +293,7 @@ sealed class Screen(
     data object SettingsDeviceSync : Screen("settings/device_sync", R.string.settings_device_sync_group_title)
     data object SettingsBackup : Screen("settings/backup", R.string.settings_backup_group_title)
     data object SettingsOpenWatch : Screen("settings/openwatch", R.string.settings_openwatch_group_title)
+    data object SettingsHelioStrap : Screen("settings/helio_strap", R.string.settings_helio_strap_group_title)
     data object SettingsDataExport : Screen("settings/data_export", R.string.settings_data_export_group_title)
     data object SettingsDataSharing : Screen("settings/data_sharing", R.string.settings_data_sharing_group_title)
     data object SettingsHealthConnect : Screen("settings/health_connect", R.string.settings_health_connect_group_title)
@@ -440,6 +441,7 @@ sealed class Screen(
                 SettingsDeviceSync,
                 SettingsBackup,
                 SettingsOpenWatch,
+                SettingsHelioStrap,
                 SettingsDataExport,
                 SettingsDataSharing,
                 SettingsHealthConnect,

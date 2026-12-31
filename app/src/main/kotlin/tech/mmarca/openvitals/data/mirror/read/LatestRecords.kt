@@ -11,8 +11,8 @@ import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
 /** Zepp, which writes the band's data to Health Connect. */
 const val ZeppPackage = "com.huami.watch.hmwatchmanager"
 
-/** How far the data goes: the end of the last record, and whether Zepp wrote it. */
-data class LatestRecord(val time: Instant, val fromZepp: Boolean)
+/** How far the data goes: the end of the last record, and whether Zepp wrote it or this app read it from the band. */
+data class LatestRecord(val time: Instant, val fromZepp: Boolean, val fromStrap: Boolean = false)
 
 /** Reads from the local copy alone, so asking costs Health Connect nothing. */
 class LatestRecords internal constructor(

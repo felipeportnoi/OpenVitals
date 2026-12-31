@@ -64,6 +64,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.zxing.core)
     implementation(libs.androidx.core.ktx)
+    // The Helio Strap's protocol (org.openstrap.protocol).
+    implementation(libs.kotlinx.coroutines.android)
 
     // The fixtures build FHIR JSON and assert on what they parse.
     testFixturesImplementation(libs.kotlinx.serialization.json)
@@ -74,6 +76,7 @@ dependencies {
     testImplementation(libs.junit4)
     testImplementation(libs.truth)
     testImplementation(libs.org.json)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 tasks.withType<Test>().configureEach {

@@ -160,6 +160,9 @@ abstract class RepositoryModule {
     abstract fun bindMedicineCatalog(impl: AssetMedicineCatalog): MedicineCatalog
 
     @Binds
+    abstract fun bindStrapSource(impl: tech.mmarca.openvitals.sensors.strap.StrapConnection): tech.mmarca.openvitals.sensors.strap.StrapSource
+
+    @Binds
     abstract fun bindMedicineRegisters(impl: tech.mmarca.openvitals.data.repository.MedicineRegisterStore): tech.mmarca.openvitals.data.repository.MedicineRegisters
 
     @Binds

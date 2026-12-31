@@ -1,0 +1,93 @@
+package tech.mmarca.openvitals.features.strap
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
+import tech.mmarca.openvitals.data.strap.StrapSettings
+import tech.mmarca.openvitals.data.strap.StrapSync
+import tech.mmarca.openvitals.data.strap.StrapSyncState
+import tech.mmarca.openvitals.data.strap.parseStrapKey
+import tech.mmarca.openvitals.features.today.optional
+
+data class StrapSettingsUiState(
+    val hasKey: Boolean = false,
+    val enabled: Boolean = false,
+    /** What is typed or pasted; gone from memory once saved. */
+    val typedKey: String = "",
+    val keyIsWrong: Boolean = false,
+    val latestRecord: Instant? = null,
+    val sync: StrapSyncState = StrapSyncState.Idle,
+)
+
+@HiltViewModel
+class StrapSettingsViewModel @Inject constructor(
+    private val settings: StrapSettings,
+    private val strapSync: StrapSync,
+    private val mirrorSync: MirrorSync,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(StrapSettingsUiState())
+    val uiState: StateFlow<StrapSettingsUiState> = _uiState.asStateFlow()
+
+    val writePermissions: Set<String> = strapSync.writePermissions
+
+    init {
+        showStored()
+        viewModelScope.launch {
+            strapSync.state.collect { sync ->
+                _uiState.update { it.copy(sync = sync) }
+                if (sync is StrapSyncState.Done) showStored()
+            }
+        }
+    }
+
+    fun typeKey(text: String) = _uiState.update { it.copy(typedKey = text, keyIsWrong = false) }
+
+    /** Saving a key turns the reading on: it is what the key is for. */
+    fun saveKey() {
+        val key = parseStrapKey(_uiState.value.typedKey)
+        if (key == null) {
+            _uiState.update { it.copy(keyIsWrong = true) }
+            return
+        }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                settings.saveKey(key)
+                settings.enabled = true
+            }
+            _uiState.update { it.copy(typedKey = "") }
+            showStored()
+        }
+    }
+
+    fun setEnabled(enabled: Boolean) {
+        settings.enabled = enabled
+        showStored()
+    }
+
+    fun forgetKey() {
+        settings.forget()
+        showStored()
+    }
+
+    /** What the home screen's "update" does: Zepp's news first, so that nothing it wrote is written twice. */
+    fun readNow() {
+        viewModelScope.launch {
+            optional(Unit) { mirrorSync.refresh() }
+            if (strapSync.readIfEnabled() is StrapSyncState.Done) optional(Unit) { mirrorSync.refresh() }
+        }
+    }
+
+    private fun showStored() = _uiState.update {
+        it.copy(hasKey = settings.hasKey, enabled = settings.enabled, latestRecord = settings.latestRecord)
+    }
+}

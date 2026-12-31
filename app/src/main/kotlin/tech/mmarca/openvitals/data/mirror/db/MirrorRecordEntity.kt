@@ -98,6 +98,13 @@ class MirrorRecordKey(
     @ColumnInfo(name = "last_modified_millis") val lastModifiedMillis: Long,
 )
 
+/** When one record of an app starts and ends. */
+class MirrorOriginSpan(
+    @ColumnInfo(name = "client_record_id") val clientRecordId: String?,
+    @ColumnInfo(name = "start_millis") val startMillis: Long,
+    @ColumnInfo(name = "end_millis") val endMillis: Long,
+)
+
 /** How far the records of one app reach. */
 class MirrorOriginEnd(
     @ColumnInfo(name = "origin_package") val originPackage: String,

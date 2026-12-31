@@ -167,6 +167,6 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 8. **Feito: visual novo, etapa 1** (`DESIGN.md` na raiz): paleta petróleo como tema "Padrão", Barlow e Barlow Semi Condensed em cinco tamanhos, espaços de 4 a 32dp, e nos gráficos a faixa "seu normal", só o último dia em destaque, no máximo três marcas e um buraco nos dias sem dado. O "Padrão" antigo virou "Clássico"; quem tinha "Padrão" recebe o novo. As cores de status (bom, atenção, ruim) e os gráficos mudam em todos os temas. **Falta a etapa 2:** a tela Início, depois que as notas novas estiverem prontas; os três anéis ficam até lá.
 
 9. **Feito: início rápido** no cartão de atividades do Início: "Treino de força" e "Cardio". O app não pede nota de esforço no fim do treino, e o usuário não quer isso.
-10. **Próximo: ler a Helio Strap direto por Bluetooth,** sem o Zepp no meio, como modo opcional ao lado do Health Connect. Base a estudar: github.com/sayed0am/unstrap (`protocol/`). Só leitura; a chave da pulseira fica no Keystore, fora de log, backup e exportação.
+10. **Primeira versão: ler a Helio Strap direto por Bluetooth,** sem o Zepp no meio (Configurações, Helio Strap), ao tocar em "atualizar" no Início. Testada só com pulseira simulada: falta testar no celular. Lê passos, frequência cardíaca, sono, VFC, FC de repouso, oxigênio, respiração e treinos; calorias, estresse e temperatura da pele ainda não. Só leitura; a chave da pulseira fica no Keystore, fora de log, backup e exportação.
 
 Pergunte ao usuário por qual parte começar, se ele não disser.

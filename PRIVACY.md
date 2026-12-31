@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: December 20, 2026
+Last updated: December 31, 2026
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
@@ -42,7 +42,7 @@ OpenVitals only accesses the categories you choose to grant in Health Connect.
 Outside Health Connect, and only for the features you use, OpenVitals may also access:
 
 - Your location, while you record an activity with GPS. See "Activity Recording".
-- Bluetooth, to reach a heart rate strap or bike sensor, or a second phone.
+- Bluetooth, to reach a heart rate strap or bike sensor, a second phone, or your Helio Strap when you turn on reading it directly.
 - Files you pick: an Apple Health export, a CSV file, a route or workout file, an offline map pack, an elevation tile, a medical records file.
 - The camera, only while you scan the QR code of a health card. See "Medical Records".
 
@@ -122,6 +122,10 @@ any part of this can be switched off.
   It also tells OpenWatch, about once a second, where the recording stands: the time, the
   distance, the speed, the climb and, with a calorie goal, the calories, so a Huawei band that
   can display a phone's workout shows it. OpenWatch keeps none of it.
+
+## Reading A Helio Strap Directly
+
+Off until you paste your band's key in Settings. When you ask for new data, OpenVitals connects to the band over Bluetooth, reads what it recorded and writes it to Health Connect on this phone. It sends the band no command that changes it. The key is stored encrypted with a key held by Android's Keystore, and is left out of backups, exports, phone-to-phone sync and logs. Removing the key in Settings deletes it.
 
 ## Phone-To-Phone Sync
 

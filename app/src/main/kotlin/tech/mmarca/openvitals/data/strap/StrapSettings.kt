@@ -1,0 +1,121 @@
+package tech.mmarca.openvitals.data.strap
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import androidx.core.content.edit
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.security.GeneralSecurityException
+import java.security.KeyStore
+import java.time.Instant
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import javax.inject.Inject
+import javax.inject.Singleton
+import org.openstrap.protocol.history.HistoryDataType
+
+/** Seals a secret with a key that never leaves the phone. */
+interface SecretBox {
+    fun seal(plain: ByteArray): String
+
+    /** Null when what is sealed cannot be opened here any more. */
+    fun open(sealed: String): ByteArray?
+}
+
+/** [SecretBox] on the Android Keystore: AES-GCM, the initialization vector kept before the text. */
+class KeystoreSecretBox @Inject constructor() : SecretBox {
+
+    override fun seal(plain: ByteArray): String {
+        val cipher = Cipher.getInstance(Transformation).apply { init(Cipher.ENCRYPT_MODE, key()) }
+        return Base64.encodeToString(cipher.iv + cipher.doFinal(plain), Base64.NO_WRAP)
+    }
+
+    override fun open(sealed: String): ByteArray? = try {
+        val bytes = Base64.decode(sealed, Base64.NO_WRAP)
+        Cipher.getInstance(Transformation).run {
+            init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TagBits, bytes, 0, IvBytes))
+            doFinal(bytes, IvBytes, bytes.size - IvBytes)
+        }
+    } catch (_: GeneralSecurityException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+    private fun key(): SecretKey {
+        val store = KeyStore.getInstance(Provider).apply { load(null) }
+        (store.getKey(Alias, null) as? SecretKey)?.let { return it }
+        val spec = KeyGenParameterSpec.Builder(Alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .build()
+        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, Provider).apply { init(spec) }.generateKey()
+    }
+
+    private companion object {
+        const val Provider = "AndroidKeyStore"
+        const val Alias = "helio_strap"
+        const val Transformation = "AES/GCM/NoPadding"
+        const val IvBytes = 12
+        const val TagBits = 128
+    }
+}
+
+/**
+ * The direct reading of the Helio Strap: whether it is on, the strap's key and how far each type was
+ * read. In a file of its own that no backup, export or sync carries: the key is the strap's password.
+ */
+@Singleton
+class StrapSettings internal constructor(private val prefs: SharedPreferences, private val box: SecretBox) {
+
+    @Inject
+    constructor(@ApplicationContext context: Context, box: KeystoreSecretBox) :
+        this(context.getSharedPreferences(PrefsFile, Context.MODE_PRIVATE), box)
+
+    /** On only with a key at hand. */
+    var enabled: Boolean
+        get() = prefs.getBoolean(KeyEnabled, false) && hasKey
+        set(value) = prefs.edit { putBoolean(KeyEnabled, value) }
+
+    val hasKey: Boolean get() = prefs.contains(KeySecret)
+
+    /** The end of the newest record a read brought. */
+    var latestRecord: Instant?
+        get() = prefs.getLong(KeyLatest, 0).takeIf { it > 0 }?.let(Instant::ofEpochSecond)
+        set(value) = prefs.edit { putLong(KeyLatest, value?.epochSecond ?: 0) }
+
+    fun saveKey(key: ByteArray) {
+        val sealed = box.seal(key)
+        prefs.edit { putString(KeySecret, sealed) }
+    }
+
+    fun key(): ByteArray? = prefs.getString(KeySecret, null)?.let(box::open)
+
+    /** Forgets the key and how far the strap was read; the records already read stay. */
+    fun forget() = prefs.edit { clear() }
+
+    fun nextStart(type: HistoryDataType): Long? = prefs.getLong(cursorKey(type), 0).takeIf { it > 0 }
+
+    fun setNextStarts(starts: Map<HistoryDataType, Long>) =
+        prefs.edit { starts.forEach { (type, start) -> putLong(cursorKey(type), start) } }
+
+    private fun cursorKey(type: HistoryDataType) = "next_${type.code}"
+
+    internal companion object {
+        const val PrefsFile = "helio_strap"
+        const val KeyEnabled = "enabled"
+        const val KeySecret = "key_sealed"
+        const val KeyLatest = "latest_record"
+    }
+}
+
+/** The strap's key as pasted: 32 hexadecimal digits, spaces and a leading 0x allowed. Null for anything else. */
+fun parseStrapKey(text: String): ByteArray? {
+    val digits = text.filterNot { it.isWhitespace() }.removePrefix("0x").removePrefix("0X")
+    if (digits.length != 32 || digits.any { it.digitToIntOrNull(16) == null }) return null
+    return digits.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+}

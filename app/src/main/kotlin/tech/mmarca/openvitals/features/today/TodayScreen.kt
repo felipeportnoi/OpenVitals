@@ -124,7 +124,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                                 onNextDay = viewModel::nextDay,
                                 onOpenCalendar = { showDatePicker = true },
                             )
-                            DataTimeLine(state.latestRecord, state.isPulling, onRefresh = viewModel::refresh)
+                            DataTimeLine(state.latestRecord, state.isPulling, state.strapFailed, onRefresh = viewModel::refresh)
                         }
                     },
                     onCustomizePanel = { showPanelSheet = true },

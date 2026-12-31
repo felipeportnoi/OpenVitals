@@ -78,3 +78,7 @@ Four national registers are bundled too, built by `scripts/medicine-catalog/buil
 - The file carries no date. The day shown is the day the register's server last wrote the file that was downloaded.
 
 One register is not bundled. Spain's (AEMPS, Nomenclátor de prescripción) allows private copies only "siempre que los elementos reproducidos no sean cedidos posteriormente a terceros", so the app cannot carry it; a user imports the file they downloaded themselves.
+
+## Helio Strap protocol
+
+`domain/src/main/kotlin/org/openstrap/protocol` and its tests are from the Unstrap project, https://github.com/sayed0am/unstrap, commit 928bffcd1bdb, used under the MIT License. The licence text ships in the APK at `app/src/main/assets/licenses/MIT_unstrap.txt`. Changes made: only the code that connects and reads history is kept; firmware, alarms, settings and every other command that changes the strap are left out.

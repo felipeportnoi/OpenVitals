@@ -28,6 +28,9 @@ import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
 import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.JournalRepository
 import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
+import tech.mmarca.openvitals.data.strap.StrapSettings
+import tech.mmarca.openvitals.data.strap.StrapSync
+import tech.mmarca.openvitals.data.strap.StrapSyncState
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.JournalAnswer
 import tech.mmarca.openvitals.domain.daily.NightScreenWindow
@@ -46,6 +49,8 @@ data class TodayUiState(
     val latestRecord: LatestRecord? = null,
     /** The copy is being brought level because the user asked. */
     val isPulling: Boolean = false,
+    /** The last direct read of the band brought nothing; its settings screen says why. */
+    val strapFailed: Boolean = false,
 )
 
 /**
@@ -64,6 +69,8 @@ class TodayViewModel @Inject constructor(
     private val panelPreferences: TodayPanelPreferences,
     private val latestRecords: LatestRecords,
     private val mirrorSync: MirrorSync,
+    private val strapSync: StrapSync,
+    private val strapSettings: StrapSettings,
 ) : ViewModel() {
 
     private class CachedFigures(val date: LocalDate, val readAt: Instant, val figures: HistoryFigures)
@@ -98,9 +105,19 @@ class TodayViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isPulling = true)
             optional(Unit) { mirrorSync.refresh() }
+            if (strapSettings.enabled) readStrap()
             _uiState.value = _uiState.value.copy(isPulling = false)
             load(_uiState.value.selectedDate)
         }
+    }
+
+    /** After Zepp's news, so that nothing it wrote is written twice; those show while the band, slower, is read. */
+    private suspend fun readStrap() {
+        load(_uiState.value.selectedDate)
+        val result = strapSync.readIfEnabled()
+        if (result is StrapSyncState.Done) optional(Unit) { mirrorSync.refresh() }
+        val failed = result is StrapSyncState.Failed || result is StrapSyncState.NoWritePermission
+        _uiState.value = _uiState.value.copy(strapFailed = failed)
     }
 
     /** On return to the screen: today moves on, a day the user chose stays. The first resume is the load [init] made. */
@@ -138,7 +155,7 @@ class TodayViewModel @Inject constructor(
             )
             loadRunning = true
             changedWhileLoading = false
-            _uiState.value = _uiState.value.copy(latestRecord = optional(null) { latestRecords.latest() })
+            _uiState.value = _uiState.value.copy(latestRecord = optional(null) { latestRecord() })
             runCatching {
                 val inputs = loadDay(date)
                 val cached = cachedFigures
@@ -159,6 +176,13 @@ class TodayViewModel @Inject constructor(
             loadRunning = false
             if (changedWhileLoading) load(date)
         }
+    }
+
+    /** The band's own data when it was read directly and goes further than what other apps wrote. */
+    private suspend fun latestRecord(): LatestRecord? {
+        val others = latestRecords.latest()
+        val strap = strapSettings.latestRecord?.takeIf { strapSettings.enabled } ?: return others
+        return if (others == null || strap > others.time) LatestRecord(strap, fromZepp = false, fromStrap = true) else others
     }
 
     /** Each pass over the heart rate walks every sample of its days, so it stays off the main thread. */

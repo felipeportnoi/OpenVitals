@@ -1,0 +1,202 @@
+package tech.mmarca.openvitals.sensors.strap
+
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.ZoneId
+import java.util.UUID
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import org.openstrap.protocol.ChannelSession
+import org.openstrap.protocol.ProtocolException
+import org.openstrap.protocol.ProtocolTimeoutException
+import org.openstrap.protocol.StrapLink
+import org.openstrap.protocol.auth.AuthException
+import org.openstrap.protocol.history.FetchCodec
+import org.openstrap.protocol.history.GdspClient
+import org.openstrap.protocol.history.GdspMessage
+import org.openstrap.protocol.history.HistoryDataType
+import org.openstrap.protocol.services.ConnectCodec
+import org.openstrap.protocol.services.Endpoints
+import org.openstrap.protocol.u16
+import org.openstrap.protocol.u8
+import tech.mmarca.openvitals.domain.strap.StrapHistoryReader
+import tech.mmarca.openvitals.domain.strap.StrapReadings
+import tech.mmarca.openvitals.sensors.ble.hasBluetoothConnectPermission
+import tech.mmarca.openvitals.sensors.ble.hasBluetoothScanPermission
+
+/** Why a read of the strap gave nothing. */
+enum class StrapFailure { NO_BLUETOOTH_PERMISSION, BLUETOOTH_OFF, NOT_FOUND, WRONG_KEY, LINK_LOST }
+
+class StrapException(val failure: StrapFailure) : Exception(failure.name)
+
+/** How far a read is. */
+sealed interface StrapStep {
+    data object Searching : StrapStep
+    data object Connecting : StrapStep
+    data class Reading(val type: HistoryDataType) : StrapStep
+}
+
+/** The strap over Bluetooth. An interface so that what is done with a read is tested without a radio. */
+interface StrapSource {
+    /** Connects, reads and lets go. Throws [StrapException]. */
+    suspend fun read(key: ByteArray, since: (HistoryDataType) -> Long, onStep: (StrapStep) -> Unit): StrapReadings
+}
+
+/**
+ * One connection to the Helio Strap: found by its name, opened with its key, asked for its history and
+ * closed. No command here changes the strap. Nothing is logged: the packets hold the user's health and
+ * what the key is proved with.
+ */
+class StrapConnection @Inject constructor(@param:ApplicationContext private val context: Context) : StrapSource {
+
+    override suspend fun read(key: ByteArray, since: (HistoryDataType) -> Long, onStep: (StrapStep) -> Unit): StrapReadings {
+        onStep(StrapStep.Searching)
+        val gatt = StrapGatt(context, find())
+        try {
+            onStep(StrapStep.Connecting)
+            return gatt.readHistory(key, since, onStep)
+        } catch (_: AuthException) {
+            throw StrapException(StrapFailure.WRONG_KEY)
+        } catch (_: GattUnusableException) {
+            throw StrapException(StrapFailure.NO_BLUETOOTH_PERMISSION)
+        } catch (_: GattException) {
+            throw StrapException(StrapFailure.LINK_LOST)
+        } catch (_: ProtocolException) {
+            throw StrapException(StrapFailure.LINK_LOST)
+        } catch (_: ProtocolTimeoutException) {
+            throw StrapException(StrapFailure.LINK_LOST)
+        } finally {
+            gatt.close()
+        }
+    }
+
+    private suspend fun StrapGatt.readHistory(
+        key: ByteArray,
+        since: (HistoryDataType) -> Long,
+        onStep: (StrapStep) -> Unit,
+    ): StrapReadings = coroutineScope {
+        connect()
+        val link = GattStrapLink(this@readHistory)
+        enableNotifications(MainService, ChannelControl)
+        enableNotifications(MainService, ChannelData)
+        val session = ChannelSession(link)
+        session.start(this)
+        val control = Channel<GdspMessage>(Channel.UNLIMITED)
+        val data = Channel<ByteArray>(Channel.UNLIMITED)
+        // Listening before the first question, so that no answer is missed.
+        launch(start = CoroutineStart.UNDISPATCHED) {
+            session.messagesFor(Endpoints.HISTORY).collect { control.send(FetchCodec.parse(it)) }
+        }
+        launch(start = CoroutineStart.UNDISPATCHED) {
+            notifications.filter { it.characteristic == HistoryData }.collect { data.send(it.value) }
+        }
+        try {
+            session.handshake(key)
+            if (!session.services.has(Endpoints.HISTORY)) throw ProtocolException("No history endpoint")
+            link.payloadMtu = session.payloadSize() ?: link.payloadMtu
+            enableNotifications(MainService, HistoryData)
+            val client = GdspClient({ session.send(Endpoints.HISTORY, it) }, control, data)
+            val readings = StrapHistoryReader(
+                client = client,
+                zone = ZoneId.systemDefault(),
+                now = { System.currentTimeMillis() / MillisPerSecond },
+                onType = {
+                    // Each type would otherwise wait out its time limits against a link that is gone.
+                    if (!connected.value) throw GattException("Link lost")
+                    onStep(StrapStep.Reading(it))
+                },
+            ).read(since)
+            readings
+        } finally {
+            session.stop()
+            coroutineContext.cancelChildren()
+        }
+    }
+
+    /** How much one packet to the strap may hold; null when it does not say. */
+    private suspend fun ChannelSession.payloadSize(): Int? = try {
+        request(Endpoints.CONNECT, ConnectCodec.MTU_QUERY, timeoutMs = 5_000) { it.size >= 3 && it.u8(0) == MtuReply }
+            .u16(1).takeIf { it in PayloadSizes }
+    } catch (_: ProtocolTimeoutException) {
+        null
+    }
+
+    /** The first strap that answers a scan, else one the phone is paired with. */
+    @SuppressLint("MissingPermission")
+    private suspend fun find(): BluetoothDevice {
+        if (!hasBluetoothConnectPermission(context) || !hasBluetoothScanPermission(context)) {
+            throw StrapException(StrapFailure.NO_BLUETOOTH_PERMISSION)
+        }
+        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
+        if (adapter?.isEnabled != true) throw StrapException(StrapFailure.BLUETOOTH_OFF)
+        return withTimeoutOrNull(ScanMillis) { scan().first() }
+            ?: adapter.bondedDevices.orEmpty().firstOrNull { isStrap(it.name) }
+            ?: throw StrapException(StrapFailure.NOT_FOUND)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun scan(): Flow<BluetoothDevice> = callbackFlow {
+        val scanner = context.getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner
+            ?: throw StrapException(StrapFailure.BLUETOOTH_OFF)
+        val callback = object : ScanCallback() {
+            override fun onScanResult(callbackType: Int, result: ScanResult) {
+                if (isStrap(result.scanRecord?.deviceName ?: result.device.name)) trySend(result.device)
+            }
+
+            override fun onScanFailed(errorCode: Int) {
+                close(StrapException(StrapFailure.NOT_FOUND))
+            }
+        }
+        scanner.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback)
+        awaitClose { runCatching { scanner.stopScan(callback) } }
+    }
+
+    private fun isStrap(name: String?) = name != null && StrapNames.any(name::startsWith)
+
+    private companion object {
+        /** Its name, and the one its maker uses inside. */
+        val StrapNames = listOf("Amazfit Helio Strap", "Helio Strap", "Stuttgart")
+        const val ScanMillis = 15_000L
+        const val MillisPerSecond = 1_000L
+        const val MtuReply = 0x02
+        val PayloadSizes = 20..244
+    }
+}
+
+private val MainService: UUID = UUID.fromString("0000fee0-0000-1000-8000-00805f9b34fb")
+private val HistoryData = huami(0x0005)
+private val ChannelControl = huami(0x0016)
+private val ChannelData = huami(0x0017)
+
+private fun huami(id: Int): UUID = UUID.fromString("0000%04x-0000-3512-2118-0009af100700".format(id))
+
+/** [StrapGatt] as the protocol sees it. */
+private class GattStrapLink(private val gatt: StrapGatt) : StrapLink {
+    override var payloadMtu: Int = 20
+
+    override suspend fun writeControl(data: ByteArray) = gatt.write(MainService, ChannelControl, data)
+
+    override suspend fun writeData(data: ByteArray) = gatt.write(MainService, ChannelData, data)
+
+    override val controlNotifications: Flow<ByteArray> = from(ChannelControl)
+    override val dataNotifications: Flow<ByteArray> = from(ChannelData)
+
+    private fun from(characteristic: UUID) = gatt.notifications.filter { it.characteristic == characteristic }.map { it.value }
+}

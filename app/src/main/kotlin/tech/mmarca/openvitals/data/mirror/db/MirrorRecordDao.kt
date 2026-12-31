@@ -170,6 +170,15 @@ interface MirrorRecordDao {
         ownPackage: String,
     ): List<MirrorOriginEnd>
 
+    /** When each record of [type] that [originPackage] wrote starts and ends, from [sinceMillis] on. */
+    @Query(
+        """
+        SELECT client_record_id, start_millis, end_millis FROM mirror_records
+        WHERE type = :type AND start_millis >= :sinceMillis AND origin_package = :originPackage
+        """,
+    )
+    suspend fun spansOfOrigin(type: Int, originPackage: String, sinceMillis: Long): List<MirrorOriginSpan>
+
     /** The latest start of a record of [type], or null when the copy holds none. */
     @Query("SELECT MAX(start_millis) FROM mirror_records WHERE type = :type")
     suspend fun latestStart(type: Int): Long?

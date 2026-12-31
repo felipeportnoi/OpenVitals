@@ -81,6 +81,7 @@ internal fun LazyListScope.settingsScreenContent(
         SettingsSection.RECOVERY,
         SettingsSection.CYCLE,
         SettingsSection.DATA_IMPORT,
+        SettingsSection.HELIO_STRAP,
         SettingsSection.DEVICE_SYNC,
         SettingsSection.BACKUP,
         SettingsSection.DATA_EXPORT,

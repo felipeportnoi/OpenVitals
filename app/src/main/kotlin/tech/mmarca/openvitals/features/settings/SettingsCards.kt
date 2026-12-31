@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.Bluetooth
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Bluetooth
@@ -226,6 +227,7 @@ internal val SettingsSection.icon: ImageVector
         SettingsSection.CYCLE -> Icons.Outlined.CalendarMonth
         SettingsSection.DATA_IMPORT -> Icons.Outlined.FolderOpen
         SettingsSection.OPENWATCH -> Icons.Outlined.Watch
+        SettingsSection.HELIO_STRAP -> Icons.Outlined.Bluetooth
         SettingsSection.DEVICE_SYNC -> Icons.Outlined.Devices
         SettingsSection.BACKUP -> Icons.Outlined.Lock
         SettingsSection.DATA_EXPORT -> Icons.Outlined.Description

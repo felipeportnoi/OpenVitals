@@ -18,16 +18,17 @@ import tech.mmarca.openvitals.features.medications.MedicineNamesScreen
 import tech.mmarca.openvitals.features.reports.ReportBuilderScreen
 import tech.mmarca.openvitals.features.settings.ActivitiesSettingsScreen
 import tech.mmarca.openvitals.features.settings.BodyProfileSettingsScreen
+import tech.mmarca.openvitals.features.settings.CycleSettingsScreen
 import tech.mmarca.openvitals.features.settings.DataImportScreen
 import tech.mmarca.openvitals.features.settings.DataSharingSettingsScreen
 import tech.mmarca.openvitals.features.settings.DisplaySettingsScreen
 import tech.mmarca.openvitals.features.settings.NutritionSettingsScreen
-import tech.mmarca.openvitals.features.settings.CycleSettingsScreen
 import tech.mmarca.openvitals.features.settings.RecoverySettingsScreen
 import tech.mmarca.openvitals.features.settings.SensorsSettingsScreen
 import tech.mmarca.openvitals.features.settings.SettingsScreen
 import tech.mmarca.openvitals.features.settings.SettingsSection
 import tech.mmarca.openvitals.features.settings.reminders.RemindersSettingsScreen
+import tech.mmarca.openvitals.features.strap.StrapSettingsScreen
 import tech.mmarca.openvitals.openwatch.OpenWatchSettingsScreen
 
 /**
@@ -169,6 +170,9 @@ internal fun NavGraphBuilder.settingsRoutes(
     composable(Screen.SettingsOpenWatch.route) {
         OpenWatchSettingsScreen(viewModel = hiltViewModel())
     }
+    composable(Screen.SettingsHelioStrap.route) {
+        StrapSettingsScreen(viewModel = hiltViewModel())
+    }
     composable(Screen.SettingsDataExport.route) {
         DataExportScreen(viewModel = hiltViewModel())
     }
@@ -205,6 +209,7 @@ private fun settingsSectionRoute(section: SettingsSection): String =
         SettingsSection.CYCLE -> Screen.SettingsCycle.route
         SettingsSection.DATA_IMPORT -> Screen.SettingsDataImport.route
         SettingsSection.OPENWATCH -> Screen.SettingsOpenWatch.route
+        SettingsSection.HELIO_STRAP -> Screen.SettingsHelioStrap.route
         SettingsSection.DEVICE_SYNC -> Screen.SettingsDeviceSync.route
         SettingsSection.BACKUP -> Screen.SettingsBackup.route
         SettingsSection.DATA_EXPORT -> Screen.SettingsDataExport.route

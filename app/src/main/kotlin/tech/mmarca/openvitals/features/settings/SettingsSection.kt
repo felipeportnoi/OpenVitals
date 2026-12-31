@@ -53,6 +53,11 @@ enum class SettingsSection(
         titleRes = R.string.settings_openwatch_group_title,
         summaryRes = R.string.settings_openwatch_group_body,
     ),
+    /** Reads the band over Bluetooth, without Zepp in between. */
+    HELIO_STRAP(
+        titleRes = R.string.settings_helio_strap_group_title,
+        summaryRes = R.string.settings_helio_strap_group_body,
+    ),
     DEVICE_SYNC(
         titleRes = R.string.settings_device_sync_group_title,
         summaryRes = R.string.settings_device_sync_group_body,
