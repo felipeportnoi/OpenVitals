@@ -6,6 +6,12 @@
 # Obtainium follows this repository's latest release; no token is needed while
 # the repository is public.
 #
+# Nothing is published until the tests and lint pass. A release becomes the
+# latest only when its commit holds the current latest's, so a push to an older
+# or parallel branch never replaces the app on the phone: it is published as a
+# prerelease. Running the workflow by hand always makes the latest, for a branch
+# whose history was rewritten or to go back on purpose.
+#
 # The key comes from three repository secrets (Settings > Secrets and
 # variables > Actions):
 #   FORK_KEYSTORE_BASE64   the PKCS12 keystore, base64
@@ -31,7 +37,28 @@ defaults:
     shell: bash
 
 jobs:
+  # The same tasks as verify.yml, which a push to a claude/** branch does not run.
+  gate:
+    if: github.repository != 'Hale-MTU/OpenVitals'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: tests
+            tasks: -Popenvitals.testForks=4 verifyCiUnitTest verifyCiPreflight
+          - name: lint
+            tasks: verifyCiLint
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-user-home" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v5
+      - run: scripts/ci-android-gradle.sh ${{ matrix.tasks }}
+
   apk:
+    needs: gate
     # Only on the fork: upstream has its own release pipeline.
     if: github.repository != 'Hale-MTU/OpenVitals'
     runs-on: ubuntu-latest
@@ -40,6 +67,8 @@ jobs:
         with:
           # The OpenLink and health-calculations libraries are submodules the app builds from.
           submodules: true
+          # The whole history, to tell whether this commit holds the latest release's.
+          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -86,9 +115,17 @@ jobs:
         run: |
           set -eu
           tag="fork-${GITHUB_RUN_NUMBER}"
+          # Fails without a release; the first one is the latest.
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null) || latest=""
+          kind="--latest"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ -n "$latest" ] &&
+            ! git merge-base --is-ancestor "refs/tags/$latest" "$GITHUB_SHA"; then
+            echo "::warning::$GITHUB_REF_NAME does not hold $latest, so $tag is a prerelease."
+            kind="--prerelease"
+          fi
           gh release create "$tag" out/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "OpenVitals fork $VERSION_NAME" \
             --notes "Built from ${GITHUB_REF_NAME} at ${GITHUB_SHA}." \
-            --latest
+            "$kind"
