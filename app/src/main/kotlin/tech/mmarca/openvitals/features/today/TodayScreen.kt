@@ -50,9 +50,7 @@ import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
 import tech.mmarca.openvitals.ui.components.DayNavigator
 import tech.mmarca.openvitals.ui.components.ErrorMessage
-import tech.mmarca.openvitals.ui.components.FullScreenLoading
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
-import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.PullToRefreshBox
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
@@ -77,13 +75,13 @@ data class TodayNavigation(
 
 private val ContentMaxWidth = 720.dp
 
-/** The rings' place in the list; past it the small ones take over. */
-private const val RingsIndex = 1
+/** The summary's place in the list; past it the one-line bar takes over. */
+private const val SummaryIndex = 1
 
 /**
- * The home screen: sleep, recovery and strain as three rings, the two
- * monitors, the day itself (what the coach says, activities, tonight, the
- * journal), the plan and the user's own panel. The rings come first; what
+ * The home screen: recovery as the one big figure, three figures under it,
+ * one tip, the two monitors, the day itself (activities, tonight, the
+ * journal), the plan and the user's own panel. The figures come first; what
  * compares with the days before follows once those are read.
  */
 @Composable
@@ -106,7 +104,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
         ) {
             val display = state.display
             when {
-                state.isLoading && display == null -> FullScreenLoading()
+                state.isLoading && display == null -> TodaySkeleton()
                 state.error != null && display == null ->
                     ErrorMessage(state.error?.resolve() ?: stringResource(R.string.unknown_error))
                 display != null -> TodayContent(
@@ -164,7 +162,7 @@ internal fun TodayContent(
 ) {
     val listState = rememberLazyListState()
     val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
-    val ringsGone by remember { derivedStateOf { listState.firstVisibleItemIndex > RingsIndex } }
+    val summaryGone by remember { derivedStateOf { listState.firstVisibleItemIndex > SummaryIndex } }
     val gutter = Modifier.padding(horizontal = Spacing.lg)
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -176,13 +174,12 @@ internal fun TodayContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item(key = "day") { dayNavigator(gutter.padding(vertical = Spacing.sm)) }
-            item(key = "rings") {
-                TodayRingsRow(display, navigation, gutter.padding(vertical = Spacing.sm))
+            // One item, or the bar would take over with half of it still in view.
+            item(key = "summary") { TodaySummary(display, unitFormatter, navigation, gutter) }
+            display.coaching?.takeIf { coachCopy(it) != null }?.let { coaching ->
+                item(key = "tip") { CoachTip(coaching, gutter.padding(top = Spacing.md)) }
             }
-            if (display.strainGap == StrainGap.NO_ZONES) {
-                item(key = "zones") { MissingZonesCard(navigation.onOpenBodyProfile, gutter) }
-            }
-            item(key = "monitors") { MonitorsRow(display, navigation, unitFormatter, timeFormatter, gutter) }
+            item(key = "monitors") { MonitorRows(display, navigation, unitFormatter, timeFormatter, gutter) }
             dayItems(date, display, unitFormatter, timeFormatter, navigation, gutter)
             comparisonItems(display, panelMetrics, unitFormatter, navigation, onCustomizePanel, gutter)
             item(key = "disclaimer") {
@@ -190,12 +187,12 @@ internal fun TodayContent(
                     text = stringResource(R.string.today_disclaimer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.sm),
+                    modifier = gutter.padding(vertical = Spacing.sm),
                 )
             }
         }
-        AnimatedVisibility(visible = ringsGone, enter = fadeIn(), exit = fadeOut()) {
-            MiniRingsBar(display, Modifier.widthIn(max = ContentMaxWidth))
+        AnimatedVisibility(visible = summaryGone, enter = fadeIn(), exit = fadeOut()) {
+            SummaryBar(display, unitFormatter, Modifier.widthIn(max = ContentMaxWidth))
         }
     }
 }
@@ -215,9 +212,8 @@ private fun LazyListScope.dayItems(
             }
         }
     }
-    display.coaching?.let { coaching -> item(key = "coach") { CoachCard(coaching, modifier = gutter) } }
     item(key = "activities") {
-        ActivitiesCard(
+        ActivitiesSection(
             activities = display.activities,
             date = date,
             canStart = date == LocalDate.now(),
@@ -230,7 +226,7 @@ private fun LazyListScope.dayItems(
     display.tonight?.let { tonight ->
         item(key = "tonight") {
             val context = LocalContext.current
-            TonightCard(tonight, unitFormatter, timeFormatter, onEditAlarm = context::openAlarms, modifier = gutter)
+            TonightSection(tonight, unitFormatter, timeFormatter, onEditAlarm = context::openAlarms, modifier = gutter)
         }
     }
     item(key = "journal") {
@@ -261,7 +257,7 @@ private fun LazyListScope.comparisonItems(
     val date = display.day.date
     item(key = "planHeading") { SectionHeading(stringResource(R.string.today_plan_section), gutter) }
     item(key = "plan") {
-        PlanCard(
+        PlanSection(
             plan = comparison.plan,
             unitFormatter = unitFormatter,
             onOpenGoal = { goal ->
@@ -280,7 +276,7 @@ private fun LazyListScope.comparisonItems(
             OpenVitalsTextButton(onClick = onCustomizePanel) { Text(stringResource(R.string.today_panel_customize)) }
         }
     }
-    item(key = "panel") { PanelCard(display, panelMetrics, navigation, unitFormatter, gutter) }
+    item(key = "panel") { PanelSection(display, panelMetrics, navigation, unitFormatter, gutter) }
     item(key = "legend") {
         Text(
             text = stringResource(R.string.today_panel_legend),
@@ -288,20 +284,6 @@ private fun LazyListScope.comparisonItems(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = gutter,
         )
-    }
-}
-
-/** Strain needs an age or a maximum heart rate: says so where the ring is empty. */
-@Composable
-private fun MissingZonesCard(onOpenBodyProfile: () -> Unit, modifier: Modifier = Modifier) {
-    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(Spacing.lg)) {
-            Text(
-                text = stringResource(R.string.today_strain_missing_zones),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            OpenVitalsTextButton(onClick = onOpenBodyProfile) { Text(stringResource(R.string.today_open_body_profile)) }
-        }
     }
 }
 

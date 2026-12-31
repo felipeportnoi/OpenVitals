@@ -8,11 +8,10 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.CalibrationNights
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.MetricChange
-import tech.mmarca.openvitals.domain.daily.MinHrvNights
 import tech.mmarca.openvitals.domain.daily.RecoveryBand
-import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.features.today.labelRes
+import tech.mmarca.openvitals.features.today.missingRecovery
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.color
 
@@ -61,7 +60,7 @@ internal fun LazyListScope.recoveryRing(
     }
     item(key = "insight") {
         InsightBox(
-            if (recovery == null) missingRecovery(display) else recoveryInsight(recovery, display),
+            if (recovery == null) missingRecovery(display.day.rings) else recoveryInsight(recovery, display),
             Gutter,
         )
     }
@@ -101,15 +100,4 @@ private fun recoveryInsight(recovery: RecoveryScore, display: DayDetailDisplay):
         null
     }
     return listOfNotNull(advice, pulled, spike, calibrating).joinToString(" ")
-}
-
-@Composable
-private fun missingRecovery(display: DayDetailDisplay): String = when (display.day.rings.recoveryGap) {
-    RecoveryGap.CALIBRATING -> stringResource(
-        R.string.ring_recovery_calibrating,
-        display.day.rings.vitals.earlierHrvRmssdMs.size,
-        MinHrvNights,
-    )
-    RecoveryGap.NO_SLEEP -> stringResource(R.string.ring_recovery_no_sleep)
-    RecoveryGap.NO_HRV, null -> stringResource(R.string.ring_recovery_no_hrv)
 }

@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.today
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,7 +50,6 @@ import tech.mmarca.openvitals.domain.daily.PlanGoal
 import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.domain.daily.StressDay
 import tech.mmarca.openvitals.domain.daily.stressLevel
-import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.IconSizes
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -58,26 +58,23 @@ import tech.mmarca.openvitals.ui.theme.numberStyle
 
 /** The goals followed from the day's own records. */
 @Composable
-internal fun PlanCard(
+internal fun PlanSection(
     plan: DayPlan,
     unitFormatter: UnitFormatter,
     onOpenGoal: (PlanGoalKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(vertical = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Row(
-                modifier = Modifier.padding(horizontal = Spacing.lg),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CardLabel(stringResource(R.string.today_plan_title), Modifier.weight(1f))
-                CardLabel(stringResource(R.string.today_plan_percent, plan.percent))
-            }
+    Box(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Text(
+                text = stringResource(R.string.today_plan_percent, plan.percent),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             LinearProgressIndicator(
                 progress = { plan.percent / 100f },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Spacing.lg)
                     .height(ProgressHeight),
                 color = BrandColors.Good,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -114,7 +111,7 @@ private fun GoalRow(goal: PlanGoal, unitFormatter: UnitFormatter, onClick: () ->
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            .padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -136,7 +133,7 @@ private fun GoalRow(goal: PlanGoal, unitFormatter: UnitFormatter, onClick: () ->
 
 /** The figures the user chose, each beside its own average, and the day's stress line. */
 @Composable
-internal fun PanelCard(
+internal fun PanelSection(
     display: TodayDisplay,
     metrics: Set<DailyMetric>,
     navigation: TodayNavigation,
@@ -144,10 +141,11 @@ internal fun PanelCard(
     modifier: Modifier = Modifier,
 ) {
     val comparison = display.comparison ?: return
-    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         Column {
             DailyMetric.entries.filter { it in metrics }.forEach { metric ->
                 MetricRow(
+                    inset = Dp.Hairline,
                     standing = comparison.standings.getValue(metric),
                     unitFormatter = unitFormatter,
                     onClick = { navigation.onOpenMetric(metric, display.day.date) },
@@ -174,13 +172,15 @@ internal fun MetricRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
+    /** Room at the sides: a card's, or none on the bare page. */
+    inset: Dp = Spacing.lg,
 ) {
     val metric = standing.metric
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            .padding(horizontal = inset, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = Spacing.md)) {
@@ -242,7 +242,7 @@ private fun StressRow(stress: StressDay, date: LocalDate, unitFormatter: UnitFor
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(Spacing.lg),
+            .padding(vertical = Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

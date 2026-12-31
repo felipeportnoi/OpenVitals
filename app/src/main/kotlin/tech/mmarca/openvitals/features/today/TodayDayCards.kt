@@ -71,7 +71,7 @@ internal fun Instant.localTime(formatter: DateTimeFormatter): String =
 
 /** The day's sleep and workouts, then what starts a workout with one tap, or adds one done before. */
 @Composable
-internal fun ActivitiesCard(
+internal fun ActivitiesSection(
     activities: List<DayActivity>,
     date: LocalDate,
     canStart: Boolean,
@@ -80,18 +80,18 @@ internal fun ActivitiesCard(
     timeFormatter: DateTimeFormatter,
     modifier: Modifier = Modifier,
 ) {
-    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         Column {
             CardLabel(
                 stringResource(R.string.today_activities),
-                Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg, bottom = Spacing.sm),
+                Modifier.padding(vertical = Spacing.sm),
             )
             if (activities.isEmpty()) {
                 Text(
                     text = stringResource(R.string.today_activities_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                    modifier = Modifier.padding(vertical = Spacing.sm),
                 )
             }
             activities.forEach { activity ->
@@ -111,7 +111,7 @@ internal fun ActivitiesCard(
             if (canStart) {
                 CardLabel(
                     stringResource(R.string.today_quick_start),
-                    Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg),
+                    Modifier.padding(top = Spacing.lg),
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
                     CardAction(
@@ -153,7 +153,7 @@ private fun ActivityRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            .padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
@@ -211,16 +211,16 @@ private fun ActivityRow(
 
 /** Tonight: the bedtime the need asks for, and what wakes the user. */
 @Composable
-internal fun TonightCard(
+internal fun TonightSection(
     tonight: TonightSleep,
     unitFormatter: UnitFormatter,
     timeFormatter: DateTimeFormatter,
     onEditAlarm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         Column {
-            Column(modifier = Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Column(modifier = Modifier.padding(vertical = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 CardLabel(stringResource(R.string.today_tonight_title))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TimeFigure(stringResource(R.string.today_tonight_bedtime), tonight.bedtime.format(timeFormatter))

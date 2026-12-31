@@ -38,10 +38,11 @@ private const val RecordGoldensArgument = "openvitals.recordGoldens"
 fun OpenVitalsVisualTestSurface(
     width: Dp = 393.dp,
     height: Dp = 852.dp,
+    themeMode: AppThemeMode = AppThemeMode.LIGHT,
     content: @Composable () -> Unit,
 ) {
     // Theme and dynamic colour are pinned: left to the defaults, both make the pixels a property of the phone.
-    OpenVitalsTheme(themeMode = AppThemeMode.LIGHT, dynamicColor = false) {
+    OpenVitalsTheme(themeMode = themeMode, dynamicColor = false) {
         CompositionLocalProvider(LocalDensity provides Density(density = 1f, fontScale = 1f)) {
             Box(
                 modifier = Modifier
