@@ -5,10 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.domain.daily.CalibrationNights
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.MetricChange
 import tech.mmarca.openvitals.domain.daily.RecoveryBand
-import tech.mmarca.openvitals.domain.daily.RecoveryBasis
+import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.features.today.labelRes
 import tech.mmarca.openvitals.ui.theme.BrandColors
@@ -28,6 +29,9 @@ private val WeekMetrics = listOf(
     DailyMetric.RESPIRATORY_RATE,
 )
 
+/** What the score is made of. */
+private val Parts = listOf(DailyMetric.HRV, DailyMetric.SLEEP_SCORE)
+
 /** The day's recovery: its score, what went into it, and the week. */
 @Composable
 fun RecoveryRingScreen(viewModel: DayDetailViewModel, unitFormatter: UnitFormatter, navigation: RingsNavigation) {
@@ -43,7 +47,7 @@ internal fun LazyListScope.recoveryRing(
     item(key = "ring") {
         BigRing(
             value = recovery?.let { stringResource(R.string.today_percent_value, it.score) }
-                ?: stringResource(R.string.today_value_missing),
+                ?: stringResource(if (display.today.isCalibrating) R.string.today_calibrating else R.string.today_value_missing),
             label = stringResource(DailyMetric.RECOVERY.labelRes),
             fraction = (recovery?.score ?: 0) / 100f,
             color = recovery?.band?.color() ?: BrandColors.Good,
@@ -53,7 +57,7 @@ internal fun LazyListScope.recoveryRing(
     }
     item(key = "insight") {
         InsightBox(
-            if (recovery == null) stringResource(R.string.today_recovery_missing) else recoveryInsight(recovery, display),
+            if (recovery == null) missingRecovery(display) else recoveryInsight(recovery, display),
             Gutter,
         )
     }
@@ -65,7 +69,7 @@ internal fun LazyListScope.recoveryRing(
     }
 }
 
-/** What the band allows, then what the score was drawn from, then which of its parts moved the most the wrong way. */
+/** What the band allows, then which of its parts moved the most the wrong way, then a word on an HRV far above the usual. */
 @Composable
 private fun recoveryInsight(recovery: RecoveryScore, display: DayDetailDisplay): String {
     val advice = stringResource(
@@ -75,17 +79,24 @@ private fun recoveryInsight(recovery: RecoveryScore, display: DayDetailDisplay):
             RecoveryBand.RED -> R.string.ring_insight_recovery_red
         },
     )
-    val culprits = Rows.take(3).filter { display.standings.getValue(it).change == MetricChange.WORSE }
+    val culprits = Parts.filter { display.standings.getValue(it).change == MetricChange.WORSE }
         .map { stringResource(it.labelRes) }
     val pulled = if (recovery.band == RecoveryBand.GREEN || culprits.isEmpty()) {
         null
     } else {
         stringResource(R.string.ring_recovery_what_pulls, culprits.joinToString(", "))
     }
-    val basis = when (recovery.basis) {
-        RecoveryBasis.HRV_RHR_SLEEP -> null
-        RecoveryBasis.RHR_SLEEP -> stringResource(R.string.today_recovery_basis_no_hrv) + "."
-        RecoveryBasis.PARTIAL -> stringResource(R.string.today_recovery_basis_partial) + "."
-    }
-    return listOfNotNull(advice, pulled, basis).joinToString(" ")
+    val spike = if (recovery.hrvSpike) stringResource(R.string.ring_recovery_hrv_spike) else null
+    return listOfNotNull(advice, pulled, spike).joinToString(" ")
+}
+
+@Composable
+private fun missingRecovery(display: DayDetailDisplay): String = when (display.day.rings.recoveryGap) {
+    RecoveryGap.CALIBRATING -> stringResource(
+        R.string.ring_recovery_calibrating,
+        display.day.rings.vitals.earlierHrvRmssdMs.size,
+        CalibrationNights,
+    )
+    RecoveryGap.NO_SLEEP -> stringResource(R.string.ring_recovery_no_sleep)
+    RecoveryGap.NO_HRV, null -> stringResource(R.string.ring_recovery_no_hrv)
 }

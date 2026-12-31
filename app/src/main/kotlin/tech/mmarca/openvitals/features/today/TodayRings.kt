@@ -41,7 +41,12 @@ private val MiniRingSize = 34.dp
 private const val MiniStrokeShare = 0.12f
 
 /** One ring of the home screen: its label, figure and fill. */
-private data class RingFigure(val label: String, val value: String, val fraction: Float, val color: Color)
+private data class RingFigure(val label: String, val value: String, val fraction: Float, val color: Color) {
+    /** A word is long for a ring; a figure is not. */
+    val isWord: Boolean get() = value.length > LongestFigure
+}
+
+private const val LongestFigure = 5
 
 @Composable
 private fun ringFigures(display: TodayDisplay): List<RingFigure> {
@@ -58,7 +63,8 @@ private fun ringFigures(display: TodayDisplay): List<RingFigure> {
         ),
         RingFigure(
             label = stringResource(R.string.today_ring_recovery),
-            value = recovery?.let { stringResource(R.string.today_percent_value, it.score) } ?: missing,
+            value = recovery?.let { stringResource(R.string.today_percent_value, it.score) }
+                ?: if (display.isCalibrating) stringResource(R.string.today_calibrating) else missing,
             fraction = (recovery?.score ?: 0) / 100f,
             color = recovery?.band?.color() ?: MaterialTheme.colorScheme.outline,
         ),
@@ -87,7 +93,7 @@ internal fun TodayRingsRow(display: TodayDisplay, navigation: TodayNavigation, m
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 RingGauge(fraction = ring.fraction, color = ring.color, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = figureText(ring.value), style = numberStyle(24.sp), modifier = Modifier.clearAndSetSemantics {})
+                    Text(text = figureText(ring.value), style = numberStyle(if (ring.isWord) 14.sp else 24.sp), maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics {}) {
                     Text(text = ring.label.uppercaseLabel(), style = microLabelStyle(10.sp), maxLines = 1)
@@ -115,6 +121,7 @@ internal fun MiniRingsBar(display: TodayDisplay, modifier: Modifier = Modifier) 
             .clearAndSetSemantics {},
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
+        val missing = stringResource(R.string.today_value_missing)
         ringFigures(display).forEach { ring ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RingGauge(
@@ -123,7 +130,7 @@ internal fun MiniRingsBar(display: TodayDisplay, modifier: Modifier = Modifier) 
                     modifier = Modifier.width(MiniRingSize),
                     strokeShare = MiniStrokeShare,
                 ) {}
-                Text(text = ring.value, style = numberStyle(16.sp), modifier = Modifier.padding(start = Spacing.sm))
+                Text(text = if (ring.isWord) missing else ring.value, style = numberStyle(16.sp), modifier = Modifier.padding(start = Spacing.sm))
             }
         }
     }

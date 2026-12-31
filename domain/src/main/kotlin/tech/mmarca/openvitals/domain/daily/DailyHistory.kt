@@ -3,7 +3,6 @@ package tech.mmarca.openvitals.domain.daily
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
-import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.SleepData
@@ -12,19 +11,20 @@ import tech.mmarca.healthcalculations.model.SleepData
 data class DailyHistoryInputs(
     /** The days wanted, oldest first. */
     val dates: List<LocalDate>,
-    /** Each day's resting heart rate and HRV with their baselines. */
+    /** Each day's resting heart rate and night HRV with what came before them. */
     val vitals: (LocalDate) -> DayVitals,
     val respiratoryRate: Map<LocalDate, Double> = emptyMap(),
     val oxygenSaturation: Map<LocalDate, Double> = emptyMap(),
     val skinTemperature: Map<LocalDate, Double> = emptyMap(),
     val steps: Map<LocalDate, Long> = emptyMap(),
     val calories: Map<LocalDate, Double> = emptyMap(),
+    /** From the day before the first date, whose strain adds to that night's need. */
     val workouts: List<ExerciseData> = emptyList(),
     /** Reaching back a week before the first date, for the debt and the consistency. */
     val sleepSessions: List<SleepData>,
     /** Empty when the run is too long to read every sample; the metrics that need them stay empty. */
     val heartRate: List<HeartRateSample> = emptyList(),
-    val zoneLowerBpm: List<Int>? = null,
+    val heartScale: HeartScale? = null,
     val sleepGoal: Duration,
     val zone: ZoneId,
 )
@@ -32,10 +32,10 @@ data class DailyHistoryInputs(
 /** Everything about one day: its rings and its figures. */
 data class HistoryDay(
     val rings: DayRings,
-    val sleepStress: SleepStress?,
     val metrics: DailyMetricValues,
 ) {
     val date: LocalDate get() = rings.date
+    val sleepStress: SleepStress? get() = rings.sleepStress
     val sleepScore: Int? get() = metrics[DailyMetric.SLEEP_SCORE]?.toInt()
 }
 
@@ -50,35 +50,22 @@ fun buildDailyHistory(inputs: DailyHistoryInputs): List<HistoryDay> {
         dates = inputs.dates,
         vitals = inputs.vitals,
         heartRate = inputs.heartRate,
-        zoneLowerBpm = inputs.zoneLowerBpm,
+        heartScale = inputs.heartScale,
+        workouts = inputs.workouts,
         sleepSessions = inputs.sleepSessions,
         sleepGoal = inputs.sleepGoal,
         zone = inputs.zone,
     )
-    val strengthMinutes = inputs.workouts
-        .filter { it.exerciseType in StrengthAnalysis.EXERCISE_TYPES }
-        .groupBy { it.startTime.atZone(inputs.zone).toLocalDate() }
-        .mapValues { (_, sessions) -> sessions.sumOf { it.durationMs } / MillisPerMinute }
-    val samplesByNight = inputs.heartRate.groupBy { it.time.atZone(inputs.zone).toLocalDate() }
+    val strength = strengthByDay(inputs.workouts, inputs.zone)
     return rings.map { day ->
-        val stress = day.sleep?.let { sleep ->
-            // A night spans two dates at most.
-            sleepStress(
-                samples = samplesByNight[day.date.minusDays(1)].orEmpty() + samplesByNight[day.date].orEmpty(),
-                start = sleep.bedtime,
-                end = sleep.wakeTime,
-                restingBpm = day.vitals.restingHeartRateBpm ?: day.vitals.restingHeartRateBaselineBpm,
-            )
-        }
         HistoryDay(
             rings = day,
-            sleepStress = stress,
             metrics = DailyMetricValues(
                 date = day.date,
                 values = buildMap {
-                    putSleep(day.sleep, stress)
+                    putSleep(day.sleep, day.sleepStress)
                     putRecovery(day, inputs)
-                    putStrain(day, inputs, strengthMinutes[day.date])
+                    putStrain(day, inputs, strength[day.date]?.minutes)
                 },
             ),
         )
@@ -123,5 +110,3 @@ private fun MutableMap<DailyMetric, Double>.putStrain(
 
 private fun List<Double>.moderateMinutes(): Double = getOrElse(1) { 0.0 } + getOrElse(2) { 0.0 }
 private fun List<Double>.highMinutes(): Double = getOrElse(3) { 0.0 } + getOrElse(4) { 0.0 }
-
-private const val MillisPerMinute = 60_000.0

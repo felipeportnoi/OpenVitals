@@ -5,17 +5,19 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.DailyRestingHR
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.HeartRateSample
+import tech.mmarca.healthcalculations.model.HrvSample
 import tech.mmarca.openvitals.data.repository.VitalsPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
-import tech.mmarca.openvitals.domain.daily.BaselineDays
+import tech.mmarca.openvitals.data.repository.contract.loadHrvBetween
 import tech.mmarca.openvitals.domain.daily.DailyHistoryInputs
-import tech.mmarca.openvitals.domain.daily.dailyVitalsWithBaselines
+import tech.mmarca.openvitals.domain.daily.HeartScale
+import tech.mmarca.openvitals.domain.daily.VitalsHistoryDays
+import tech.mmarca.openvitals.domain.daily.dailyVitals
 
 /** What the rings of a run of days are worked out from. */
 data class HistoryReads(
@@ -23,9 +25,10 @@ data class HistoryReads(
     val last: LocalDate,
     val rings: RingReads,
     val restingHeartRate: List<DailyRestingHR>,
-    val hrv: List<DailyHrv>,
+    val hrv: List<HrvSample>,
+    /** From the day before [first]. */
     val workouts: List<ExerciseData>,
-    val zoneLowerBpm: List<Int>?,
+    val heartScale: HeartScale?,
 )
 
 /** The other daily figures of the same days; one without a grant is empty. */
@@ -57,10 +60,10 @@ class DailyHistorySource @Inject constructor(
         samplesFrom: LocalDate = first,
         withSamples: Boolean = true,
     ): HistoryReads = coroutineScope {
-        val baselineStart = first.minusDays(BaselineDays)
+        val baselineStart = first.minusDays(VitalsHistoryDays)
         val restingHeartRate = async { heartRepository.loadDailyRestingHR(baselineStart, last) }
-        val hrv = async { heartRepository.loadDailyHRV(baselineStart, last) }
-        val workouts = async { optional(emptyList()) { activityRepository.loadWorkouts(first, last) } }
+        val hrv = async { heartRepository.loadHrvBetween(baselineStart, last) }
+        val workouts = async { optional(emptyList()) { activityRepository.loadWorkouts(first.minusDays(1), last) } }
         val rings = if (withSamples) ringSources.load(first, last, samplesFrom) else ringSources.loadForRecovery(first, last)
         val resting = restingHeartRate.await()
         HistoryReads(
@@ -70,7 +73,7 @@ class DailyHistorySource @Inject constructor(
             restingHeartRate = resting,
             hrv = hrv.await(),
             workouts = workouts.await(),
-            zoneLowerBpm = ringSources.zoneLowerBounds(
+            heartScale = ringSources.heartScale(
                 observedMaxBpm = rings.observedMaxBpm,
                 nightRestingBpm = resting.lastOrNull { it.bpm > 0 }?.bpm?.toInt(),
             ),
@@ -131,7 +134,7 @@ internal fun HistoryReads.toInputs(dates: List<LocalDate>, figures: HistoryFigur
     val more = figures ?: HistoryFigures()
     return DailyHistoryInputs(
         dates = dates,
-        vitals = dailyVitalsWithBaselines(restingHeartRate, hrv),
+        vitals = dailyVitals(restingHeartRate, hrv, rings.sleepSessions, rings.zone),
         respiratoryRate = more.respiratoryRate,
         oxygenSaturation = more.oxygenSaturation,
         skinTemperature = more.skinTemperature,
@@ -140,7 +143,7 @@ internal fun HistoryReads.toInputs(dates: List<LocalDate>, figures: HistoryFigur
         workouts = workouts,
         sleepSessions = rings.sleepSessions,
         heartRate = more.earlierHeartRate + rings.heartRate,
-        zoneLowerBpm = zoneLowerBpm,
+        heartScale = heartScale,
         sleepGoal = rings.sleepGoal,
         zone = rings.zone,
     )

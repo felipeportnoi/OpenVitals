@@ -79,6 +79,10 @@ Four national registers are bundled too, built by `scripts/medicine-catalog/buil
 
 One register is not bundled. Spain's (AEMPS, Nomenclátor de prescripción) allows private copies only "siempre que los elementos reproducidos no sean cedidos posteriormente a terceros", so the app cannot carry it; a user imports the file they downloaded themselves.
 
+## Recovery and strain formulas
+
+`recoveryPercent`, `calculateStrain` and the constants in `ScoreConstants.kt` (`domain/daily`) are ported to Kotlin from whoop-formulas, https://github.com/majcheradam/whoop-formulas, commit 61f0854901ec, `formulas.py` and `constants.json`, used under the MIT License. The licence text and the project's NOTICE ship in the APK at `app/src/main/assets/licenses/MIT_whoop-formulas.txt`. They approximate the scores of a product this app has no tie to. Changes made: a very low HRV no longer turns the recovery curve upwards, time without heart rate adds nothing, and strength training adds a load of this app's own choosing.
+
 ## Helio Strap protocol
 
 `domain/src/main/kotlin/org/openstrap/protocol` and its tests are from the Unstrap project, https://github.com/sayed0am/unstrap, commit 928bffcd1bdb, used under the MIT License. The licence text ships in the APK at `app/src/main/assets/licenses/MIT_unstrap.txt`. Changes made: only the code that connects and reads history is kept; firmware, alarms, settings and every other command that changes the strap are left out.

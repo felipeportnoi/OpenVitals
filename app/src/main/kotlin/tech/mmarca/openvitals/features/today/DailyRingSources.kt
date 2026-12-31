@@ -17,6 +17,9 @@ import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
+import tech.mmarca.openvitals.domain.daily.HeartScale
+import tech.mmarca.openvitals.domain.daily.VitalsHistoryDays
+import tech.mmarca.openvitals.domain.daily.measuredMaxAbovePredicted
 
 /** What the rings read for a run of days, whichever screen draws them. */
 data class RingReads(
@@ -31,8 +34,8 @@ data class RingReads(
 /**
  * The reads and settings the recovery, strain and sleep rings share between
  * the Today screen and the trends: the heart rate from the day before
- * [first] (its strain adds to that night's sleep need), the sleep of the week
- * before [first] onward (debt and consistency), the zones, and the sleep goal.
+ * [first] (its strain adds to that night's sleep need), the sleep of the month
+ * before [first] onward (debt, consistency and which HRV is the night's), the zones, and the sleep goal.
  */
 class DailyRingSources @Inject constructor(
     private val heartRepository: HeartRepository,
@@ -52,7 +55,7 @@ class DailyRingSources @Inject constructor(
         val heartRate = async {
             heartRepository.loadHeartRateSamples(samplesFrom.minusDays(1).atStartOfDay(zone).toInstant(), end)
         }
-        val sleep = async { sleepRepository.loadSleepSessions(first.minusDays(SleepHistoryDays), last) }
+        val sleep = async { sleepRepository.loadSleepSessions(first.minusDays(VitalsHistoryDays), last) }
         val observedMax = async {
             runCatching { heartRepository.loadMaxHeartRate(end.minus(ObservedMaxWindow), end) }.getOrNull()
         }
@@ -75,7 +78,7 @@ class DailyRingSources @Inject constructor(
     suspend fun loadForRecovery(first: LocalDate, last: LocalDate): RingReads =
         RingReads(
             heartRate = emptyList(),
-            sleepSessions = sleepRepository.loadSleepSessions(first.minusDays(SleepHistoryDays), last),
+            sleepSessions = sleepRepository.loadSleepSessions(first.minusDays(VitalsHistoryDays), last),
             observedMaxBpm = null,
             sleepGoal = Duration.ofMinutes(
                 (dailyGoalPreferences.dailyGoalFor(MetricDailyGoalKey.SLEEP_HOURS) * 60.0).toLong(),
@@ -84,24 +87,23 @@ class DailyRingSources @Inject constructor(
         )
 
     /**
-     * The zones' lower bounds: the user's own limits when set, else the body
-     * profile's basis, as the workout screen places them. [nightRestingBpm]
-     * only judges whether the observed maximum is believable.
+     * The maximum heart rate and the zones' lower bounds: the user's own limits
+     * when set, else the body profile's basis, as the workout screen places
+     * them. [nightRestingBpm] only judges whether the observed maximum is
+     * believable. Null without an age or a maximum.
      */
-    fun zoneLowerBounds(observedMaxBpm: Int?, nightRestingBpm: Int?): List<Int>? {
+    fun heartScale(observedMaxBpm: Int?, nightRestingBpm: Int?): HeartScale? {
         val calibration = calibrationPreferences.bodyEnergyCalibration()
         val manual = calibration.manualZoneThresholdsBpm.takeIf { calibration.useManualZones }
+        val profile = bodyProfilePreferences.bodyProfile()
         val basis = HeartRateZoneBasis.of(
-            bodyProfilePreferences.bodyProfile(),
-            observedMaxBpm = observedMaxBpm,
+            profile,
+            observedMaxBpm = measuredMaxAbovePredicted(observedMaxBpm, profile),
             nightRestingBpm = nightRestingBpm,
-        )
-        return HeartRateZones.boundsOf(manual, basis)?.lowerBpm
+        ) ?: return null
+        return HeartRateZones.boundsOf(manual, basis)?.let { HeartScale(basis.maxBpm, it.lowerBpm) }
     }
 }
-
-/** Nights before the first day read for the sleep debt and consistency. */
-private const val SleepHistoryDays = 7L
 
 /** How far back the observed maximum heart rate is looked for. */
 private val ObservedMaxWindow: Duration = Duration.ofDays(365)

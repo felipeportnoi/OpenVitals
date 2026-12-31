@@ -1,115 +1,130 @@
 package tech.mmarca.openvitals.domain.daily
 
 import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.math.ln1p
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
+import tech.mmarca.healthcalculations.insights.HeartRateZones
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
+import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.HeartRateSample
 
 /*
- * The three rings of the Today screen: recovery, strain and sleep.
+ * Recovery and strain, two of the three rings of the Today screen.
  *
  * Placement: these formulas belong in the `health-calculations` submodule
  * (AGENTS.md, "One copy of each health calculation"). This fork cannot push to
  * that repository, so they live here, in `:domain`, until the fork has its own
  * copy of the submodule; then this file moves there unchanged. Nothing else in
- * the app computes these three numbers, so there is still one copy of each.
+ * the app computes these numbers, so there is still one copy of each.
  *
- * Every constant below is an app heuristic chosen to land in the familiar
- * ranges of consumer recovery/strain scores, not a validated model.
+ * Ported from formulas.py of github.com/majcheradam/whoop-formulas (MIT, see
+ * THIRD_PARTY_NOTICES.md); what this app adds to it says so. The constants
+ * are in ScoreConstants.kt.
  */
 
 /** Recovery colour band: red 0-33, yellow 34-66, green 67-100. */
 enum class RecoveryBand { RED, YELLOW, GREEN }
 
-/** Which signals the recovery score was built from. */
-enum class RecoveryBasis {
-    /** HRV, resting heart rate and sleep. */
-    HRV_RHR_SLEEP,
+/** Why a day has no recovery. */
+enum class RecoveryGap {
+    /** No HRV recorded in the night. */
+    NO_HRV,
 
-    /** No usable HRV: resting heart rate and sleep only. */
-    RHR_SLEEP,
+    /** Fewer than [CalibrationNights] earlier nights with HRV: too few to know what is usual. */
+    CALIBRATING,
 
-    /** Only one of resting heart rate or sleep: a low-confidence estimate. */
-    PARTIAL,
+    /** HRV, but no night of sleep to score. */
+    NO_SLEEP,
 }
 
+/** Nights with HRV before a night, out of the [HrvHistoryDays] days before it, that recovery needs. */
+const val CalibrationNights = 14
+
+/** How many days back recovery looks for what is usual. */
+const val HrvHistoryDays = 30L
+
+private const val RecentNights = 7
+
 data class RecoveryInputs(
-    val hrvRmssdMs: Double?,
-    val hrvBaselineRmssdMs: Double?,
-    val restingHeartRateBpm: Long?,
-    val restingHeartRateBaselineBpm: Long?,
-    /** Hours asleep over hours needed, 0.0 upward; null without a night. */
-    val sleepPerformance: Double?,
+    /** The night's RMSSD, in ms. */
+    val hrvRmssdMs: Double,
+    /** The RMSSD of the nights before, oldest first, at least [CalibrationNights]. */
+    val earlierHrvRmssdMs: List<Double>,
+    /** The night's sleep mark, 0-100 ([sleepScore]). */
+    val sleepScore: Double,
+    /** 0-100; null while there are too few nights. */
+    val sleepConsistencyPercent: Double?,
 )
 
 data class RecoveryScore(
     val score: Int,
     val band: RecoveryBand,
-    val basis: RecoveryBasis,
-    /** Each component on 0-100, null when it was not used. */
-    val hrvComponent: Int?,
-    val restingHeartRateComponent: Int?,
-    val sleepComponent: Int?,
-    /** Signed percent of today's HRV from its baseline. */
-    val hrvPercentFromBaseline: Int?,
-    /** Signed bpm of today's resting heart rate from its baseline. */
-    val restingHeartRateDeltaBpm: Long?,
+    /** The HRV is more than [HrvSpikeDeviations] deviations above the usual, which is not always a better recovery. */
+    val hrvSpike: Boolean = false,
 )
 
-/** A component sitting exactly on its baseline scores this: a normal day reads mid-high yellow/low green. */
-private const val BaselineComponentScore = 65.0
-
-/** Points per unit of ln(HRV / baseline): +30 % HRV is about 100, -30 % about 17. */
-private const val HrvLogSlope = 135.0
-
-/** Points per unit of ln(baseline / RHR): 10 % above baseline is about 36, 10 % below about 97. */
-private const val RestingHeartRateLogSlope = 300.0
+const val HrvSpikeDeviations = 2.0
 
 /**
- * Recovery 0-100. With HRV: HRV 50 %, resting heart rate 25 %, sleep 25 %.
- * Without HRV: resting heart rate 50 %, sleep 50 %. HRV and resting heart rate
- * count only against a personal baseline, never against a population norm.
- * Null when neither resting heart rate nor sleep is known.
+ * Recovery 0-100, from the night's HRV against the medians of the last 7 and 30 nights, how much HRV varies,
+ * and the night's sleep. Resting heart rate, breathing and temperature do not count.
+ *
+ * The fitted curve is a parabola in ln(HRV), so far below the usual HRV it would turn and rise again. This app
+ * keeps it at its lowest there: a worse night never scores more.
  */
-fun calculateRecovery(inputs: RecoveryInputs): RecoveryScore? {
-    val hrvRatio = ratioOrNull(inputs.hrvRmssdMs, inputs.hrvBaselineRmssdMs)
-    val rhrRatio = ratioOrNull(
-        inputs.restingHeartRateBaselineBpm?.toDouble(),
-        inputs.restingHeartRateBpm?.toDouble(),
-    )
-    val hrv = hrvRatio?.let { componentFromLogRatio(it, HrvLogSlope) }
-    val rhr = rhrRatio?.let { componentFromLogRatio(it, RestingHeartRateLogSlope) }
-    val sleep = inputs.sleepPerformance?.let(::sleepComponent)
-
-    val weighted: List<Pair<Double, Double>> = when {
-        hrv != null && rhr != null && sleep != null -> listOf(hrv to 0.5, rhr to 0.25, sleep to 0.25)
-        hrv != null && (rhr != null || sleep != null) ->
-            listOf(hrv to 0.5, (rhr ?: sleep!!) to 0.5)
-        rhr != null && sleep != null -> listOf(rhr to 0.5, sleep to 0.5)
-        rhr != null -> listOf(rhr to 1.0)
-        sleep != null -> listOf(sleep to 1.0)
-        else -> return null
-    }
-    val score = weighted.sumOf { (value, weight) -> value * weight }.roundToInt().coerceIn(0, 100)
-    val basis = when {
-        hrv != null && rhr != null && sleep != null -> RecoveryBasis.HRV_RHR_SLEEP
-        hrv == null && rhr != null && sleep != null -> RecoveryBasis.RHR_SLEEP
-        else -> RecoveryBasis.PARTIAL
-    }
+fun calculateRecovery(inputs: RecoveryInputs): RecoveryScore {
+    val score = recoveryPercent(inputs).roundToInt().coerceIn(0, 100)
+    val past = inputs.earlierHrvRmssdMs.takeLast(HrvHistoryDays.toInt()).map(::ln)
     return RecoveryScore(
         score = score,
         band = recoveryBand(score),
-        basis = basis,
-        hrvComponent = hrv?.roundToInt(),
-        restingHeartRateComponent = rhr?.roundToInt(),
-        sleepComponent = sleep?.roundToInt(),
-        hrvPercentFromBaseline = hrvRatio?.let { ((it - 1.0) * 100.0).roundToInt() },
-        restingHeartRateDeltaBpm = if (rhrRatio != null) {
-            inputs.restingHeartRateBpm!! - inputs.restingHeartRateBaselineBpm!!
-        } else {
-            null
-        },
+        hrvSpike = ln(inputs.hrvRmssdMs) - median(past) > HrvSpikeDeviations * variability(past),
     )
+}
+
+internal fun recoveryPercent(inputs: RecoveryInputs): Double = with(RecoveryConstants) {
+    val past = inputs.earlierHrvRmssdMs.takeLast(HrvHistoryDays.toInt()).map(::ln)
+    val median7 = median(past.takeLast(RecentNights))
+    val median30 = median(past)
+    val variability = variability(past)
+    // Where the parabola turns: the zero of its slope in ln(HRV).
+    val lowest = (
+        2 * (HrvVs7NightsSquared * median7 + HrvVs30NightsSquared * median30) -
+            HrvVs7Nights - HrvVs30NightsOverVariability / variability
+        ) / (2 * (HrvVs7NightsSquared + HrvVs30NightsSquared))
+    val tonight = max(ln(inputs.hrvRmssdMs), lowest)
+    val vs7 = tonight - median7
+    val vs30 = tonight - median30
+    val sleep = (inputs.sleepScore - 75) / 10
+    val consistency = inputs.sleepConsistencyPercent?.takeIf { it > 0.0 } ?: UnknownConsistency
+    val z = Intercept +
+        HrvVs7Nights * vs7 + HrvVs7NightsSquared * vs7 * vs7 +
+        HrvVs30NightsSquared * vs30 * vs30 + HrvVs30NightsOverVariability * vs30 / variability +
+        Median7BelowMedian30 * max(median30 - median7, 0.0) +
+        LogHrvVariability * ln(variability / 0.15) +
+        Sleep * sleep + SleepBelow65 * min(sleep + 1, 0.0) +
+        SleepConsistency * (consistency - 60) / 20
+    100 / (1 + exp(-z))
+}
+
+private fun median(values: List<Double>): Double {
+    val sorted = values.sorted()
+    val middle = sorted.size / 2
+    return if (sorted.size % 2 == 1) sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+/** The sample standard deviation, kept off zero. */
+private fun variability(values: List<Double>): Double {
+    val mean = values.average()
+    return max(sqrt(values.sumOf { (it - mean) * (it - mean) } / (values.size - 1)), 1e-3)
 }
 
 fun recoveryBand(score: Int): RecoveryBand = when {
@@ -118,56 +133,92 @@ fun recoveryBand(score: Int): RecoveryBand = when {
     else -> RecoveryBand.RED
 }
 
-private fun ratioOrNull(numerator: Double?, denominator: Double?): Double? {
-    if (numerator == null || denominator == null || numerator <= 0.0 || denominator <= 0.0) return null
-    return numerator / denominator
-}
-
-private fun componentFromLogRatio(ratio: Double, slope: Double): Double =
-    (BaselineComponentScore + slope * ln(ratio)).coerceIn(0.0, 100.0)
-
-/** 50 % of the need or less scores 0, the full need 100. */
-private fun sleepComponent(performance: Double): Double =
-    ((performance - 0.5) * 200.0).coerceIn(0.0, 100.0)
-
 // ---------------------------------------------------------------- strain
 
 const val MaxStrain = 21.0
 
-/**
- * Zone weights for the strain load, zone 1 first. Zone 1 (very light, from
- * rest up) weighs nothing, so a day of wear without effort does not climb.
- */
-private val StrainZoneWeights = doubleArrayOf(0.0, 1.0, 2.0, 3.0, 4.0)
-
-/**
- * The load at which strain reaches 1 - 1/e of 21 (about 13.3). An hour in zone
- * 3 (load 120) is about 12, two hours in zone 4 (load 360) about 19.
- */
-private const val StrainLoadScale = 140.0
+/** What the user's heart rates are measured against, beside the resting rate. */
+data class HeartScale(
+    val maxBpm: Int,
+    /** The lowest bpm of each zone, zone 1 first; the user's own limits or the ones worked out. */
+    val zoneLowerBpm: List<Int>,
+)
 
 data class StrainScore(
     /** 0.0 to 21.0. */
     val strain: Double,
-    /** Weighted zone-minutes the strain was derived from. */
+    /** The load the strain was derived from: 1 is a minute at half the heart rate reserve. */
     val load: Double,
     /** Minutes in each zone, zone 1 first. */
     val zoneMinutes: List<Double>,
 )
 
 /**
- * Strain 0-21 from time in the five heart rate zones: each zone's minutes
- * times its weight ([StrainZoneWeights]), summed, then squashed so each extra
- * minute counts for less the harder the day already was.
+ * The strain of a day or of a workout, 0-21: each minute counts by its share of the heart rate reserve,
+ * steeply more the harder it is and next to nothing below 31 %, and the sum climbs ever slower. [strengthMinutes]
+ * add this app's allowance for the muscles. A day with no effort at all reads 3.8, the curve's floor.
+ *
+ * A reading counts until the next, or for a minute when the next is further than [HeartRateZones.MaxSampleGap]:
+ * time without readings adds nothing and is not guessed. Null with fewer than two readings, or when the
+ * resting rate is not below the maximum.
  */
-fun calculateStrain(timeInZones: List<Duration>): StrainScore {
-    val minutes = timeInZones.map { it.toMillis() / 60_000.0 }
-    val load = minutes.withIndex().sumOf { (zone, value) -> value * StrainZoneWeights.getOrElse(zone) { 4.0 } }
-    return StrainScore(strain = strainFromLoad(load), load = load, zoneMinutes = minutes)
+fun calculateStrain(
+    samples: List<HeartRateSample>,
+    restingBpm: Double,
+    scale: HeartScale,
+    strengthMinutes: Double = 0.0,
+): StrainScore? {
+    if (samples.size < 2 || restingBpm >= scale.maxBpm) return null
+    val ordered = samples.sortedBy { it.time }
+    val heartLoad = ordered.withIndex().sumOf { (index, sample) ->
+        val gap = ordered.getOrNull(index + 1)?.let { Duration.between(sample.time, it.time) }
+        val held = gap?.takeIf { it <= HeartRateZones.MaxSampleGap } ?: ReadingLength
+        loadPerMinute((sample.beatsPerMinute - restingBpm) / (scale.maxBpm - restingBpm)) * held.toMillis() / 60_000.0
+    }
+    val load = heartLoad + strengthMinutes * StrainConstants.StrengthLoadPerMinute
+    return StrainScore(
+        strain = strainFromLoad(load),
+        load = load,
+        zoneMinutes = HeartRateZones.timeInZones(ordered, scale.zoneLowerBpm).map { it.toMillis() / 60_000.0 },
+    )
 }
 
-fun strainFromLoad(load: Double): Double =
-    if (load <= 0.0) 0.0 else MaxStrain * (1.0 - exp(-load / StrainLoadScale))
+private val ReadingLength: Duration = Duration.ofMinutes(1)
+
+/** The load of a minute at [reserve], the share of the heart rate reserve: 1 at half of it. */
+private fun loadPerMinute(reserve: Double): Double = with(StrainConstants) {
+    val share = reserve.coerceIn(-0.29, 1.1)
+    val counts = 1 / (1 + exp(-((share - Threshold) / ThresholdSoftness).coerceIn(-50.0, 50.0)))
+    exp(Steepness * (share - 0.5)) * counts
+}
+
+fun strainFromLoad(load: Double): Double = with(StrainConstants) {
+    (Floor + LogFactor * ln1p(LoadFactor * load)).coerceIn(0.0, MaxStrain)
+}
+
+/** The strength training of each day: one the band and this app both recorded is one session. */
+data class StrengthDay(
+    val minutes: Double,
+    /** The minutes that add to strain, each session at most [StrainConstants.MaxStrengthMinutes]. */
+    val loadMinutes: Double,
+)
+
+fun strengthByDay(workouts: List<ExerciseData>, zone: ZoneId): Map<LocalDate, StrengthDay> {
+    val sessions = mutableListOf<Pair<Instant, Instant>>()
+    for (workout in workouts.filter { it.exerciseType in StrengthAnalysis.EXERCISE_TYPES }.sortedBy { it.startTime }) {
+        val last = sessions.lastOrNull()
+        if (last != null && workout.startTime < last.second) {
+            sessions[sessions.lastIndex] = last.first to maxOf(last.second, workout.endTime)
+        } else {
+            sessions += workout.startTime to workout.endTime
+        }
+    }
+    return sessions.groupBy({ it.first.atZone(zone).toLocalDate() }) { (start, end) ->
+        Duration.between(start, end).toMillis() / 60_000.0
+    }.mapValues { (_, minutes) ->
+        StrengthDay(minutes.sum(), minutes.sumOf { min(it, StrainConstants.MaxStrengthMinutes) })
+    }
+}
 
 /** The strain range a recovery suggests for the day: green 14-18, yellow 10-14, red 0-10. */
 fun optimalStrainRange(band: RecoveryBand): ClosedFloatingPointRange<Double> = when (band) {

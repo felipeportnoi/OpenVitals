@@ -9,6 +9,7 @@ import tech.mmarca.healthcalculations.insights.isObservedMaxHeartRateTrustworthy
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
+import tech.mmarca.openvitals.domain.daily.measuredMaxAbovePredicted
 
 /**
  * The two Health Connect readings the zones' basis takes beside the profile: the year's highest
@@ -59,7 +60,7 @@ fun bodyProfileHeartRates(
     val basis = HeartRateZoneBasis.of(
         normalized,
         today = today,
-        observedMaxBpm = readings.observedMaxBpm,
+        observedMaxBpm = measuredMaxAbovePredicted(readings.observedMaxBpm, normalized, today),
         nightRestingBpm = readings.nightRestingBpm,
     ) ?: return null
     val bounds = HeartRateZones.boundsOf(manualZones, basis) ?: return null

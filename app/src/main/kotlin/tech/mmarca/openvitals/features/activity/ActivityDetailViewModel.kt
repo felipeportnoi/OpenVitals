@@ -21,6 +21,7 @@ import tech.mmarca.openvitals.data.repository.contract.BodyEnergyCalibrationPref
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
+import tech.mmarca.openvitals.domain.daily.measuredMaxAbovePredicted
 import tech.mmarca.openvitals.domain.model.PlannedExerciseData
 import tech.mmarca.openvitals.data.repository.contract.CoMapsNavigationRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
@@ -492,7 +493,7 @@ private fun heartRateZoneTime(
     val manual = calibration.manualZoneThresholdsBpm.takeIf { calibration.useManualZones }
     val basis = HeartRateZoneBasis.of(
         profile,
-        observedMaxBpm = heartRates.observedMaxBpm,
+        observedMaxBpm = measuredMaxAbovePredicted(heartRates.observedMaxBpm, profile),
         nightRestingBpm = heartRates.nightRestingBpm,
     )
     val bounds = HeartRateZones.boundsOf(manual, basis) ?: return null

@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.data.repository.contract
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import tech.mmarca.healthcalculations.insights.observedMaxHeartRateLookbackDays
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.DailyRestingHR
@@ -58,3 +59,7 @@ interface HeartRepository {
  */
 suspend fun HeartRepository.loadObservedMaxHeartRate(end: Instant): Long? =
     loadMaxHeartRate(end.minus(Duration.ofDays(observedMaxHeartRateLookbackDays)), end)
+
+/** The HRV readings of the days from [first] to [last], both included. */
+suspend fun HeartRepository.loadHrvBetween(first: LocalDate, last: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<HrvSample> =
+    loadHrvSamples(first.atStartOfDay(zone).toInstant(), last.plusDays(1).atStartOfDay(zone).toInstant())

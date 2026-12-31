@@ -9,6 +9,7 @@ import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openvitals.core.performance.runCatchingCancellable
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.loadObservedMaxHeartRate
+import tech.mmarca.openvitals.domain.daily.measuredMaxAbovePredicted
 
 /** The zones a zone goal offers: the easy one and the steady one. */
 private val GoalZones = listOf(2, 3)
@@ -32,7 +33,11 @@ internal suspend fun loadRecordingGoalChoices(
     } else {
         HeartRateZoneBasis.of(
             profile,
-            observedMaxBpm = heartRepository?.let { runCatchingCancellable { it.loadObservedMaxHeartRate(now) }.getOrNull()?.toInt() },
+            observedMaxBpm = measuredMaxAbovePredicted(
+                heartRepository?.let { runCatchingCancellable { it.loadObservedMaxHeartRate(now) }.getOrNull()?.toInt() },
+                profile,
+                now.atZone(zone).toLocalDate(),
+            ),
             nightRestingBpm = heartRepository?.let {
                 runCatchingCancellable { it.loadRestingHeartRate(now.atZone(zone).toLocalDate()) }.getOrNull()?.toInt()
             },

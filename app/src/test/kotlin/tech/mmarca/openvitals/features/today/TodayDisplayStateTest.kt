@@ -10,6 +10,7 @@ import org.junit.Test
 import tech.mmarca.healthcalculations.model.DailyRestingHR
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.HeartRateSample
+import tech.mmarca.healthcalculations.model.HrvSample
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.daily.CoachAdvice
@@ -17,14 +18,15 @@ import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.JournalAnswer
 import tech.mmarca.openvitals.domain.daily.JournalFactor
 import tech.mmarca.openvitals.domain.daily.PlanGoalKind
-import tech.mmarca.openvitals.domain.daily.RecoveryBasis
+import tech.mmarca.openvitals.domain.daily.HeartScale
+import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.StandingDays
 
 class TodayDisplayStateTest {
 
     private val date = LocalDate.of(2026, 12, 20)
     private val zone = ZoneOffset.UTC
-    private val bounds = listOf(50, 100, 120, 150, 180)
+    private val scale = HeartScale(195, listOf(50, 100, 120, 150, 180))
 
     @Test fun `strain counts only the selected day and yesterday's strain raises the sleep need`() {
         val yesterdayWorkout = minutes(Instant.parse("2026-12-19T18:00:00Z"), count = 61, bpm = 155)
@@ -32,29 +34,30 @@ class TodayDisplayStateTest {
         val display = buildTodayDisplay(
             inputs(heartRate = yesterdayWorkout + todayWorkout, sleep = listOf(night("2026-12-19T23:00:00Z", 8))),
         )
-        // An hour in zone 3 today: load 120.
-        assertThat(display.strain!!.load).isWithin(1e-6).of(120.0)
+        // 61 minutes at half the reserve today.
+        assertThat(display.strain!!.load).isWithin(0.01).of(61.0)
         assertThat(display.strainGap).isNull()
-        // An hour in zone 4 yesterday adds to last night's need.
+        // A hard hour yesterday adds to last night's need.
         assertThat(display.sleep!!.need.strainExtra).isGreaterThan(Duration.ZERO)
     }
 
-    @Test fun `without HRV recovery uses resting heart rate and sleep`() {
-        val display = buildTodayDisplay(
-            inputs(
-                restingBpm = 56,
-                sleep = listOf(night("2026-12-19T23:00:00Z", 8)),
-            ),
-        )
-        assertThat(display.recovery!!.basis).isEqualTo(RecoveryBasis.RHR_SLEEP)
-        assertThat(display.optimalStrain).isNotNull()
+    @Test fun `without HRV there is no recovery, and with too little of it the ring is calibrating`() {
+        val night = listOf(night("2026-12-19T23:00:00Z", 8))
+        val none = buildTodayDisplay(inputs(restingBpm = 56, sleep = night))
+        assertThat(none.recovery).isNull()
+        assertThat(none.day.rings.recoveryGap).isEqualTo(RecoveryGap.NO_HRV)
+        assertThat(buildTodayDisplay(inputs(sleep = night, hrvNights = 10)).isCalibrating).isTrue()
+        val scored = buildTodayDisplay(inputs(sleep = night, hrvNights = 20))
+        assertThat(scored.recovery).isNotNull()
+        assertThat(scored.optimalStrain).isNotNull()
     }
 
-    @Test fun `no zones and no heart rate are told apart`() {
+    @Test fun `no heart rate, no maximum and no usual rest are told apart`() {
         assertThat(buildTodayDisplay(inputs()).strainGap).isEqualTo(StrainGap.NO_HEART_RATE)
         val samples = minutes(Instant.parse("2026-12-20T07:00:00Z"), count = 10, bpm = 90)
-        assertThat(buildTodayDisplay(inputs(heartRate = samples, zoneLowerBpm = null)).strainGap)
+        assertThat(buildTodayDisplay(inputs(heartRate = samples, heartScale = null)).strainGap)
             .isEqualTo(StrainGap.NO_ZONES)
+        assertThat(buildTodayDisplay(inputs(heartRate = samples, restingBpm = null)).strainGap).isEqualTo(StrainGap.CALIBRATING)
     }
 
     @Test fun `a night ending on another day is not last night`() {
@@ -65,8 +68,8 @@ class TodayDisplayStateTest {
     @Test fun `the coach reads a short night as sleep debt with the bedtime of tonight's card`() {
         val display = buildTodayDisplay(
             inputs(
-                restingBpm = 55,
                 sleep = listOf(night("2026-12-20T01:00:00Z", 5)),
+                hrvNights = 20,
             ),
         )
         val coaching = display.coaching!!
@@ -139,10 +142,11 @@ class TodayDisplayStateTest {
     }
 
     private fun inputs(
-        restingBpm: Long? = null,
+        restingBpm: Long? = 55,
         heartRate: List<HeartRateSample> = emptyList(),
         sleep: List<SleepData> = emptyList(),
-        zoneLowerBpm: List<Int>? = bounds,
+        heartScale: HeartScale? = scale,
+        hrvNights: Int = 0,
         workouts: List<ExerciseData> = emptyList(),
     ) = TodayInputs(
         date = date,
@@ -160,9 +164,13 @@ class TodayDisplayStateTest {
             restingHeartRate = restingBpm?.let { bpm ->
                 (1L..28L).map { DailyRestingHR(date.minusDays(it), 55) } + DailyRestingHR(date, bpm)
             }.orEmpty(),
-            hrv = emptyList(),
+            hrv = if (hrvNights == 0) {
+                emptyList()
+            } else {
+                (0L..hrvNights).map { HrvSample(date.minusDays(it).atTime(3, 0).toInstant(zone), 48.0 + it % 5, "test") }
+            },
             workouts = workouts,
-            zoneLowerBpm = zoneLowerBpm,
+            heartScale = heartScale,
         ),
         stepsGoal = 8_000.0,
     )

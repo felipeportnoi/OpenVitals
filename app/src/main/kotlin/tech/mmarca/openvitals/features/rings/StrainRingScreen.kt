@@ -87,10 +87,10 @@ private fun LazyListScope.strainInsight(display: DayDetailDisplay) {
     item(key = "insight") {
         val text = when {
             strain == null || optimal == null -> stringResource(
-                if (display.today.strainGap == StrainGap.NO_ZONES) {
-                    R.string.today_strain_missing_zones
-                } else {
-                    R.string.today_strain_missing_samples
+                when (display.today.strainGap) {
+                    StrainGap.NO_ZONES -> R.string.today_strain_missing_zones
+                    StrainGap.CALIBRATING -> R.string.today_strain_calibrating
+                    else -> R.string.today_strain_missing_samples
                 },
             )
             else -> {

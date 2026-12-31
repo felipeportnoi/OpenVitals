@@ -152,6 +152,9 @@ internal fun RingScreenColumn(content: LazyListScope.() -> Unit) {
     }
 }
 
+/** Past this many characters a ring holds a word, not a figure. */
+private const val LongestFigure = 5
+
 /** The screen's own ring, large, over a button that says what it is. */
 @Composable
 internal fun BigRing(
@@ -177,7 +180,7 @@ internal fun BigRing(
             modifier = Modifier.size(BigRingSize),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = figureText(value), style = numberStyle(52.sp))
+                Text(text = figureText(value), style = numberStyle(if (value.length > LongestFigure) 30.sp else 52.sp), maxLines = 1)
                 Text(
                     text = label.uppercaseLabel(),
                     style = microLabelStyle(10.sp),

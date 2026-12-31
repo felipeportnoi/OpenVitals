@@ -24,13 +24,13 @@ class DailyHistoryTest {
     ) = buildDailyHistory(
         DailyHistoryInputs(
             dates = listOf(today.minusDays(1), today),
-            vitals = { DayVitals(restingHeartRateBpm = 50) },
+            vitals = { DayVitals(restingHeartRateBpm = 50, strainRestingBpm = 50.0) },
             skinTemperature = mapOf(today to -0.2),
             steps = steps,
             workouts = workouts,
             sleepSessions = sleep,
             heartRate = heartRate,
-            zoneLowerBpm = listOf(50, 100, 120, 150, 180),
+            heartScale = HeartScale(190, listOf(50, 100, 120, 150, 180)),
             sleepGoal = Duration.ofHours(8),
             zone = ZoneOffset.UTC,
         ),

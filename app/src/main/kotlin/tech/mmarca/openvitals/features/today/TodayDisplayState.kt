@@ -6,7 +6,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
-import tech.mmarca.healthcalculations.insights.HeartRateZones
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.domain.daily.DailyCoaching
 import tech.mmarca.openvitals.domain.daily.DailyMetric
@@ -16,6 +15,7 @@ import tech.mmarca.openvitals.domain.daily.HistoryDay
 import tech.mmarca.openvitals.domain.daily.JournalAnswer
 import tech.mmarca.openvitals.domain.daily.JournalFactor
 import tech.mmarca.openvitals.domain.daily.MetricStanding
+import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.domain.daily.StrainScore
 import tech.mmarca.openvitals.domain.daily.DailySleepSummary
@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import tech.mmarca.openvitals.domain.daily.optimalStrainRange
 import tech.mmarca.openvitals.domain.daily.resolveJournalValue
 import tech.mmarca.openvitals.domain.daily.standingOf
+import tech.mmarca.openvitals.domain.daily.strengthByDay
 import tech.mmarca.openvitals.domain.daily.stressDay
 import tech.mmarca.openvitals.domain.daily.tonightSleep
 
@@ -40,8 +41,11 @@ enum class StrainGap {
     /** No heart rate in the day. */
     NO_HEART_RATE,
 
-    /** No zones: neither the user's limits nor an age or maximum to derive them from. */
+    /** Neither an age nor a maximum heart rate. */
     NO_ZONES,
+
+    /** Too few days with a resting heart rate to know what is usual. */
+    CALIBRATING,
 }
 
 /** One line of the day's activities: the night or a workout. */
@@ -84,6 +88,7 @@ data class TodayDisplay(
     val tonight: TonightSleep? = null,
     val comparison: TodayComparison? = null,
 ) {
+    val isCalibrating: Boolean get() = day.rings.recoveryGap == RecoveryGap.CALIBRATING
     val recovery: RecoveryScore? get() = day.rings.recovery
     val strain: StrainScore? get() = day.rings.strain
     val sleep: DailySleepSummary? get() = day.rings.sleep
@@ -105,7 +110,7 @@ data class TodayInputs(
 
 /**
  * The night that ends on [TodayInputs.date] feeds the sleep ring and, through
- * its performance, recovery; the heart rate of the day feeds strain, and the
+ * its mark and HRV, recovery; the heart rate of the day feeds strain, and the
  * day before's strain adds to the night's sleep need.
  */
 fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
@@ -135,7 +140,8 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
         day = day,
         strainGap = when {
             rings.heartRateSampleCount < 2 -> StrainGap.NO_HEART_RATE
-            reads.zoneLowerBpm == null -> StrainGap.NO_ZONES
+            reads.heartScale == null -> StrainGap.NO_ZONES
+            rings.vitals.strainRestingBpm == null -> StrainGap.CALIBRATING
             else -> null
         },
         optimalStrain = rings.recovery?.let { optimalStrainRange(it.band) },
@@ -149,7 +155,7 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
             // One bedtime on the screen: tonight's card also knows the alarm and today's strain.
             if (advice.suggestedBedtime == null || tonight == null) advice else advice.copy(suggestedBedtime = tonight.bedtime)
         },
-        activities = dayActivities(rings.sleep, workouts, reads),
+        activities = dayActivities(rings.sleep, workouts, reads, rings.vitals.strainRestingBpm),
         stress = stressDay(
             samples = reads.rings.heartRate.filter { !it.time.isBefore(dayStart) },
             restingBpm = rings.vitals.restingHeartRateBpm ?: rings.vitals.restingHeartRateBaselineBpm,
@@ -185,6 +191,7 @@ private fun dayActivities(
     sleep: DailySleepSummary?,
     workouts: List<ExerciseData>,
     reads: HistoryReads,
+    restingBpm: Double?,
 ): List<DayActivity> {
     val night = sleep?.let {
         DayActivity(
@@ -204,20 +211,20 @@ private fun dayActivities(
             exerciseType = workout.exerciseType,
             start = workout.startTime,
             end = workout.endTime,
-            strain = workoutStrain(workout, reads),
+            strain = workoutStrain(workout, reads, restingBpm),
             duration = Duration.ofMillis(workout.durationMs),
         )
     }
 }
 
-/** The strain [workout]'s own heart rate adds up to; null without two readings in it. */
-internal fun workoutStrain(workout: ExerciseData, reads: HistoryReads): Double? {
-    val bounds = reads.zoneLowerBpm ?: return null
+/** The strain [workout] alone adds up to; null without two heart rate readings in it. */
+internal fun workoutStrain(workout: ExerciseData, reads: HistoryReads, restingBpm: Double?): Double? {
+    val scale = reads.heartScale ?: return null
+    val zone = reads.rings.zone
     val samples = reads.rings.heartRate
         .filter { !it.time.isBefore(workout.startTime) && !it.time.isAfter(workout.endTime) }
-        .sortedBy { it.time }
-    if (samples.size < 2) return null
-    return calculateStrain(HeartRateZones.timeInZones(samples, bounds)).strain
+    val strength = strengthByDay(listOf(workout), zone).values.singleOrNull()?.loadMinutes ?: 0.0
+    return calculateStrain(samples, restingBpm ?: return null, scale, strength)?.strain
 }
 
 /** Monday to Sunday of [date]'s week: a day counts once one of its questions was answered by hand. */

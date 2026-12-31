@@ -142,7 +142,7 @@ Também personalizou a tela do Zepp no estilo WHOOP:
 Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 
 1. **Feito: aba Hoje no estilo do protótipo.** Anéis de sono, recuperação e esforço, monitor de saúde e de estresse, Meu dia (panorama, atividades, sono desta noite, diário), Meu plano e Meu painel. Junto vieram "Iniciar cardio" (tipo Cardio, sem GPS), o motivo do botão Iniciar desabilitado, o atalho "Abrir Zepp" e a correção do português de Portugal. Escolhas que diferem do protótipo:
-   - o anel de sono mostra a nota da noite; a recuperação e o panorama usam só horas vs. necessidade;
+   - o anel de sono mostra a nota da noite; a recuperação lê essa nota; o panorama usa só horas vs. necessidade;
    - esforço, zonas e estresse no sono são comparados com 7 dias, e o resto com 30, porque ler todos os batimentos de um mês a cada abertura é pesado;
    - o estresse (0 a 3) usa só batimentos, sem VFC;
    - "Editar alarme" abre o relógio do celular; o app lê o próximo alarme, mas não cria um;
@@ -168,5 +168,11 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
 
 9. **Feito: início rápido** no cartão de atividades do Início: "Treino de força" e "Cardio". O app não pede nota de esforço no fim do treino, e o usuário não quer isso.
 10. **Primeira versão: ler a Helio Strap direto por Bluetooth,** sem o Zepp no meio (Configurações, Helio Strap), ao tocar em "atualizar" no Início. Testada só com pulseira simulada: falta testar no celular. Lê passos, frequência cardíaca, sono, VFC, FC de repouso, oxigênio, respiração e treinos; calorias, estresse e temperatura da pele ainda não. Só leitura; a chave da pulseira fica no Keystore, fora de log, backup e exportação.
+11. **Feito: recuperação e esforço por uma fórmula aberta** (whoop-formulas, MIT; constantes em `domain/daily/ScoreConstants.kt`), a pedido do usuário. O sono não mudou. O que vale lembrar:
+   - é uma aproximação ajustada em uma pessoa, não a fórmula oficial de ninguém; a tela diz isso sem citar marca;
+   - decisões próprias: VFC muito baixa não faz a nota subir de novo (a curva original faz); musculação soma 1 de carga por minuto, até 90 min; minuto sem batimento não soma nada;
+   - FC máxima medida só vale quando passa da prevista pela idade; "Calibrando" até 14 noites com VFC; esforço só depois de 7 dias com FC em repouso;
+   - nenhuma nota é gravada: tudo é recalculado ao abrir. Para voltar às notas da fork-23, basta reverter o commit que trouxe estas;
+   - não testado com os dados reais do usuário.
 
 Pergunte ao usuário por qual parte começar, se ele não disser.

@@ -27,13 +27,14 @@ import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.CaffeineRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.JournalRepository
-import tech.mmarca.openvitals.domain.daily.BaselineDays
+import tech.mmarca.openvitals.data.repository.contract.loadHrvBetween
+import tech.mmarca.openvitals.domain.daily.VitalsHistoryDays
 import tech.mmarca.openvitals.domain.daily.JournalFactor
 import tech.mmarca.openvitals.domain.daily.NightScreenWindow
 import tech.mmarca.openvitals.domain.daily.ScreenStateChange
 import tech.mmarca.openvitals.domain.daily.ScreenStateLookback
 import tech.mmarca.openvitals.domain.daily.calculateDayRings
-import tech.mmarca.openvitals.domain.daily.dailyVitalsWithBaselines
+import tech.mmarca.openvitals.domain.daily.dailyVitals
 import tech.mmarca.openvitals.domain.daily.detectJournalFactors
 import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
 import tech.mmarca.openvitals.features.today.DailyRingSources
@@ -139,10 +140,10 @@ class JournalViewModel @Inject constructor(
         val today = LocalDate.now()
         val first = today.minusDays(JournalWindowDays - 1)
         val windowStart = minOf(first, selectedDate)
-        val baselineStart = windowStart.minusDays(BaselineDays)
+        val baselineStart = windowStart.minusDays(VitalsHistoryDays)
         val answers = async { journalRepository.answersBetween(windowStart, today) }
         val restingHeartRate = async { heartRepository.loadDailyRestingHR(baselineStart, today) }
-        val hrv = async { heartRepository.loadDailyHRV(baselineStart, today) }
+        val hrv = async { heartRepository.loadHrvBetween(baselineStart, today) }
         // A missing grant for workouts or nutrition only means nothing is detected.
         val workouts = async { optional { activityRepository.loadWorkouts(windowStart, today) }.map { it.startTime } }
         val caffeine = async {
@@ -151,7 +152,7 @@ class JournalViewModel @Inject constructor(
         val reads = ringSources.loadForRecovery(windowStart, today)
         val screenChanges = async { optional { screenChangesFor(windowStart, reads.zone) } }
         val dailyResting = restingHeartRate.await()
-        val dailyHrv = hrv.await()
+        val hrvSamples = hrv.await()
         val workoutStarts = workouts.await()
         val caffeineTimes = caffeine.await()
         val storedAnswers = answers.await()
@@ -160,9 +161,10 @@ class JournalViewModel @Inject constructor(
             val dates = generateSequence(windowStart) { it.plusDays(1) }.takeWhile { !it.isAfter(today) }.toList()
             val recoveryByDate = calculateDayRings(
                 dates = dates,
-                vitals = dailyVitalsWithBaselines(dailyResting, dailyHrv),
+                vitals = dailyVitals(dailyResting, hrvSamples, reads.sleepSessions, reads.zone),
                 heartRate = emptyList(),
-                zoneLowerBpm = null,
+                heartScale = null,
+                workouts = emptyList(),
                 sleepSessions = reads.sleepSessions,
                 sleepGoal = reads.sleepGoal,
                 zone = reads.zone,

@@ -24,12 +24,15 @@ import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
-import tech.mmarca.openvitals.domain.daily.BaselineDays
+import tech.mmarca.openvitals.data.repository.contract.loadHrvBetween
+import tech.mmarca.openvitals.domain.daily.VitalsHistoryDays
 import tech.mmarca.openvitals.domain.daily.calculateDayRings
-import tech.mmarca.openvitals.domain.daily.dailyVitalsWithBaselines
+import tech.mmarca.openvitals.domain.daily.dailyVitals
 import tech.mmarca.openvitals.features.today.DailyRingSources
+import tech.mmarca.openvitals.features.today.optional
 
 /** The ranges the trends offer: a year of heart rate samples is too much to read for strain. */
 val TrendRanges = listOf(TimeRange.WEEK, TimeRange.MONTH)
@@ -52,6 +55,7 @@ data class TrendsUiState(
 @HiltViewModel
 class TrendsViewModel @Inject constructor(
     private val heartRepository: HeartRepository,
+    private val activityRepository: ActivityRepository,
     private val ringSources: DailyRingSources,
     private val periodPreferences: PeriodPreferences,
 ) : ViewModel() {
@@ -133,13 +137,15 @@ class TrendsViewModel @Inject constructor(
         val today = LocalDate.now()
         val last = period.end.coerceAtMost(today)
         val dates = generateSequence(period.start) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
-        val baselineStart = period.start.minusDays(BaselineDays)
+        val baselineStart = period.start.minusDays(VitalsHistoryDays)
         val restingHeartRate = async { heartRepository.loadDailyRestingHR(baselineStart, last) }
-        val hrv = async { heartRepository.loadDailyHRV(baselineStart, last) }
+        val hrv = async { heartRepository.loadHrvBetween(baselineStart, last) }
+        // A missing grant leaves strength training out of strain, as on the home screen.
+        val workouts = async { optional(emptyList()) { activityRepository.loadWorkouts(period.start.minusDays(1), last) } }
         val reads = ringSources.load(period.start, last)
         val dailyResting = restingHeartRate.await()
-        val dailyHrv = hrv.await()
-        val zoneLowerBpm = ringSources.zoneLowerBounds(
+        val hrvSamples = hrv.await()
+        val heartScale = ringSources.heartScale(
             observedMaxBpm = reads.observedMaxBpm,
             nightRestingBpm = dailyResting.lastOrNull { it.bpm > 0 }?.bpm?.toInt(),
         )
@@ -147,9 +153,10 @@ class TrendsViewModel @Inject constructor(
         withContext(Dispatchers.Default) {
             val days = calculateDayRings(
                 dates = dates,
-                vitals = dailyVitalsWithBaselines(dailyResting, dailyHrv),
+                vitals = dailyVitals(dailyResting, hrvSamples, reads.sleepSessions, reads.zone),
                 heartRate = reads.heartRate,
-                zoneLowerBpm = zoneLowerBpm,
+                heartScale = heartScale,
+                workouts = workouts.await(),
                 sleepSessions = reads.sleepSessions,
                 sleepGoal = reads.sleepGoal,
                 zone = reads.zone,
@@ -158,7 +165,7 @@ class TrendsViewModel @Inject constructor(
                 days = days,
                 summary = summarizeTrend(days),
                 sleepGoalHours = reads.sleepGoal.toMinutes() / 60.0,
-                strainNeedsZones = zoneLowerBpm == null,
+                strainNeedsZones = heartScale == null,
             )
         }
     }

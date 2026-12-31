@@ -22,8 +22,7 @@ private const val WorstStressPercent = 40.0
  * The night's overall mark, 0-100: hours against need count for half, then
  * consistency and efficiency for a fifth each and a calm night for a tenth.
  * A part that is not known drops out and the others share its weight. Null
- * without a night. Recovery does not read this mark: it reads the hours
- * against need alone.
+ * without a night. Recovery reads this mark.
  */
 fun sleepScore(sleep: DailySleepSummary?, stressPercent: Double? = null): Int? {
     if (sleep == null) return null
