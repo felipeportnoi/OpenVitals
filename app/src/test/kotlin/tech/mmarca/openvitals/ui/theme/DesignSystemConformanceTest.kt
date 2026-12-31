@@ -20,18 +20,14 @@ class DesignSystemConformanceTest {
         assertThat(Spacing.sm).isEqualTo(8.dp)
         assertThat(Spacing.md).isEqualTo(12.dp)
         assertThat(Spacing.lg).isEqualTo(16.dp)
-        assertThat(Spacing.xl).isEqualTo(20.dp)
-        assertThat(Spacing.xxl).isEqualTo(24.dp)
-        assertThat(Spacing.xxxl).isEqualTo(32.dp)
-        assertThat(Spacing.huge).isEqualTo(40.dp)
-        assertThat(Spacing.giant).isEqualTo(48.dp)
+        assertThat(Spacing.xl).isEqualTo(24.dp)
+        assertThat(Spacing.xxl).isEqualTo(32.dp)
     }
 
     @Test
     fun `every spacing step sits on the 4dp grid`() {
         val steps = listOf(
-            Spacing.xs, Spacing.sm, Spacing.md, Spacing.lg, Spacing.xl,
-            Spacing.xxl, Spacing.xxxl, Spacing.huge, Spacing.giant,
+            Spacing.xs, Spacing.sm, Spacing.md, Spacing.lg, Spacing.xl, Spacing.xxl,
         )
         for (step in steps) {
             assertWithMessage("$step is off the 4dp grid")

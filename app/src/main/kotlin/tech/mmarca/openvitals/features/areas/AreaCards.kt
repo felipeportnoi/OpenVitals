@@ -32,6 +32,7 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.NormScale
 import tech.mmarca.openvitals.domain.daily.RatingLevel
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 private val ScaleHeight = 6.dp
@@ -39,11 +40,11 @@ private val ScaleGap = 2.dp
 private val MarkerWidth = 3.dp
 private val MarkerOverhang = 3.dp
 
-private val VeryPoorColor = Color(0xFFE5484D)
-private val PoorColor = Color(0xFFF76B15)
-private val OkColor = Color(0xFFF5C518)
-private val GreatColor = Color(0xFF46A758)
-private val ExcellentColor = Color(0xFF12A594)
+private val VeryPoorColor = BrandColors.Low
+private val PoorColor = Color(0xFFF5A564)
+private val OkColor = BrandColors.Medium
+private val GreatColor = BrandColors.Good
+private val ExcellentColor = Color(0xFF3DBBA8)
 
 fun RatingLevel.color(): Color = when (this) {
     RatingLevel.VERY_POOR -> VeryPoorColor

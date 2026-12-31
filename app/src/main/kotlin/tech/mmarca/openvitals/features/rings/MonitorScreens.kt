@@ -176,7 +176,7 @@ private fun RangeBar(value: Double, typical: ClosedFloatingPointRange<Double>, i
         val top = (size.height - bar) / 2f
         val round = CornerRadius(bar / 2f)
         drawRoundRect(track, Offset(0f, top), Size(size.width, bar), round)
-        drawRoundRect(BrandColors.Good.copy(alpha = 0.45f), Offset(size.width * 0.25f, top), Size(size.width * 0.5f, bar), round)
+        drawRoundRect(BrandColors.Normal, Offset(size.width * 0.25f, top), Size(size.width * 0.5f, bar), round)
         val stick = Spacing.xs.toPx()
         drawRoundRect(mark, Offset(size.width * share - stick / 2f, 0f), Size(stick, size.height), CornerRadius(stick / 2f))
     }
@@ -251,7 +251,7 @@ private fun StressLineCard(stress: StressDay, display: DayDetailDisplay, timeFor
             points = points,
             color = BrandColors.Good,
             description = description,
-            gridlines = listOf(0f, (MediumStressFrom / MaxStress).toFloat(), (HighStressFrom / MaxStress).toFloat(), 1f),
+            gridlines = listOf(0f, (MediumStressFrom / MaxStress).toFloat(), (HighStressFrom / MaxStress).toFloat()),
             gridColor = MaterialTheme.colorScheme.outlineVariant,
             modifier = Modifier
                 .fillMaxWidth()

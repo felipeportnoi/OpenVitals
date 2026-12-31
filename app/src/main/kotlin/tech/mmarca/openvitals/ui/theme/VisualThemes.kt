@@ -15,8 +15,11 @@ import androidx.compose.ui.text.font.FontFamily
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
 import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
 
-/** The fonts of the running theme: [text] for reading, [numbers] for the figures. */
-data class AppFonts(val text: FontFamily, val numbers: FontFamily)
+/**
+ * The fonts of the running theme: [text] for reading, [numbers] for the figures. With [fiveSizes],
+ * every text takes one of the five sizes of DESIGN.md ([typographyWith], [numberStyle]).
+ */
+data class AppFonts(val text: FontFamily, val numbers: FontFamily, val fiveSizes: Boolean = false)
 
 val LocalAppFonts = staticCompositionLocalOf { StandardFonts }
 
@@ -32,8 +35,20 @@ internal data class DarkPalette(
     val accent: Color,
 )
 
-/** The default look: near-black blue, grey-blue cards, a blue accent. */
+/** The default look, DESIGN.md's palette: petrol tones a step apart, light blue on what can be tapped. */
 internal val StandardPalette = DarkPalette(
+    background = Color(0xFF0F1B1E),
+    card = Color(0xFF17272B),
+    cardRaised = Color(0xFF20343A),
+    line = Color(0xFF2A4149),
+    text = Color(0xFFE8EFEC),
+    textSecondary = Color(0xFF9DB0AE),
+    textMuted = Color(0xFF9DB0AE),
+    accent = Color(0xFF8FD3FF),
+)
+
+/** The first look of the app: near-black blue, grey-blue cards, a blue accent. */
+private val ClassicPalette = DarkPalette(
     background = Color(0xFF0B0F14),
     card = Color(0xFF151B23),
     cardRaised = Color(0xFF1A212B),
@@ -107,6 +122,7 @@ private val EditorialPalette = DarkPalette(
 internal val AppVisualTheme.palette: DarkPalette
     get() = when (this) {
         AppVisualTheme.STANDARD -> StandardPalette
+        AppVisualTheme.CLASSIC -> ClassicPalette
         AppVisualTheme.OLED -> OledPalette
         AppVisualTheme.NIGHT -> NightPalette
         AppVisualTheme.SOFT -> SoftPalette
@@ -117,6 +133,7 @@ internal val AppVisualTheme.palette: DarkPalette
 internal val AppVisualTheme.fonts: AppFonts
     get() = when (this) {
         AppVisualTheme.STANDARD -> StandardFonts
+        AppVisualTheme.CLASSIC -> ClassicFonts
         AppVisualTheme.OLED -> OledFonts
         AppVisualTheme.NIGHT -> NightFonts
         AppVisualTheme.SOFT -> SoftFonts
@@ -124,7 +141,16 @@ internal val AppVisualTheme.fonts: AppFonts
         AppVisualTheme.EDITORIAL -> EditorialFonts
     }
 
+/** Two corners, fields and cards; a main button is round by itself. */
 private val StandardShapes = Shapes(
+    extraSmall = RoundedCornerShape(Radii.xs),
+    small = RoundedCornerShape(Radii.xs),
+    medium = RoundedCornerShape(Radii.md),
+    large = RoundedCornerShape(Radii.md),
+    extraLarge = RoundedCornerShape(Radii.md),
+)
+
+private val OtherShapes = Shapes(
     extraSmall = RoundedCornerShape(Radii.xs),
     small = RoundedCornerShape(Radii.sm),
     medium = RoundedCornerShape(Radii.md),
@@ -133,14 +159,18 @@ private val StandardShapes = Shapes(
 )
 
 /** The soft look rounds the cards a step further. */
-private val SoftShapes = StandardShapes.copy(
+private val SoftShapes = OtherShapes.copy(
     small = RoundedCornerShape(Radii.md),
     medium = RoundedCornerShape(Radii.lg),
 )
 
 /** The shape scale, one name per [Radii] step; `medium` is the card corner. */
 internal val AppVisualTheme.shapes: Shapes
-    get() = if (this == AppVisualTheme.SOFT) SoftShapes else StandardShapes
+    get() = when (this) {
+        AppVisualTheme.STANDARD -> StandardShapes
+        AppVisualTheme.SOFT -> SoftShapes
+        else -> OtherShapes
+    }
 
 /** [content] in [theme], whatever the app runs in: the picker draws each look in itself. */
 @Composable

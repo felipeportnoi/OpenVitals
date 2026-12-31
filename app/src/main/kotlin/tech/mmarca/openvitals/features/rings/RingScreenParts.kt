@@ -66,6 +66,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
 import tech.mmarca.openvitals.ui.theme.IconSizes
 import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.ui.theme.figureText
 import tech.mmarca.openvitals.ui.theme.Strokes
 import tech.mmarca.openvitals.ui.theme.microLabelStyle
 import tech.mmarca.openvitals.ui.theme.numberStyle
@@ -86,6 +87,7 @@ internal val RingContentMaxWidth = 720.dp
 internal val Gutter = Modifier.padding(horizontal = Spacing.lg)
 private val BigRingSize = 212.dp
 private val RingLabelWidth = 130.dp
+private val InfoButtonSize = 40.dp
 private val WeekChartHeight = 130.dp
 
 /** The shell of a day's screen: the day navigator over [content], pulled to read again. */
@@ -143,7 +145,7 @@ internal fun RingScreenColumn(content: LazyListScope.() -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = RingContentMaxWidth),
-            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.xxl),
+            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
             content = content,
         )
@@ -175,7 +177,7 @@ internal fun BigRing(
             modifier = Modifier.size(BigRingSize),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = value, style = numberStyle(52.sp))
+                Text(text = figureText(value), style = numberStyle(52.sp))
                 Text(
                     text = label.uppercaseLabel(),
                     style = microLabelStyle(10.sp),
@@ -296,7 +298,7 @@ internal fun CardTitleRow(title: String, trailing: @Composable RowScope.() -> Un
 
 @Composable
 private fun InfoButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(Spacing.huge)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(InfoButtonSize)) {
         Icon(
             imageVector = Icons.Outlined.Info,
             contentDescription = stringResource(R.string.info_open),

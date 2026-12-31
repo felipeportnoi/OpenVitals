@@ -17,8 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,8 +52,6 @@ internal fun coachCopy(coaching: DailyCoaching): CoachCopy? = when (coaching.adv
     CoachAdvice.NO_DATA -> null
 }
 
-private const val OutlookGlow = 0.22f
-
 /** One recommendation for the day under the rings: a headline, a sentence and the suggested strain. */
 @Composable
 internal fun CoachCard(coaching: DailyCoaching, modifier: Modifier = Modifier) {
@@ -77,13 +73,10 @@ internal fun CoachCard(coaching: DailyCoaching, modifier: Modifier = Modifier) {
         R.string.today_coach_sleep_debt_body_no_bedtime -> stringResource(copy.body, percent)
         else -> stringResource(copy.body)
     }
-    val glow = Brush.horizontalGradient(
-        listOf(BrandColors.Strain.copy(alpha = OutlookGlow), Color.Transparent),
-    )
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
-                .background(glow)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .fillMaxWidth()
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),

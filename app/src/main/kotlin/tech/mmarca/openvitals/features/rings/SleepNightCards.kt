@@ -49,6 +49,8 @@ import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.Strokes
 import tech.mmarca.openvitals.ui.theme.asText
+import tech.mmarca.openvitals.ui.theme.figureText
+import tech.mmarca.openvitals.ui.theme.microLabelStyle
 import tech.mmarca.openvitals.ui.theme.numberStyle
 
 private val BarHeight = 10.dp
@@ -72,7 +74,7 @@ internal fun NightCard(
     ExplainedCard(stringResource(R.string.ring_asleep), DailyMetric.RESTORATIVE_SLEEP) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                text = unitFormatter.duration(sleep.asleep.toMillis()),
+                text = figureText(unitFormatter.duration(sleep.asleep.toMillis())),
                 style = numberStyle(26.sp),
                 modifier = Modifier.weight(1f),
             )
@@ -194,7 +196,7 @@ internal fun NeedCard(sleep: DailySleepSummary, unitFormatter: UnitFormatter, on
     val neutral = MaterialTheme.colorScheme.outline
     ExplainedCard(stringResource(DailyMetric.SLEEP_VS_NEED.labelRes), DailyMetric.SLEEP_VS_NEED, onOpenTrend) {
         Text(
-            text = DailyMetric.SLEEP_VS_NEED.format(sleep.performance * 100.0, unitFormatter),
+            text = figureText(DailyMetric.SLEEP_VS_NEED.format(sleep.performance * 100.0, unitFormatter)),
             style = numberStyle(26.sp),
         )
         BarLine(
@@ -263,12 +265,14 @@ internal fun ConsistencyCard(nights: List<NightSpan>, percent: Int?, onOpenTrend
         onOpenTrend,
     ) {
         Text(
-            text = percent?.let { stringResource(R.string.today_percent_value, it) }
-                ?: stringResource(R.string.today_sleep_consistency_missing),
+            text = figureText(
+                percent?.let { stringResource(R.string.today_percent_value, it) }
+                    ?: stringResource(R.string.today_sleep_consistency_missing),
+            ),
             style = numberStyle(26.sp),
         )
         val measurer = rememberTextMeasurer()
-        val labelStyle = TextStyle(fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val labelStyle = microLabelStyle(10.sp).copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
         val grid = MaterialTheme.colorScheme.outlineVariant
         val earlier = MaterialTheme.colorScheme.outline
         val description = stringResource(R.string.ring_consistency_chart)
@@ -283,7 +287,8 @@ internal fun ConsistencyCard(nights: List<NightSpan>, percent: Int?, onOpenTrend
             val from = nights.minOf { it.bedtime } / 60 * 60
             val to = (nights.maxOf { maxOf(it.wakeTime, it.bedtime) } + 59) / 60 * 60
             fun y(minutes: Int) = bottom * (minutes - from) / (to - from).coerceAtLeast(60).toFloat()
-            val step = ((to - from) / 60 / 4).coerceAtLeast(1) * 60
+            // Three marks at most.
+            val step = (((to - from) / 60 + 1) / 2).coerceAtLeast(1) * 60
             (from..to step step).forEach { minutes ->
                 drawLine(grid, Offset(left, y(minutes)), Offset(size.width, y(minutes)), Strokes.hairline.toPx())
                 val label = measurer.measure("%dh".format((minutes / 60 + 12) % 24), labelStyle)
@@ -291,7 +296,7 @@ internal fun ConsistencyCard(nights: List<NightSpan>, percent: Int?, onOpenTrend
                 drawText(label, topLeft = Offset(0f, top))
             }
             val slot = (size.width - left) / nights.size
-            val width = minOf(slot * 0.5f, Spacing.xl.toPx())
+            val width = minOf(slot * 0.5f, Spacing.lg.toPx())
             nights.forEachIndexed { index, night ->
                 val center = left + slot * (index + 0.5f)
                 drawRoundRect(
@@ -321,8 +326,10 @@ internal fun EfficiencyCard(
 ) {
     ExplainedCard(stringResource(DailyMetric.SLEEP_EFFICIENCY.labelRes), DailyMetric.SLEEP_EFFICIENCY, onOpenTrend) {
         Text(
-            text = percent?.let { DailyMetric.SLEEP_EFFICIENCY.format(it, unitFormatter) }
-                ?: stringResource(R.string.today_value_missing),
+            text = figureText(
+                percent?.let { DailyMetric.SLEEP_EFFICIENCY.format(it, unitFormatter) }
+                    ?: stringResource(R.string.today_value_missing),
+            ),
             style = numberStyle(26.sp),
         )
         SegmentLine(
@@ -380,13 +387,13 @@ internal fun SleepStressCard(
     onOpenTrend: () -> Unit,
 ) {
     ExplainedCard(stringResource(DailyMetric.SLEEP_STRESS.labelRes), DailyMetric.SLEEP_STRESS, onOpenTrend) {
-        Text(text = DailyMetric.SLEEP_STRESS.format(stress.highPercent, unitFormatter), style = numberStyle(26.sp))
+        Text(text = figureText(DailyMetric.SLEEP_STRESS.format(stress.highPercent, unitFormatter)), style = numberStyle(26.sp))
         val description = stringResource(R.string.ring_stress_night)
         DayLineChart(
             points = night.stress,
             color = BrandColors.Good,
             description = description,
-            gridlines = listOf(0f, 1f / 3f, 2f / 3f, 1f),
+            gridlines = listOf(0f, 1f / 3f, 2f / 3f),
             gridColor = MaterialTheme.colorScheme.outlineVariant,
             modifier = Modifier
                 .fillMaxWidth()

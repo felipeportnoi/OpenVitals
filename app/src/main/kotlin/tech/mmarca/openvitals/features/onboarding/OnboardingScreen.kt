@@ -141,7 +141,7 @@ fun OnboardingScreen(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xxl),
+                .padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xl),
         ) {
             when (state.step) {
                 OnboardingStep.CATEGORIES -> CategoriesStep(
@@ -195,7 +195,7 @@ private fun CategoriesStep(
 ) {
     OnboardingHeader(state = state, onSelectLanguage = onSelectLanguage)
 
-    Spacer(Modifier.height(Spacing.xxl))
+    Spacer(Modifier.height(Spacing.xl))
     FeatureCard(
         icon = Icons.Outlined.Lock,
         title = stringResource(R.string.onboarding_privacy_title),
@@ -214,7 +214,7 @@ private fun CategoriesStep(
         body = stringResource(R.string.health_disclaimer_body),
     )
 
-    Spacer(Modifier.height(Spacing.xxl))
+    Spacer(Modifier.height(Spacing.xl))
     Text(
         text = stringResource(R.string.onboarding_step_categories_title),
         style = MaterialTheme.typography.titleLarge,
@@ -280,7 +280,7 @@ private fun MindfulnessStep(
         title = stringResource(R.string.onboarding_step_mindfulness_title),
         body = stringResource(R.string.onboarding_step_mindfulness_body),
     )
-    Spacer(Modifier.height(Spacing.xxl))
+    Spacer(Modifier.height(Spacing.xl))
     OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -325,7 +325,7 @@ private fun CycleStep(
     )
     val row = state.cycleRow
     if (row != null) {
-        Spacer(Modifier.height(Spacing.xxl))
+        Spacer(Modifier.height(Spacing.xl))
         PermissionCategoryRow(row = row, onRequest = onRequest)
     }
 }
@@ -345,7 +345,7 @@ private fun AdditionalAccessStep(
     )
     val row = state.additionalAccessRow
     if (row != null) {
-        Spacer(Modifier.height(Spacing.xxl))
+        Spacer(Modifier.height(Spacing.xl))
         PermissionCategoryRow(row = row, onRequest = onRequest)
     }
     if (state.routesOutstanding) {
@@ -406,7 +406,7 @@ internal fun OnboardingHeader(
                 .height(104.dp),
             contentScale = ContentScale.Fit,
         )
-        Spacer(Modifier.height(Spacing.xxl))
+        Spacer(Modifier.height(Spacing.xl))
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineMedium,
@@ -434,7 +434,7 @@ private fun FeatureCard(icon: ImageVector, title: String, body: String) {
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(Spacing.xxl),
+                modifier = Modifier.size(Spacing.xl),
             )
             Column {
                 Text(text = title, style = MaterialTheme.typography.titleSmall)
@@ -563,11 +563,11 @@ internal fun UnavailableContent(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xxl),
+            .padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         OnboardingHeader(state = state, onSelectLanguage = onSelectLanguage)
-        Spacer(Modifier.height(Spacing.xxxl))
+        Spacer(Modifier.height(Spacing.xxl))
         when (state.availability) {
             HealthConnectAvailability.NEEDS_PROVIDER_UPDATE -> {
                 OpenVitalsCard(

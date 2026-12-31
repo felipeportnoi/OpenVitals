@@ -4846,6 +4846,7 @@
     <string name="trend_vs_previous">%1$s%% vs. the period before</string>
     <string name="trend_no_previous">No period before to compare</string>
     <string name="trend_typical_band">Typical range: %1$s to %2$s</string>
+    <string name="chart_your_normal">your normal</string>
     <string name="trend_average_line">Dashed line: average of the period</string>
     <string name="trend_breakdown">How the days went</string>
     <string name="trend_slice_green">Green (67%+)</string>
@@ -4926,7 +4927,9 @@
     <string name="visual_theme_title">Appearance</string>
     <string name="visual_theme_current">Current theme: %1$s</string>
     <string name="visual_theme_standard">Standard</string>
-    <string name="visual_theme_standard_body">The original Be Healthy look: night blue with bold numbers.</string>
+    <string name="visual_theme_standard_body">Petrol tones, Barlow letters and your normal range in the charts.</string>
+    <string name="visual_theme_classic">Classic</string>
+    <string name="visual_theme_classic_body">The original Be Healthy look: night blue with bold numbers.</string>
     <string name="visual_theme_oled">OLED</string>
     <string name="visual_theme_oled_body">Pure black and the most contrast; saves battery on an OLED screen.</string>
     <string name="visual_theme_night">Night</string>

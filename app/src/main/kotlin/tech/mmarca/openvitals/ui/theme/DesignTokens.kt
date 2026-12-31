@@ -3,17 +3,16 @@ package tech.mmarca.openvitals.ui.theme
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Layout tokens. Plain constants: a dp is a dp in every theme. Colour stays on the ColorScheme. */
+// Layout tokens. Plain constants: a dp is a dp in every theme. Colour stays on the ColorScheme.
+
+/** The only distances between things: DESIGN.md, "Espaço e forma". */
 object Spacing {
     val xs: Dp = 4.dp
     val sm: Dp = 8.dp
     val md: Dp = 12.dp
     val lg: Dp = 16.dp
-    val xl: Dp = 20.dp
-    val xxl: Dp = 24.dp
-    val xxxl: Dp = 32.dp
-    val huge: Dp = 40.dp
-    val giant: Dp = 48.dp
+    val xl: Dp = 24.dp
+    val xxl: Dp = 32.dp
 }
 
 /**
@@ -85,11 +84,14 @@ object LayoutMetrics {
     val minTouchTarget: Dp = 48.dp
 }
 
-/** Icons that sit in a line of text or at a row's end, smaller than Material's 24dp. */
+/** Icon sizes beside Material's 24dp. */
 object IconSizes {
     val tiny: Dp = 14.dp
     val small: Dp = 18.dp
     val medium: Dp = 22.dp
+
+    /** Above the words of an empty screen or a step. */
+    val large: Dp = 40.dp
 }
 
 /** Line widths drawn by hand on a canvas. */

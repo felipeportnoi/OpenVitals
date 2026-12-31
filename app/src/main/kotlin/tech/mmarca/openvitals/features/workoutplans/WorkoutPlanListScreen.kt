@@ -218,7 +218,7 @@ private fun WorkoutPlanListContent(
         }
         if (state.items.isEmpty()) {
             item(key = "empty") {
-                Column(modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xxl)) {
+                Column(modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xl)) {
                     Text(
                         text = stringResource(R.string.workout_plans_empty_title),
                         style = MaterialTheme.typography.titleMedium,

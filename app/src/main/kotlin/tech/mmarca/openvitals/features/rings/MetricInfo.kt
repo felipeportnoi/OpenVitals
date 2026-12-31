@@ -80,8 +80,8 @@ internal fun MetricInfoSheet(info: MetricInfo, onDismiss: () -> Unit) {
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = Spacing.xxl)
-                .padding(bottom = Spacing.xxl),
+                .padding(horizontal = Spacing.xl)
+                .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Text(text = stringResource(info.title), style = MaterialTheme.typography.titleLarge)

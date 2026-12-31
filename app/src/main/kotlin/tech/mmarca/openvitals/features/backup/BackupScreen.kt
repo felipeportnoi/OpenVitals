@@ -176,7 +176,7 @@ private fun BackupWorkingStep(state: BackupUiState, onCancel: () -> Unit) {
     LinearProgressIndicator(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Spacing.xxl),
+            .padding(Spacing.xl),
     )
     DeviceSyncStatRow(stringResource(R.string.backup_records_label), state.processed)
     DeviceSyncCancelButton(onCancel)

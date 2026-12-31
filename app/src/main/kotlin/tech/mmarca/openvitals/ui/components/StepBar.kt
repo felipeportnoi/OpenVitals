@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import tech.mmarca.openvitals.ui.theme.IconSizes
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /**
@@ -74,7 +75,7 @@ fun StepHero(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(Spacing.huge),
+            modifier = Modifier.size(IconSizes.large),
         )
         Text(
             text = title,
@@ -108,7 +109,7 @@ fun InstructionSteps(
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.size(Spacing.xxl),
+                    modifier = Modifier.size(Spacing.xl),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(

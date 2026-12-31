@@ -237,7 +237,7 @@ internal fun DeviceSyncScanStep(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(Spacing.xxl),
+                        .padding(Spacing.xl),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

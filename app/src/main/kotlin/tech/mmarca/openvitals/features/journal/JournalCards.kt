@@ -23,13 +23,11 @@ import tech.mmarca.openvitals.domain.daily.JournalSource
 import tech.mmarca.openvitals.domain.daily.NightScreenMinutes
 import tech.mmarca.openvitals.ui.components.InlineGrantPrompt
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** Differences smaller than this, in recovery points, read as no clear effect. */
 private const val NoticeablePoints = 3
-
-private val BetterColor = Color(0xFF16C784)
-private val WorseColor = Color(0xFFE5484D)
 
 internal fun JournalFactor.labelRes(): Int = when (this) {
     JournalFactor.WORKOUT -> R.string.journal_factor_workout
@@ -149,8 +147,8 @@ private fun JournalImpactRow(impact: JournalImpact) {
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = when {
-                        difference >= NoticeablePoints -> BetterColor
-                        difference <= -NoticeablePoints -> WorseColor
+                        difference >= NoticeablePoints -> BrandColors.Good
+                        difference <= -NoticeablePoints -> BrandColors.Low
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
                 )

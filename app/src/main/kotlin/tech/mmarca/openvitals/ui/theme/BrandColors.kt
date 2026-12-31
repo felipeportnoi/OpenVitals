@@ -14,12 +14,15 @@ object BrandColors {
     val Strain = Color(0xFF1E9BF0)
 
     /** Recovery's three bands; green is also "in range" and "better than usual". */
-    val Good = Color(0xFF2BD47D)
-    val Medium = Color(0xFFF2C230)
-    val Low = Color(0xFFF05252)
+    val Good = Color(0xFF6FCF97)
+    val Medium = Color(0xFFF2C14E)
+    val Low = Color(0xFFF58A80)
 
     /** Worse than usual, or a figure to improve. */
-    val Attention = Color(0xFFF28A3D)
+    val Attention = Medium
+
+    /** The user's usual range, wherever one is drawn; also what a chart's other days fade to. */
+    val Normal = Color(0xFF6B8A90)
 
     val DeepSleep = Color(0xFF9B6BFF)
     val RemSleep = Color(0xFFE879F9)

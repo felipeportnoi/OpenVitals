@@ -158,10 +158,12 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - a aba Saúde também leva às telas de Sono, Recuperação, Esforço e estresse e às antigas abas de área (que ainda têm a comparação de 5 níveis);
    - conquistas e configurações saíram da barra de cima e foram para a aba Mais;
    - a tela antiga de alimentos só abre pelo widget.
-4. **Feito: os 6 temas** na aba Mais e em Configurações → Exibição, com as fontes dentro do app. Escolher um tema volta para o modo escuro e para a cor do próprio tema; a paleta de cores e os modos claro e AMOLED podem ser escolhidos depois, por cima.
+4. **Feito: os temas** (7 desde o visual novo, item 8) na aba Mais e em Configurações → Exibição, com as fontes dentro do app. Escolher um tema volta para o modo escuro e para a cor do próprio tema; a paleta de cores e os modos claro e AMOLED podem ser escolhidos depois, por cima.
 5. **Feito: "Dados do Zepp de HH:MM · atualizar"** no topo da aba Início, com o horário do último registro do Zepp na cópia local. Sem registros do Zepp, mostra o do último app que gravou ("Dados de HH:MM"). Tocar busca dados novos no Health Connect; o que o Zepp ainda não gravou lá não aparece.
 
 6. **Feito: Configurações → Exportar dados** (`features/dataexport/`): 7, 14 ou 30 dias, em .md ou .txt, com o resumo do período e depois dia a dia. Dia sem dado sai "sem dado", nunca zero. Ciclo, medicamentos e registros médicos não entram.
 7. **Feito: "atualizar" mais rápido.** A tela lê o dia assim que as mudanças do Health Connect entram na cópia local; a manutenção da cópia (conferência diária, rotas, registros médicos, batimentos por minuto) continua por trás. No primeiro pedido do dia, em teste, são 9 leituras até a notícia em vez de 29. Se a manutenção de um pedido anterior ainda está rodando, o novo espera ela terminar.
+
+8. **Feito: visual novo, etapa 1** (`DESIGN.md` na raiz): paleta petróleo como tema "Padrão", Barlow e Barlow Semi Condensed em cinco tamanhos, espaços de 4 a 32dp, e nos gráficos a faixa "seu normal", só o último dia em destaque, no máximo três marcas e um buraco nos dias sem dado. O "Padrão" antigo virou "Clássico"; quem tinha "Padrão" recebe o novo. As cores de status (bom, atenção, ruim) e os gráficos mudam em todos os temas. **Falta a etapa 2:** a tela Início, depois que as notas novas estiverem prontas; os três anéis ficam até lá.
 
 Pergunte ao usuário por qual parte começar, se ele não disser.

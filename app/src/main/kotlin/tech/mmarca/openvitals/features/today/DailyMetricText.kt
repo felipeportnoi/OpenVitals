@@ -113,7 +113,7 @@ internal val StressLevel.color: Color
     get() = when (this) {
         StressLevel.LOW -> BrandColors.Sleep
         StressLevel.MEDIUM -> BrandColors.Medium
-        StressLevel.HIGH -> BrandColors.Attention
+        StressLevel.HIGH -> BrandColors.Low
     }
 
 internal fun formatStrain(strain: Double): String = String.format(Locale.getDefault(), "%.1f", strain)

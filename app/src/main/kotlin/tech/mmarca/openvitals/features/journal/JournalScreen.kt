@@ -136,7 +136,7 @@ private fun JournalContent(
                     text = stringResource(R.string.journal_disclaimer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.sm),
+                    modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.sm),
                 )
             }
         }

@@ -14,7 +14,7 @@ val Teal40 = OpenVitalsGreen
 
 /**
  * Metric accent colours from the design system, contrast-audited: every
- * one clears WCAG 3:1 against both surfaces, worst case 3.09. Never
+ * one clears WCAG 3:1 against both surfaces, worst case 3.04. Never
  * brighten one without re-measuring. Data only, never interactive chrome.
  */
 val StepsColor = Color(0xFF3F9A63)

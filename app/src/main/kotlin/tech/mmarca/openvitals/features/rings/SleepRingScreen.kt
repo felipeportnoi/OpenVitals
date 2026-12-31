@@ -236,7 +236,7 @@ internal val MarkLevel.color: Color
     get() = when (this) {
         MarkLevel.IDEAL -> BrandColors.Good
         MarkLevel.FAIR -> BrandColors.Sleep
-        MarkLevel.POOR -> BrandColors.Attention
+        MarkLevel.POOR -> BrandColors.Low
     }
 
 internal val MarkLevel.labelRes: Int

@@ -30,6 +30,7 @@ The fonts under `app/src/main/res/font`, bundled because the app has no internet
 - `soft_text.ttf`: from Nunito, Copyright 2014 The Nunito Project Authors. https://github.com/googlefonts/nunito
 - `soft_numbers.ttf`: from Quicksand, Copyright 2011 The Quicksand Project Authors, with Reserved Font Name "Quicksand". https://github.com/andrew-paglinawan/QuicksandFamily
 - `sport_text_*.ttf` and `sport_numbers_*.ttf`: from Barlow and Barlow Condensed, Copyright 2017 The Barlow Project Authors. https://github.com/jpt/barlow
+- `standard_text_medium.ttf` and `standard_numbers.ttf`: from Barlow and Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors. https://github.com/jpt/barlow
 - `editorial_text.ttf`: from Source Sans 3, Copyright 2010-2020 Adobe, with Reserved Font Name "Source". https://github.com/adobe-fonts/source-sans
 - `editorial_numbers.ttf`: from Fraunces, Copyright 2018 The Fraunces Project Authors. https://github.com/undercasetype/Fraunces
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import tech.mmarca.openvitals.ui.theme.IconSizes
 import tech.mmarca.openvitals.ui.theme.Spacing
 
 /** A screen or section with nothing to show: a glyph and one or two short lines. Not for charts, which have `ChartEmptyState`. */
@@ -26,7 +27,7 @@ fun EmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.xxl, vertical = Spacing.xxxl),
+            .padding(horizontal = Spacing.xl, vertical = Spacing.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
@@ -35,7 +36,7 @@ fun EmptyState(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Spacing.giant),
+                modifier = Modifier.size(IconSizes.large),
             )
         }
         Text(text = message, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)

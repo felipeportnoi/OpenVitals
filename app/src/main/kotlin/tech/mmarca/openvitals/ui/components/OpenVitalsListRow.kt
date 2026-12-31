@@ -37,7 +37,7 @@ fun OpenVitalsListRow(
     OpenVitalsCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(Spacing.xxl))
+                Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(Spacing.xl))
             }
             Column(
                 modifier = Modifier

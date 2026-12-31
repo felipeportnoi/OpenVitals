@@ -157,7 +157,7 @@ private fun SplitRow(
             text = split.index.toString(),
             style = MaterialTheme.typography.labelLarge,
             color = mutedColor,
-            modifier = Modifier.width(Spacing.xxl),
+            modifier = Modifier.width(Spacing.xl),
         )
         Column(modifier = Modifier.width(Dp112)) {
             Text(

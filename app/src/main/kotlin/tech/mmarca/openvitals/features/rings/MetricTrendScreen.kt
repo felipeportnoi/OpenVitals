@@ -59,6 +59,7 @@ import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.asText
+import tech.mmarca.openvitals.ui.theme.figureText
 import tech.mmarca.openvitals.ui.theme.numberStyle
 
 private val ChartHeight = 210.dp
@@ -113,7 +114,7 @@ internal fun LazyListScope.metricTrendItems(
         }
         trend != null -> item(key = "empty") { InsightBox(stringResource(R.string.trend_empty), Gutter) }
         state.error != null -> item(key = "error") { ErrorMessage(state.error.resolve() ?: stringResource(R.string.unknown_error)) }
-        else -> item(key = "loading") { FullScreenLoading(Modifier.padding(vertical = Spacing.giant)) }
+        else -> item(key = "loading") { FullScreenLoading(Modifier.padding(vertical = Spacing.xxl)) }
     }
     item(key = "what") { WhatCard(state.metric.info) }
     item(key = "all") { AllDataButton(onOpenAllData) }
@@ -144,7 +145,7 @@ private fun TrendHead(metric: DailyMetric, trend: MetricTrend?, unitFormatter: U
     Column(modifier = Gutter.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         CardLabel(stringResource(R.string.trend_average) + " · " + stringResource(metric.labelRes))
         Text(
-            text = trend?.average?.let { metric.format(it, unitFormatter) } ?: stringResource(R.string.today_value_missing),
+            text = figureText(trend?.average?.let { metric.format(it, unitFormatter) } ?: stringResource(R.string.today_value_missing)),
             style = numberStyle(44.sp),
         )
         val change = trend?.changePercent
@@ -290,7 +291,7 @@ private fun TrendSlice.color(metric: DailyMetric): Color {
         TrendSlice.IDEAL, TrendSlice.GREEN -> BrandColors.Good
         TrendSlice.FAIR, TrendSlice.INSIDE -> BrandColors.Sleep
         TrendSlice.YELLOW -> BrandColors.Medium
-        TrendSlice.POOR -> BrandColors.Attention
+        TrendSlice.POOR -> BrandColors.Low
         TrendSlice.RED -> BrandColors.Low
         TrendSlice.ABOVE -> side(metric.betterWhen == BetterWhen.HIGHER)
         TrendSlice.BELOW -> side(metric.betterWhen == BetterWhen.LOWER)

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -76,6 +77,7 @@ internal fun VisualThemePicker(
                                 .fillMaxHeight(),
                         )
                     }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -154,6 +156,7 @@ private fun ThemeCard(theme: AppVisualTheme, isSelected: Boolean, onSelect: () -
 internal val AppVisualTheme.nameRes: Int
     get() = when (this) {
         AppVisualTheme.STANDARD -> R.string.visual_theme_standard
+        AppVisualTheme.CLASSIC -> R.string.visual_theme_classic
         AppVisualTheme.OLED -> R.string.visual_theme_oled
         AppVisualTheme.NIGHT -> R.string.visual_theme_night
         AppVisualTheme.SOFT -> R.string.visual_theme_soft
@@ -165,6 +168,7 @@ internal val AppVisualTheme.nameRes: Int
 private val AppVisualTheme.descriptionRes: Int
     get() = when (this) {
         AppVisualTheme.STANDARD -> R.string.visual_theme_standard_body
+        AppVisualTheme.CLASSIC -> R.string.visual_theme_classic_body
         AppVisualTheme.OLED -> R.string.visual_theme_oled_body
         AppVisualTheme.NIGHT -> R.string.visual_theme_night_body
         AppVisualTheme.SOFT -> R.string.visual_theme_soft_body

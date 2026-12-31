@@ -108,7 +108,7 @@ internal fun AppLockedScreen(onUnlock: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(Spacing.xxl),
+                .padding(Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

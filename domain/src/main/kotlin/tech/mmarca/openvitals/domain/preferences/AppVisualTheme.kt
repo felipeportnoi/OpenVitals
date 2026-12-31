@@ -5,7 +5,11 @@ package tech.mmarca.openvitals.domain.preferences
  * changes only the accent of the one chosen here, and [AppThemeMode.LIGHT] takes only its fonts.
  */
 enum class AppVisualTheme {
+    /** The look of DESIGN.md. */
     STANDARD,
+
+    /** What [STANDARD] was before: whoever kept the default gets the new one. */
+    CLASSIC,
     OLED,
     NIGHT,
     SOFT,

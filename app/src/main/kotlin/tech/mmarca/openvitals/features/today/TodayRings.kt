@@ -33,6 +33,7 @@ import tech.mmarca.openvitals.ui.theme.IconSizes
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.color
 import tech.mmarca.openvitals.ui.theme.microLabelStyle
+import tech.mmarca.openvitals.ui.theme.figureText
 import tech.mmarca.openvitals.ui.theme.numberStyle
 import tech.mmarca.openvitals.ui.theme.uppercaseLabel
 
@@ -86,7 +87,7 @@ internal fun TodayRingsRow(display: TodayDisplay, navigation: TodayNavigation, m
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 RingGauge(fraction = ring.fraction, color = ring.color, modifier = Modifier.fillMaxWidth()) {
-                    Text(text = ring.value, style = numberStyle(24.sp), modifier = Modifier.clearAndSetSemantics {})
+                    Text(text = figureText(ring.value), style = numberStyle(24.sp), modifier = Modifier.clearAndSetSemantics {})
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics {}) {
                     Text(text = ring.label.uppercaseLabel(), style = microLabelStyle(10.sp), maxLines = 1)

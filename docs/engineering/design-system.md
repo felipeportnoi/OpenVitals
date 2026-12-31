@@ -43,24 +43,25 @@ pinned by test so a later "align with Material" sweep has to argue with them:
 - **Heavier headline and title weights** (headlineLarge Bold vs M3's Normal,
   titleLarge SemiBold vs Normal). The brand is numbers-first with big bold
   numerals.
-- **Cards are 16dp round** (`Radii.md`), against 12dp for an input (`Radii.sm`).
-  This fork's cards follow its prototype (`docs/design/prototype`).
+- **Cards are 16dp round** (`Radii.md`), and fields 8dp (`Radii.xs`) in the
+  default look.
 
 ## The ring screens' look
 
-The fork is dark by default. `ui/theme/VisualThemes.kt` holds the dark palette
-(`StandardPalette`) and `ui/theme/Fonts.kt` its bundled fonts: Inter for text,
-Space Grotesk for figures. Three helpers carry the look, so no screen repeats it:
-`numberStyle(size)` for a figure, `microLabelStyle()` with `uppercaseLabel()` for a
-small spaced title, and `BrandColors` for the data colours (sleep, strain, the
-three recovery bands, stages, zones), which mean the same under every theme. A
+The fork is dark by default, and its interface rules are [DESIGN.md](../../DESIGN.md).
+`ui/theme/VisualThemes.kt` holds the dark palette (`StandardPalette`) and
+`ui/theme/Fonts.kt` its bundled fonts: Barlow for text, Barlow Semi Condensed for
+figures. Four helpers carry the look, so no screen repeats it: `numberStyle(size)`
+for a figure, `figureText()` for the small unit beside it, `microLabelStyle()` with
+`uppercaseLabel()` for a small title, and `BrandColors` for the data colours (sleep, strain, the
+three recovery bands, the normal range, stages, zones), which mean the same under every theme. A
 data colour used as text goes through `asText()`, which darkens it on a light page.
 
 ## The metric accents are an accessibility floor, not a palette
 
 The seventeen accents are drawn as chart strokes, icons and small indicators, so
 WCAG 1.4.11's **3:1 for graphical objects** binds — against *both* static
-surfaces, light `#FCFCFF` and dark `#151B23` (a card). Dynamic colour re-tints the chrome
+surfaces, light `#FCFCFF` and dark `#17272B` (a card). Dynamic colour re-tints the chrome
 but leaves the accents fixed, so the static surfaces stay the constraint; AMOLED
 only ever increases contrast.
 
@@ -74,7 +75,7 @@ accent role to 4.5:1.
 
 This app shipped the stock Material-500 swatches until 2026-08-04. Measured
 against its own surfaces, **eight of sixteen fell below 3:1**, floors/amber
-worst at **1.59:1**. The audited palette clears 3:1 on both, worst case 3.09 —
+worst at **1.59:1**. The audited palette clears 3:1 on both, worst case 3.04 —
 which is very little headroom.
 
 **Never brighten an accent without re-measuring against both surfaces.** Making

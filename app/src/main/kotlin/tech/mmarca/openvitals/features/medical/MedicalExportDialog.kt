@@ -60,7 +60,7 @@ internal fun MedicalExportDialog(viewModel: MedicalExportViewModel) {
         MedicalExportUiState.Building -> ExportAlert(
             text = {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg), verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(Spacing.xxl))
+                    CircularProgressIndicator(modifier = Modifier.size(Spacing.xl))
                     Text(stringResource(R.string.medical_export_building))
                 }
             },

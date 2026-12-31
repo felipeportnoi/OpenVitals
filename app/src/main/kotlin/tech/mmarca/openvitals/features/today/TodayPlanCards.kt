@@ -262,7 +262,7 @@ private fun StressRow(stress: StressDay, date: LocalDate, unitFormatter: UnitFor
         DayLineChart(
             points = points,
             color = BrandColors.Sleep,
-            gridlines = listOf(0f, 1f / 3f, 2f / 3f, 1f),
+            gridlines = listOf(0f, 1f / 3f, 2f / 3f),
             gridColor = MaterialTheme.colorScheme.outlineVariant,
             description = stringResource(R.string.monitor_stress_line),
             modifier = Modifier
@@ -297,7 +297,7 @@ internal fun PanelMetricsSheet(
         Text(
             text = stringResource(R.string.today_panel_customize_body),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.sm),
+            modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.sm),
         )
         LazyColumn(modifier = Modifier.navigationBarsPadding()) {
             items(DailyMetric.entries) { metric ->
@@ -308,7 +308,7 @@ internal fun PanelMetricsSheet(
                         .toggleable(value = isSelected, role = Role.Checkbox) { checked ->
                             onChange(if (checked) selected + metric else selected - metric)
                         }
-                        .padding(horizontal = Spacing.xxl, vertical = Spacing.md),
+                        .padding(horizontal = Spacing.xl, vertical = Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(

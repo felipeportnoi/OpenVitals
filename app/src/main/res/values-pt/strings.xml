@@ -4827,6 +4827,7 @@
     <string name="trend_vs_previous">%1$s%% vs. período anterior</string>
     <string name="trend_no_previous">Sem período anterior para comparar</string>
     <string name="trend_typical_band">Faixa típica: %1$s a %2$s</string>
+    <string name="chart_your_normal">seu normal</string>
     <string name="trend_average_line">Linha tracejada: média do período</string>
     <string name="trend_breakdown">Como foram os dias</string>
     <string name="trend_slice_green">Verde (67%+)</string>
@@ -4908,7 +4909,9 @@
     <string name="visual_theme_title">Aparência</string>
     <string name="visual_theme_current">Tema atual: %1$s</string>
     <string name="visual_theme_standard">Padrão</string>
-    <string name="visual_theme_standard_body">O visual original do Be Healthy: azul-noite com números marcantes.</string>
+    <string name="visual_theme_standard_body">Tons de petróleo, letras Barlow e a faixa do seu normal nos gráficos.</string>
+    <string name="visual_theme_classic">Clássico</string>
+    <string name="visual_theme_classic_body">O visual original do Be Healthy: azul-noite com números marcantes.</string>
     <string name="visual_theme_oled">OLED</string>
     <string name="visual_theme_oled_body">Preto absoluto e contraste máximo, ideal para economizar bateria na tela OLED.</string>
     <string name="visual_theme_night">Noturno</string>

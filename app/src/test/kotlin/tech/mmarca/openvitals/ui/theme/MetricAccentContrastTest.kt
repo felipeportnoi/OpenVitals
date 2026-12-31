@@ -8,7 +8,7 @@ import org.junit.Test
 /**
  * Every metric accent clears WCAG 1.4.11's 3:1 floor against both static surfaces.
  * This measures rather than pins hex values, because brightening is the regression.
- * The stock Material-500 swatches failed on eight of seventeen; the worst case now is 3.09.
+ * The stock Material-500 swatches failed on eight of seventeen; the worst case now is 3.04.
  */
 class MetricAccentContrastTest {
 
@@ -35,7 +35,7 @@ class MetricAccentContrastTest {
 
     @Test
     fun `the palette keeps the headroom the audit left it`() {
-        // The worst case is 3.09:1. A drop takes the last of the margin; a big climb wants re-auditing.
+        // The worst case is 3.04:1. A drop takes the last of the margin; a big climb wants re-auditing.
         val worst = MetricAccents.minOf { (_, color) ->
             minOf(contrastRatio(color, LightSurface), contrastRatio(color, DarkSurface))
         }

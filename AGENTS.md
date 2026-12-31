@@ -19,6 +19,7 @@ The goal is:
 
 Use these docs together:
 
+- [DESIGN.md](DESIGN.md): colours, type, spacing, charts and states of the interface, in Portuguese. Leia DESIGN.md antes de mexer em qualquer tela.
 - [docs/README.md](docs/README.md): doc index
 - [docs/engineering/architecture.md](docs/engineering/architecture.md): target architecture, package map, and the app-wide cross-cutting rules
 - [docs/engineering/feature-playbook.md](docs/engineering/feature-playbook.md): step-by-step guide for adding a feature, a settings section, or a Room entity

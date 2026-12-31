@@ -171,7 +171,7 @@ internal fun TodayContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = ContentMaxWidth),
-            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.xxl),
+            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item(key = "day") { dayNavigator(gutter.padding(vertical = Spacing.sm)) }
@@ -189,7 +189,7 @@ internal fun TodayContent(
                     text = stringResource(R.string.today_disclaimer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.sm),
+                    modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.sm),
                 )
             }
         }
