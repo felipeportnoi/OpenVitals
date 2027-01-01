@@ -10,6 +10,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import tech.mmarca.openvitals.sensors.strap.StrapException
+import tech.mmarca.openvitals.sensors.strap.StrapFailure
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveHeartRateTest {
@@ -43,5 +45,38 @@ class LiveHeartRateTest {
         collecting.cancel()
         testScheduler.runCurrent()
         assertThat(open).isEqualTo(0)
+    }
+
+    @Test
+    fun `while Zepp has the strap its broadcast stands in, and its silence has the strap asked again`() = runTest {
+        var tries = 0
+        val strap = flow<Long?> {
+            if (++tries == 1) throw StrapException(StrapFailure.NOT_FOUND)
+            emit(80)
+            awaitCancellation()
+        }
+        val broadcast = MutableStateFlow<Long?>(70)
+        val seen = mutableListOf<Long?>()
+        val collecting = launch { strapFirst(strap, broadcast).toList(seen) }
+        testScheduler.advanceTimeBy(600_000)
+        assertThat(tries).isEqualTo(1)
+
+        broadcast.value = null
+        testScheduler.advanceTimeBy(15_001)
+        assertThat(seen).containsExactly(null, 70L, null, 80L).inOrder()
+        collecting.cancel()
+    }
+
+    @Test
+    fun `a refused key is not tried again`() = runTest {
+        var tries = 0
+        val strap = flow<Long?> {
+            tries++
+            throw StrapException(StrapFailure.WRONG_KEY)
+        }
+        val collecting = launch { strapFirst(strap, MutableStateFlow(null)).collect {} }
+        testScheduler.advanceTimeBy(600_000)
+        assertThat(tries).isEqualTo(1)
+        collecting.cancel()
     }
 }

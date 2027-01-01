@@ -5054,6 +5054,7 @@
     <string name="strap_zepp_one_link">The band talks to one app at a time. Force stop Zepp before a read, in the phone\'s settings.</string>
     <string name="strap_zepp_keep">Do not unpair the band in Zepp: that erases the key.</string>
     <string name="strap_zepp_twice">Nothing counts twice: where Zepp already wrote the same data, Zepp\'s stays.</string>
+    <string name="strap_live">With the home screen open, the app asks the band for your live heart rate, and ends it when you leave. Zepp has to be stopped, but its heart rate broadcast is not needed. The band uses more battery while it lasts.</string>
     <string name="strap_missing">Calories are not read directly yet. Skin temperature needs three earlier nights, which say what is usual for you. If stress or temperature stay empty, check in Zepp that the band measures them.</string>
     <string name="today_data_strap">Band data from %1$s · update</string>
     <string name="today_strap_battery_low">Band battery at %1$d%%: charge it before you sleep</string>

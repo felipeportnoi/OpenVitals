@@ -87,4 +87,4 @@ The recovery weights and the strength training load were fitted on several publi
 
 ## Helio Strap protocol
 
-`domain/src/main/kotlin/org/openstrap/protocol` and its tests are from the Unstrap project, https://github.com/sayed0am/unstrap, commit 928bffcd1bdb, used under the MIT License. The licence text ships in the APK at `app/src/main/assets/licenses/MIT_unstrap.txt`. Changes made: only the code that connects and reads history is kept; firmware, alarms, settings and every other command that changes the strap are left out.
+`domain/src/main/kotlin/org/openstrap/protocol` and its tests are from the Unstrap project, https://github.com/sayed0am/unstrap, commit 928bffcd1bdb, used under the MIT License. The licence text ships in the APK at `app/src/main/assets/licenses/MIT_unstrap.txt`. Changes made: only the code that connects, reads history and streams the live heart rate is kept; firmware, alarms, settings and every other command that changes the strap are left out.

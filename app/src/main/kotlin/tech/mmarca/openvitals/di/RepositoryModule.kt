@@ -163,6 +163,9 @@ abstract class RepositoryModule {
     abstract fun bindLiveHeartRate(impl: tech.mmarca.openvitals.sensors.ble.LiveHeartRate): tech.mmarca.openvitals.sensors.ble.LiveHeartRateSource
 
     @Binds
+    abstract fun bindStrapLiveSource(impl: tech.mmarca.openvitals.sensors.strap.StrapConnection): tech.mmarca.openvitals.sensors.strap.StrapLiveSource
+
+    @Binds
     abstract fun bindStrapSource(impl: tech.mmarca.openvitals.sensors.strap.StrapConnection): tech.mmarca.openvitals.sensors.strap.StrapSource
 
     @Binds

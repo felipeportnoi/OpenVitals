@@ -107,7 +107,7 @@ internal fun StrapSettingsContent(
         item {
             StrapCard {
                 Text(stringResource(R.string.strap_zepp_title), style = MaterialTheme.typography.titleSmall)
-                listOf(R.string.strap_zepp_one_link, R.string.strap_zepp_keep, R.string.strap_zepp_twice, R.string.strap_missing)
+                listOf(R.string.strap_zepp_one_link, R.string.strap_zepp_keep, R.string.strap_zepp_twice, R.string.strap_live, R.string.strap_missing)
                     .forEach { SmallText(it) }
             }
         }

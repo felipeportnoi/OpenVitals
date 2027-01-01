@@ -85,6 +85,26 @@ data class ChannelVersion(val version: Int, val encryptEnable: Boolean?) {
     }
 }
 
+/** Real-time heart rate (§5.6): asks for it, keeps it coming and ends it. None of these changes a setting. */
+object LiveHeartRate {
+    // Endpoint 0x001D, [Endpoints.OPEN_APP].
+    val OPEN: ByteArray = bytesOf(0x04, 0x01)
+    val KEEP_ALIVE: ByteArray = bytesOf(0x04, 0x02)
+    val CLOSE: ByteArray = bytesOf(0x04, 0x00)
+    const val OPEN_REPLY = 0x05
+
+    // Endpoint 0x0048, [Endpoints.HEART_RATE].
+    val SUBSCRIBE: ByteArray = bytesOf(0x03, 0x01)
+    val UNSUBSCRIBE: ByteArray = bytesOf(0x03, 0x00)
+    const val SUBSCRIBE_REPLY = 0x04
+
+    const val KEEP_ALIVE_MS = 10_000L
+
+    /** Channel push on 0x0048: `05 hr(u16)`. */
+    fun parsePush(payload: ByteArray): Int? =
+        if (payload.size >= 3 && payload.u8(0) == 0x05) (payload.u8(1) or (payload.u8(2) shl 8)).takeIf { it in 1..250 } else null
+}
+
 /** BatteryInfo (§5.1). Only the fields the UI needs. */
 data class BatteryInfo(val level: Int, val charging: Boolean?) {
     companion object {

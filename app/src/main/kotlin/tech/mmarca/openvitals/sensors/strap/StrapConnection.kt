@@ -3,6 +3,7 @@ package tech.mmarca.openvitals.sensors.strap
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
@@ -14,14 +15,18 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -41,6 +46,8 @@ import org.openstrap.protocol.u16
 import org.openstrap.protocol.u8
 import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.domain.strap.StrapHistoryReader
+import tech.mmarca.openvitals.domain.strap.StrapLiveHeartRate
+import tech.mmarca.openvitals.domain.strap.StrapMessages
 import tech.mmarca.openvitals.domain.strap.StrapReadings
 import tech.mmarca.openvitals.sensors.ble.hasBluetoothConnectPermission
 import tech.mmarca.openvitals.sensors.ble.hasBluetoothScanPermission
@@ -63,19 +70,38 @@ interface StrapSource {
     suspend fun read(key: ByteArray, since: (HistoryDataType) -> Long, onStep: (StrapStep) -> Unit): StrapReadings
 }
 
+/** The heart rate straight from the strap, for as long as it is collected. Fails with [StrapException] alone. */
+fun interface StrapLiveSource {
+    fun bpm(key: ByteArray): Flow<Long?>
+}
+
 /**
  * One connection to the Helio Strap: found by its name, opened with its key, asked for its history and
  * closed. No command here changes the strap. Nothing is logged: the packets hold the user's health and
  * what the key is proved with.
  */
-class StrapConnection @Inject constructor(@param:ApplicationContext private val context: Context) : StrapSource {
+class StrapConnection @Inject constructor(@param:ApplicationContext private val context: Context) : StrapSource, StrapLiveSource {
 
     override suspend fun read(key: ByteArray, since: (HistoryDataType) -> Long, onStep: (StrapStep) -> Unit): StrapReadings {
         onStep(StrapStep.Searching)
         val gatt = StrapGatt(context, find())
-        try {
+        return gatt.closing {
             onStep(StrapStep.Connecting)
-            return gatt.readHistory(key, since, onStep)
+            readHistory(key, since, onStep)
+        }
+    }
+
+    override fun bpm(key: ByteArray): Flow<Long?> = channelFlow {
+        StrapGatt(context, find(sharing = false)).closing { streamHeartRate(key) { send(it?.toLong()) } }
+    }.catch {
+        // An answer nobody foresaw must not take the home screen down.
+        throw it as? StrapException ?: StrapException(StrapFailure.LINK_LOST)
+    }.flowOn(Dispatchers.Default) // Proving the key is arithmetic the main thread must not wait for.
+
+    /** [use], with the connection let go of after it and every failure of the link told as a [StrapException]. */
+    private suspend fun <T> StrapGatt.closing(use: suspend StrapGatt.() -> T): T {
+        try {
+            return use()
         } catch (_: AuthException) {
             throw StrapException(StrapFailure.WRONG_KEY)
         } catch (_: GattUnusableException) {
@@ -87,7 +113,29 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
         } catch (_: ProtocolTimeoutException) {
             throw StrapException(StrapFailure.LINK_LOST)
         } finally {
-            gatt.close()
+            close()
+        }
+    }
+
+    private suspend fun StrapGatt.streamHeartRate(key: ByteArray, onBpm: suspend (Int?) -> Unit) = coroutineScope {
+        connect()
+        val link = GattStrapLink(this@streamHeartRate)
+        enableNotifications(MainService, ChannelControl)
+        enableNotifications(MainService, ChannelData)
+        val session = ChannelSession(link)
+        session.start(this)
+        try {
+            session.handshake(key)
+            if (!session.services.has(Endpoints.HEART_RATE)) throw ProtocolException("No heart rate endpoint")
+            link.payloadMtu = session.payloadSize() ?: link.payloadMtu
+            launch {
+                connected.first { !it }
+                throw GattException("Link lost")
+            }
+            StrapLiveHeartRate(SessionMessages(session)).stream(onBpm)
+        } finally {
+            session.stop()
+            coroutineContext.cancelChildren()
         }
     }
 
@@ -165,16 +213,22 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
         }
     }
 
-    /** The first strap that answers a scan, else one the phone is paired with. */
+    /**
+     * The first strap that answers a scan, else one the phone is paired with. Without [sharing], not one another
+     * app is connected to: a link is the phone's, and a second handshake over it would cut Zepp's short.
+     */
     @SuppressLint("MissingPermission")
-    private suspend fun find(): BluetoothDevice {
+    private suspend fun find(sharing: Boolean = true): BluetoothDevice {
         if (!hasBluetoothConnectPermission(context) || !hasBluetoothScanPermission(context)) {
             throw StrapException(StrapFailure.NO_BLUETOOTH_PERMISSION)
         }
-        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
+        val manager = context.getSystemService(BluetoothManager::class.java)
+        val adapter = manager?.adapter
         if (adapter?.isEnabled != true) throw StrapException(StrapFailure.BLUETOOTH_OFF)
         return withTimeoutOrNull(ScanMillis) { scan().first() }
-            ?: adapter.bondedDevices.orEmpty().firstOrNull { isStrap(it.name) }
+            ?: adapter.bondedDevices.orEmpty().firstOrNull {
+                isStrap(it.name) && (sharing || manager.getConnectionState(it, BluetoothProfile.GATT) != BluetoothProfile.STATE_CONNECTED)
+            }
             ?: throw StrapException(StrapFailure.NOT_FOUND)
     }
 
@@ -214,6 +268,16 @@ private val ChannelControl = huami(0x0016)
 private val ChannelData = huami(0x0017)
 
 private fun huami(id: Int): UUID = UUID.fromString("0000%04x-0000-3512-2118-0009af100700".format(id))
+
+/** [ChannelSession] as the live heart rate sees it. */
+private class SessionMessages(private val session: ChannelSession) : StrapMessages {
+    override suspend fun send(endpoint: Int, payload: ByteArray) = session.send(endpoint, payload)
+
+    override suspend fun request(endpoint: Int, payload: ByteArray, timeoutMs: Long, reply: Int): ByteArray =
+        session.request(endpoint, payload, timeoutMs) { it.isNotEmpty() && it.u8(0) == reply }
+
+    override fun from(endpoint: Int): Flow<ByteArray> = session.messagesFor(endpoint)
+}
 
 /** [StrapGatt] as the protocol sees it. */
 private class GattStrapLink(private val gatt: StrapGatt) : StrapLink {

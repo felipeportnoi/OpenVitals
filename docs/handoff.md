@@ -115,6 +115,7 @@ python3 scripts/verify-translations.py
   - O app já lê o sensor BLE padrão (`sensors/ble/BleUuids.kt`, serviço 0x180D).
   - Para parear: Configurações → Sensores e dispositivos → Adicionar sensor.
   - O usuário testou e funcionou.
+  - No Início, com a leitura direta ligada e o Zepp parado, o app pede os batimentos direto à pulseira, sem a transmissão (`StrapLiveHeartRate`). O usuário autorizou só esses pedidos: começar (04 01, 03 01), continuar (04 02) e parar (04 00, 03 00). Falta confirmar na pulseira.
 - **Por que "Iniciar" fica cinza:** `activityRecordingStartEnabled` em `features/manualentry/activity/recording/ActivityRecordingSetupScreen.kt`. As causas são:
   - tipo com GPS esperando sinal preciso (a solução é a chave "Gravar sem GPS");
   - falta de permissão de escrita (`canWrite`);
