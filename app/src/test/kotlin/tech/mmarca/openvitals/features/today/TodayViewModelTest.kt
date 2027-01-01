@@ -6,6 +6,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -147,6 +148,35 @@ class TodayViewModelTest {
         assertThat(vm.settled().strapFailed).isFalse()
         // Before the band, for what Zepp wrote, and after it, for what the band brought.
         coVerify(exactly = 3) { mirrorSync.refresh() }
+    }
+
+    @Test fun `the band is read on opening when it is due, and the live heart rate waits for it`() = runTest {
+        val answer = CompletableDeferred<StrapSyncState>()
+        every { strapSync.isDue(any()) } returns true
+        coEvery { strapSync.readUnasked() } coAnswers { answer.await() }
+        val vm = viewModel()
+        backgroundScope.launch { vm.liveHeartRate.collect {} }
+        vm.settled()
+
+        vm.refreshStrapIfDue(opened = true)
+        vm.refreshStrapIfDue(opened = true)
+        assertThat(vm.uiState.value.isReadingStrap).isTrue()
+        assertThat(vm.uiState.value.isPulling).isFalse()
+        vm.liveHeartRate.first { it == null }
+
+        answer.complete(StrapSyncState.Failed(StrapFailure.NOT_FOUND))
+        val state = vm.uiState.first { !it.isReadingStrap }
+        assertThat(state.strapFailed).isTrue()
+        vm.liveHeartRate.first { it == 72L }
+        coVerify(exactly = 1) { strapSync.readUnasked() }
+    }
+
+    @Test fun `a band read a moment ago is left alone`() = runTest {
+        every { strapSync.isDue(any()) } returns false
+        val vm = viewModel()
+        vm.settled()
+        vm.refreshStrapIfDue(opened = true)
+        assertThat(vm.uiState.value.isReadingStrap).isFalse()
     }
 
     @Test fun `news in the copy reads the day again`() = runTest {

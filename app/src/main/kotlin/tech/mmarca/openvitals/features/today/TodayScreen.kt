@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,9 +46,12 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
@@ -87,6 +91,9 @@ data class TodayNavigation(
 
 private val ContentMaxWidth = 720.dp
 
+/** How often an open screen asks whether the band is due for a read. */
+private const val StrapCheckMillis = 60_000L
+
 /** How little of the coloured top may be left before the small rings take over. */
 private val HeroLeft = 120.dp
 
@@ -105,6 +112,16 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
     val tone = animatedDayTone(state.display)
     if (state.display != null || state.isLoading) DeclareAppBar(ScreenAppBar(containerColor = tone.top, contentColor = Color.White))
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resume() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, viewModel) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.refreshStrapIfDue(opened = true)
+            while (true) {
+                delay(StrapCheckMillis)
+                viewModel.refreshStrapIfDue(opened = false)
+            }
+        }
+    }
 
     WithHealthConnectFeatureScreen(
         feature = HealthConnectFeature.TODAY,
@@ -139,7 +156,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                     },
                     dataTime = {
                         Column {
-                            DataTimeLine(state.latestRecord, state.isPulling, state.strapFailed, onRefresh = viewModel::refresh)
+                            DataTimeLine(state.latestRecord, state.isPulling || state.isReadingStrap, state.strapFailed, onRefresh = viewModel::refresh)
                             state.strapLowBattery?.let { LowStrapBattery(it.percent) }
                         }
                     },

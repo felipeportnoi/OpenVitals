@@ -4996,7 +4996,7 @@
     <string name="food_day_goal_exercise">A meta inclui %1$s de exercício</string>
     <string name="settings_helio_strap_group_title">Helio Strap</string>
     <string name="settings_helio_strap_group_body">Ler a pulseira direto, sem o Zepp</string>
-    <string name="strap_body">Lê a sua Helio Strap por Bluetooth quando você toca em atualizar no Início. O app só lê: nunca muda nada na pulseira.</string>
+    <string name="strap_body">Lê a sua Helio Strap por Bluetooth quando você abre o Início, a cada 15 minutos enquanto ele fica aberto, e quando você toca em atualizar. O app só lê: nunca muda nada na pulseira.</string>
     <string name="strap_key_label">Chave da pulseira</string>
     <string name="strap_key_hint">32 caracteres, de 0 a 9 e de a até f. É a senha da pulseira: fica criptografada neste celular, fora de backups e exportações.</string>
     <string name="strap_key_wrong">A chave tem 32 caracteres, de 0 a 9 e de a até f. Confira o que você colou.</string>
@@ -5021,6 +5021,13 @@
     <string name="strap_kind_temperature">temperatura da pele</string>
     <string name="strap_battery">Bateria da pulseira: %1$d%% (%2$s)</string>
     <string name="strap_battery_charging">Bateria da pulseira: %1$d%%, carregando (%2$s)</string>
+    <string name="strap_notification_channel">Bateria da pulseira</string>
+    <string name="strap_notification_battery">Helio Strap: %1$d%% de bateria</string>
+    <string name="strap_notification_charging">Helio Strap: %1$d%%, carregando</string>
+    <string name="strap_notification_read_at">Última leitura: %1$s</string>
+    <string name="strap_notification_switch">Bateria na notificação</string>
+    <string name="strap_notification_switch_body">Fica sempre à vista, sem som, com a hora em que foi lida. Atualiza enquanto o Início está aberto.</string>
+    <string name="strap_notification_not_allowed">Permita notificações para deixar a bateria à vista.</string>
     <string name="strap_no_temperature_write">Permita gravar a temperatura da pele para ver também a de cada noite. O resto funciona sem isso.</string>
     <string name="strap_done">Pronto. Registros novos ou atualizados: %1$d</string>
     <string name="strap_done_partial">Registros salvos: %1$d. A pulseira não respondeu sobre parte dos dados; a próxima leitura pede de novo.</string>

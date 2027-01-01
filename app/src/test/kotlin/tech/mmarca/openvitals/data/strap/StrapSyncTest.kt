@@ -46,6 +46,10 @@ class StrapSyncTest {
     private val deleted = mutableListOf<String>()
     private val stress = mutableMapOf<Long, StrapStressEntity>()
     private val nights = sortedMapOf<Long, StrapNightTemperatureEntity>()
+    private var skipped = emptySet<HistoryDataType>()
+    private var shared = false
+    private var clock = start.plusSeconds(4 * 3600)
+    private var inWorkout = false
     private var granted = true
     private var temperatureGranted = true
     private var insertFails: (Record) -> Boolean = { false }
@@ -53,7 +57,15 @@ class StrapSyncTest {
     private var answer: () -> StrapReadings = { minutes(0 until 60) }
 
     private val source = object : StrapSource {
-        override suspend fun read(key: ByteArray, since: (HistoryDataType) -> Long, onStep: (StrapStep) -> Unit): StrapReadings {
+        override suspend fun read(
+            key: ByteArray,
+            skip: Set<HistoryDataType>,
+            sharing: Boolean,
+            since: (HistoryDataType) -> Long,
+            onStep: (StrapStep) -> Unit,
+        ): StrapReadings {
+            skipped = skip
+            shared = sharing
             asked = HistoryDataType.entries.associateWith(since)
             return answer()
         }
@@ -79,7 +91,8 @@ class StrapSyncTest {
         insert = { records -> if (records.any(insertFails)) error("refused") else written += records },
         delete = { _: KClass<out Record>, ids -> deleted += ids },
         temperatureIsSupported = { true },
-        now = { start.plusSeconds(4 * 3600) },
+        workoutHasStrap = { inWorkout },
+        now = { clock },
     )
 
     private fun sync() = sync
@@ -163,6 +176,58 @@ class StrapSyncTest {
 
         assertThat(sync.state.value).isEqualTo(StrapSyncState.Failed(StrapFailure.NOT_FOUND))
         assertThat(settings.nextStart(HistoryDataType.ACTIVITY)).isNull()
+    }
+
+    @Test fun `opening the app again and again reads once, and a strap that was away is tried sooner`() = runTest {
+        assertThat(sync.isDue(opened = true)).isFalse()
+        turnOn()
+        assertThat(sync.isDue(opened = true)).isTrue()
+        sync.readUnasked()
+
+        clock = clock.plusSeconds(4 * 60)
+        assertThat(sync.isDue(opened = true)).isFalse()
+        clock = clock.plusSeconds(60)
+        assertThat(sync.isDue(opened = true)).isTrue()
+        assertThat(sync.isDue(opened = false)).isFalse()
+        inWorkout = true
+        assertThat(sync.isDue(opened = true)).isFalse()
+        inWorkout = false
+
+        answer = { throw StrapException(StrapFailure.NOT_FOUND) }
+        sync.readUnasked()
+        clock = clock.plusSeconds(2 * 60)
+        assertThat(sync.isDue(opened = true)).isTrue()
+        assertThat(sync.isDue(opened = false)).isFalse()
+
+        // Away for longer, it is looked for less often, and a read that works starts over.
+        sync.readUnasked()
+        clock = clock.plusSeconds(3 * 60)
+        assertThat(sync.isDue(opened = true)).isFalse()
+        clock = clock.plusSeconds(60)
+        assertThat(sync.isDue(opened = true)).isTrue()
+        repeat(10) { sync.readUnasked() }
+        clock = clock.plusSeconds(15 * 60)
+        assertThat(sync.isDue(opened = true)).isTrue()
+        answer = { minutes(0 until 60) }
+        sync.readUnasked()
+        clock = clock.plusSeconds(5 * 60)
+        assertThat(sync.isDue(opened = true)).isTrue()
+    }
+
+    @Test fun `a read nobody asked for leaves Zepp's connection and recent temperatures alone`() = runTest {
+        turnOn()
+        settings.setNextStarts(mapOf(HistoryDataType.BODY_TEMPERATURE_ALL_DAY to clock.minusSeconds(3600).epochSecond))
+        sync.readUnasked()
+        assertThat(shared).isFalse()
+        assertThat(skipped).containsExactly(HistoryDataType.BODY_TEMPERATURE_ALL_DAY)
+
+        sync.readIfEnabled()
+        assertThat(shared).isTrue()
+        assertThat(skipped).isEmpty()
+
+        clock = clock.plusSeconds(2 * 3600)
+        sync.readUnasked()
+        assertThat(skipped).isEmpty()
     }
 
     @Test fun `the key is stored sealed, and forgetting it leaves nothing`() {

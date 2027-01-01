@@ -18,6 +18,10 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 import org.openstrap.protocol.history.HistoryDataType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import tech.mmarca.openvitals.domain.strap.StrapBattery
 
 /** Seals a secret with a key that never leaves the phone. */
@@ -78,10 +82,20 @@ class StrapSettings internal constructor(private val prefs: SharedPreferences, p
     constructor(@ApplicationContext context: Context, box: KeystoreSecretBox) :
         this(context.getSharedPreferences(PrefsFile, Context.MODE_PRIVATE), box)
 
+    private val changes = MutableStateFlow(0)
+
+    /** The battery the notification shows, again whenever it may have changed; null while there is nothing to show. */
+    val notifiedBattery: Flow<StrapBattery?> = changes.map { battery?.takeIf { enabled && batteryNotification } }
+
     /** On only with a key at hand. */
     var enabled: Boolean
         get() = prefs.getBoolean(KeyEnabled, false) && hasKey
-        set(value) = prefs.edit { putBoolean(KeyEnabled, value) }
+        set(value) = change { putBoolean(KeyEnabled, value) }
+
+    /** Whether a notification keeps the strap's battery in sight. */
+    var batteryNotification: Boolean
+        get() = prefs.getBoolean(KeyBatteryNotification, true)
+        set(value) = change { putBoolean(KeyBatteryNotification, value) }
 
     val hasKey: Boolean get() = prefs.contains(KeySecret)
 
@@ -90,12 +104,17 @@ class StrapSettings internal constructor(private val prefs: SharedPreferences, p
         get() = prefs.getLong(KeyLatest, 0).takeIf { it > 0 }?.let(Instant::ofEpochSecond)
         set(value) = prefs.edit { putLong(KeyLatest, value?.epochSecond ?: 0) }
 
+    /** When a read last began, whatever came of it. */
+    var lastTry: Instant?
+        get() = prefs.getLong(KeyLastTry, 0).takeIf { it > 0 }?.let(Instant::ofEpochSecond)
+        set(value) = prefs.edit { putLong(KeyLastTry, value?.epochSecond ?: 0) }
+
     /** How full the strap's battery was at the last read that it answered. */
     var battery: StrapBattery?
         get() = prefs.getLong(KeyBatteryAt, 0).takeIf { it > 0 }?.let {
             StrapBattery(prefs.getInt(KeyBatteryPercent, 0), prefs.getBoolean(KeyBatteryCharging, false), Instant.ofEpochSecond(it))
         }
-        set(value) = prefs.edit {
+        set(value) = change {
             putInt(KeyBatteryPercent, value?.percent ?: 0)
             putBoolean(KeyBatteryCharging, value?.isCharging == true)
             putLong(KeyBatteryAt, value?.at?.epochSecond ?: 0)
@@ -114,7 +133,12 @@ class StrapSettings internal constructor(private val prefs: SharedPreferences, p
     fun key(): ByteArray? = prefs.getString(KeySecret, null)?.let(box::open)
 
     /** Forgets the key and how far the strap was read; the records already read stay. */
-    fun forget() = prefs.edit { clear() }
+    fun forget() = change { clear() }
+
+    private fun change(edit: SharedPreferences.Editor.() -> Unit) {
+        prefs.edit(action = edit)
+        changes.update { it + 1 }
+    }
 
     fun nextStart(type: HistoryDataType): Long? = prefs.getLong(cursorKey(type), 0).takeIf { it > 0 }
 
@@ -128,6 +152,8 @@ class StrapSettings internal constructor(private val prefs: SharedPreferences, p
         const val KeyEnabled = "enabled"
         const val KeySecret = "key_sealed"
         const val KeyLatest = "latest_record"
+        const val KeyLastTry = "last_try"
+        const val KeyBatteryNotification = "battery_notification"
         const val KeyBatteryPercent = "battery_percent"
         const val KeyBatteryCharging = "battery_charging"
         const val KeyBatteryAt = "battery_at"

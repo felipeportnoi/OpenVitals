@@ -28,6 +28,7 @@ class AppStartupActors @Inject constructor(
     private val openWatchLink: tech.mmarca.openvitals.openwatch.OpenWatchLink,
     private val medicationsWidgetUpdater: tech.mmarca.openvitals.features.homewidgets.HomeMedicationsWidgetUpdater,
     private val mirrorSyncTriggers: MirrorSyncTriggers,
+    private val strapBatteryNotification: tech.mmarca.openvitals.features.strap.StrapBatteryNotification,
     private val homeWidgetAppRefresher: tech.mmarca.openvitals.features.homewidgets.HomeWidgetAppRefresher,
 ) {
     /** [observeProcessLifecycle] must add its observer on the main thread. This runs off it. */
@@ -51,5 +52,7 @@ class AppStartupActors @Inject constructor(
         openWatchLink.start()
         // A dose logged anywhere shows on a placed medications widget.
         medicationsWidgetUpdater.start()
+        // The strap's last known battery, back in the shade after a restart.
+        strapBatteryNotification.start()
     }
 }

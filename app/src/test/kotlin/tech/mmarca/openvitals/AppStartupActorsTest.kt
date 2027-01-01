@@ -28,7 +28,11 @@ class AppStartupActorsTest {
 
     private val widgetsInApp = mockk<tech.mmarca.openvitals.features.homewidgets.HomeWidgetAppRefresher>(relaxed = true)
 
-    private fun subject() = AppStartupActors(reminders, origins, widgets, widgetPreviews, appleHealth, openWatch, medicationsWidget, mirror, widgetsInApp)
+    private val strapBattery = mockk<tech.mmarca.openvitals.features.strap.StrapBatteryNotification>(relaxed = true)
+
+    private fun subject() = AppStartupActors(
+        reminders, origins, widgets, widgetPreviews, appleHealth, openWatch, medicationsWidget, mirror, strapBattery, widgetsInApp,
+    )
 
     @Test
     fun `every actor is started once`() {
@@ -42,6 +46,7 @@ class AppStartupActorsTest {
         verify(exactly = 1) { medicationsWidget.start() }
         verify(exactly = 1) { mirror.schedule() }
         verify(exactly = 1) { widgetsInApp.start() }
+        verify(exactly = 1) { strapBattery.start() }
     }
 
     @Test

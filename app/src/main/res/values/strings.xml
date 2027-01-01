@@ -5014,7 +5014,7 @@
     <string name="food_day_goal_exercise">The goal includes %1$s from exercise</string>
     <string name="settings_helio_strap_group_title">Helio Strap</string>
     <string name="settings_helio_strap_group_body">Read the band directly, without Zepp</string>
-    <string name="strap_body">Reads your Helio Strap over Bluetooth when you tap Update on the home screen. The app only reads: it never changes the band.</string>
+    <string name="strap_body">Reads your Helio Strap over Bluetooth when you open the home screen, every 15 minutes while it stays open, and when you tap Update. The app only reads: it never changes the band.</string>
     <string name="strap_key_label">Band key</string>
     <string name="strap_key_hint">32 characters, 0 to 9 and a to f. It is the band\'s password: it stays encrypted on this phone, out of backups and exports.</string>
     <string name="strap_key_wrong">The key has 32 characters, 0 to 9 and a to f. Check what you pasted.</string>
@@ -5039,6 +5039,13 @@
     <string name="strap_kind_temperature">skin temperature</string>
     <string name="strap_battery">Band battery: %1$d%% (%2$s)</string>
     <string name="strap_battery_charging">Band battery: %1$d%%, charging (%2$s)</string>
+    <string name="strap_notification_channel">Strap battery</string>
+    <string name="strap_notification_battery">Helio Strap: %1$d%% battery</string>
+    <string name="strap_notification_charging">Helio Strap: %1$d%%, charging</string>
+    <string name="strap_notification_read_at">Last read: %1$s</string>
+    <string name="strap_notification_switch">Battery in a notification</string>
+    <string name="strap_notification_switch_body">Always in sight, without a sound, with the time it was read. Updates while the home screen is open.</string>
+    <string name="strap_notification_not_allowed">Allow notifications to keep the battery in sight.</string>
     <string name="strap_no_temperature_write">Allow writing skin temperature to also see each night\'s. The rest works without it.</string>
     <string name="strap_done">Done. New or updated records: %1$d</string>
     <string name="strap_done_partial">Records saved: %1$d. The band did not answer for some data; the next read asks for it again.</string>

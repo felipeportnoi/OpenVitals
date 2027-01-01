@@ -28,6 +28,7 @@ data class StrapSettingsUiState(
     val keyIsWrong: Boolean = false,
     /** The phone's keystore refused to seal the key; what was typed stays. */
     val keyNotSaved: Boolean = false,
+    val batteryNotification: Boolean = true,
     val latestRecord: Instant? = null,
     val battery: StrapBattery? = null,
     /** The grant to write skin temperature, when it is the only thing missing; empty otherwise. */
@@ -83,6 +84,12 @@ class StrapSettingsViewModel @Inject constructor(
         showStored()
     }
 
+    /** Also called once notifications are allowed, so that the notification comes without waiting for a read. */
+    fun setBatteryNotification(shown: Boolean) {
+        settings.batteryNotification = shown
+        showStored()
+    }
+
     fun forgetKey() {
         settings.forget()
         showStored()
@@ -101,6 +108,7 @@ class StrapSettingsViewModel @Inject constructor(
             it.copy(
                 hasKey = settings.hasKey,
                 enabled = settings.enabled,
+                batteryNotification = settings.batteryNotification,
                 latestRecord = settings.latestRecord,
                 battery = settings.battery,
             )

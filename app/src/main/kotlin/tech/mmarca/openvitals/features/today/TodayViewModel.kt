@@ -58,6 +58,8 @@ data class TodayUiState(
     val latestRecord: LatestRecord? = null,
     /** The copy is being brought level because the user asked. */
     val isPulling: Boolean = false,
+    /** The band is being read without anyone having asked. */
+    val isReadingStrap: Boolean = false,
     /** The last direct read of the band brought nothing; its settings screen says why. */
     val strapFailed: Boolean = false,
     /** The band's battery when it is low, from its last direct read. */
@@ -93,7 +95,7 @@ class TodayViewModel @Inject constructor(
 
     /** The heart rate right now, on today's page and only while the screen is on: the sensor is connected for it. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val liveHeartRate: StateFlow<Long?> = _uiState.map { it.selectedDate == LocalDate.now() }.distinctUntilChanged()
+    val liveHeartRate: StateFlow<Long?> = _uiState.map { it.selectedDate == LocalDate.now() && !it.isReadingStrap }.distinctUntilChanged()
         .flatMapLatest { isToday -> if (isToday) liveHeartRateSource.bpm() else flowOf(null) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     private val loadCoordinator = LoadCoordinator()
@@ -129,10 +131,26 @@ class TodayViewModel @Inject constructor(
         }
     }
 
+    /** The band's news without a tap, on coming to the screen ([opened]) and now and then while it stays open. */
+    fun refreshStrapIfDue(opened: Boolean) {
+        if (_uiState.value.isPulling || _uiState.value.isReadingStrap || !strapSync.isDue(opened)) return
+        _uiState.value = _uiState.value.copy(isReadingStrap = true)
+        viewModelScope.launch {
+            optional(Unit) { mirrorSync.refresh() }
+            takeStrapResult(strapSync.readUnasked())
+            _uiState.value = _uiState.value.copy(isReadingStrap = false)
+            cachedFigures = null
+            load(_uiState.value.selectedDate)
+        }
+    }
+
     /** After Zepp's news, so that nothing it wrote is written twice; those show while the band, slower, is read. */
     private suspend fun readStrap() {
         load(_uiState.value.selectedDate)
-        val result = strapSync.readIfEnabled()
+        takeStrapResult(strapSync.readIfEnabled())
+    }
+
+    private suspend fun takeStrapResult(result: StrapSyncState) {
         if (result is StrapSyncState.Done) optional(Unit) { mirrorSync.refresh() }
         val failed = result is StrapSyncState.Failed || result is StrapSyncState.NoWritePermission
         _uiState.value = _uiState.value.copy(strapFailed = failed)

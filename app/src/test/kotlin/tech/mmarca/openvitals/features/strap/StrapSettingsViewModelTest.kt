@@ -6,6 +6,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.security.GeneralSecurityException
+import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -16,6 +17,7 @@ import tech.mmarca.openvitals.data.strap.SecretBox
 import tech.mmarca.openvitals.data.strap.StrapSettings
 import tech.mmarca.openvitals.data.strap.StrapSync
 import tech.mmarca.openvitals.data.strap.StrapSyncState
+import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.sensors.strap.StrapFailure
 import tech.mmarca.openvitals.util.FakeSharedPreferences
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -79,6 +81,30 @@ class StrapSettingsViewModelTest {
         assertThat(state.typedKey).isEqualTo(Key)
         assertThat(settings.hasKey).isFalse()
         assertThat(settings.enabled).isFalse()
+    }
+
+    @Test fun `the battery is in the notification until it is turned off, the reading is off or the key is gone`() = runTest {
+        val battery = StrapBattery(64, isCharging = false, at = Instant.ofEpochSecond(1_800_000_000))
+        val vm = viewModel()
+        vm.typeKey(Key)
+        vm.saveKey()
+        vm.uiState.first { it.hasKey }
+        assertThat(settings.notifiedBattery.first()).isNull()
+        settings.battery = battery
+        assertThat(settings.notifiedBattery.first()).isEqualTo(battery)
+
+        vm.setBatteryNotification(false)
+        assertThat(vm.uiState.value.batteryNotification).isFalse()
+        assertThat(settings.notifiedBattery.first()).isNull()
+        vm.setBatteryNotification(true)
+
+        vm.setEnabled(false)
+        assertThat(settings.notifiedBattery.first()).isNull()
+        vm.setEnabled(true)
+        assertThat(settings.notifiedBattery.first()).isEqualTo(battery)
+
+        vm.forgetKey()
+        assertThat(settings.notifiedBattery.first()).isNull()
     }
 
     @Test fun `the copy is read again only after a band that answered`() = runTest {

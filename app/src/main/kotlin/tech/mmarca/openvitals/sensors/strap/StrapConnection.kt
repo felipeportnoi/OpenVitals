@@ -66,13 +66,23 @@ sealed interface StrapStep {
 
 /** The strap over Bluetooth. An interface so that what is done with a read is tested without a radio. */
 interface StrapSource {
-    /** Connects, reads and lets go. Throws [StrapException]. */
-    suspend fun read(key: ByteArray, since: (HistoryDataType) -> Long, onStep: (StrapStep) -> Unit): StrapReadings
+    /**
+     * Connects, reads and lets go. Throws [StrapException]. [skip] is not asked for; without [sharing], a strap
+     * another app is connected to counts as not found.
+     */
+    suspend fun read(
+        key: ByteArray,
+        skip: Set<HistoryDataType>,
+        sharing: Boolean,
+        since: (HistoryDataType) -> Long,
+        onStep: (StrapStep) -> Unit,
+    ): StrapReadings
 }
 
 /** The heart rate straight from the strap, for as long as it is collected. Fails with [StrapException] alone. */
 fun interface StrapLiveSource {
-    fun bpm(key: ByteArray): Flow<Long?>
+    /** [onBattery] hears of the battery when the strap says so by itself; it is not asked. */
+    fun bpm(key: ByteArray, onBattery: (StrapBattery) -> Unit): Flow<Long?>
 }
 
 /**
@@ -82,17 +92,23 @@ fun interface StrapLiveSource {
  */
 class StrapConnection @Inject constructor(@param:ApplicationContext private val context: Context) : StrapSource, StrapLiveSource {
 
-    override suspend fun read(key: ByteArray, since: (HistoryDataType) -> Long, onStep: (StrapStep) -> Unit): StrapReadings {
+    override suspend fun read(
+        key: ByteArray,
+        skip: Set<HistoryDataType>,
+        sharing: Boolean,
+        since: (HistoryDataType) -> Long,
+        onStep: (StrapStep) -> Unit,
+    ): StrapReadings {
         onStep(StrapStep.Searching)
-        val gatt = StrapGatt(context, find())
+        val gatt = StrapGatt(context, find(sharing))
         return gatt.closing {
             onStep(StrapStep.Connecting)
-            readHistory(key, since, onStep)
+            readHistory(key, skip, since, onStep)
         }
     }
 
-    override fun bpm(key: ByteArray): Flow<Long?> = channelFlow {
-        StrapGatt(context, find(sharing = false)).closing { streamHeartRate(key) { send(it?.toLong()) } }
+    override fun bpm(key: ByteArray, onBattery: (StrapBattery) -> Unit): Flow<Long?> = channelFlow {
+        StrapGatt(context, find(sharing = false)).closing { streamHeartRate(key, onBattery) { send(it?.toLong()) } }
     }.catch {
         // An answer nobody foresaw must not take the home screen down.
         throw it as? StrapException ?: StrapException(StrapFailure.LINK_LOST)
@@ -117,7 +133,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
         }
     }
 
-    private suspend fun StrapGatt.streamHeartRate(key: ByteArray, onBpm: suspend (Int?) -> Unit) = coroutineScope {
+    private suspend fun StrapGatt.streamHeartRate(key: ByteArray, onBattery: (StrapBattery) -> Unit, onBpm: suspend (Int?) -> Unit) = coroutineScope {
         connect()
         val link = GattStrapLink(this@streamHeartRate)
         enableNotifications(MainService, ChannelControl)
@@ -132,6 +148,9 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
                 connected.first { !it }
                 throw GattException("Link lost")
             }
+            launch {
+                session.messagesFor(Endpoints.BATTERY).collect { push -> BatteryInfo.parseChannel(push)?.toStrapBattery()?.let(onBattery) }
+            }
             StrapLiveHeartRate(SessionMessages(session)).stream(onBpm)
         } finally {
             session.stop()
@@ -141,6 +160,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
 
     private suspend fun StrapGatt.readHistory(
         key: ByteArray,
+        skip: Set<HistoryDataType>,
         since: (HistoryDataType) -> Long,
         onStep: (StrapStep) -> Unit,
     ): StrapReadings = coroutineScope {
@@ -174,7 +194,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
                     if (!connected.value) throw GattException("Link lost")
                     onStep(StrapStep.Reading(it))
                 },
-            ).read(since)
+            ).read(skip, since)
             StrapReadings(readings.records, readings.workouts, readings.nextStart, readings.failed, battery(session))
         } finally {
             session.stop()
@@ -203,8 +223,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
                 // A strap that leaves it unanswered may still say how full it is.
             }
             BatteryInfo.parseChannel(session.request(Endpoints.BATTERY, BatteryInfo.GET, BatteryTimeoutMillis) { BatteryInfo.parseChannel(it) != null })
-                ?.takeIf { it.level in 0..100 }
-                ?.let { StrapBattery(it.level, isCharging = it.charging == true, at = Instant.now()) }
+                ?.toStrapBattery()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -218,7 +237,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
      * app is connected to: a link is the phone's, and a second handshake over it would cut Zepp's short.
      */
     @SuppressLint("MissingPermission")
-    private suspend fun find(sharing: Boolean = true): BluetoothDevice {
+    private suspend fun find(sharing: Boolean): BluetoothDevice {
         if (!hasBluetoothConnectPermission(context) || !hasBluetoothScanPermission(context)) {
             throw StrapException(StrapFailure.NO_BLUETOOTH_PERMISSION)
         }
@@ -268,6 +287,9 @@ private val ChannelControl = huami(0x0016)
 private val ChannelData = huami(0x0017)
 
 private fun huami(id: Int): UUID = UUID.fromString("0000%04x-0000-3512-2118-0009af100700".format(id))
+
+private fun BatteryInfo.toStrapBattery(): StrapBattery? =
+    if (level in 0..100) StrapBattery(level, isCharging = charging == true, at = Instant.now()) else null
 
 /** [ChannelSession] as the live heart rate sees it. */
 private class SessionMessages(private val session: ChannelSession) : StrapMessages {

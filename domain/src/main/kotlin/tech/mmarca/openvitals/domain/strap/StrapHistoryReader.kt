@@ -65,15 +65,15 @@ class StrapHistoryReader(
     private val nextStart = mutableMapOf<HistoryDataType, Long>()
     private val failed = mutableSetOf<HistoryDataType>()
 
-    /** [since] gives the time each type is read from, in epoch seconds. */
-    suspend fun read(since: (HistoryDataType) -> Long): StrapReadings {
-        for (type in StrapTypes) {
+    /** [since] gives the time each type is read from, in epoch seconds; [skip] is left for another read. */
+    suspend fun read(skip: Set<HistoryDataType> = emptySet(), since: (HistoryDataType) -> Long): StrapReadings {
+        for (type in StrapTypes - skip) {
             onType(type)
             val start = since(type)
             val whole = if (type == HistoryDataType.SPORT_SUMMARY) readWorkouts(start) else readType(type, start)
             if (!whole) failed += type
         }
-        for (type in StrapExtraTypes) {
+        for (type in StrapExtraTypes - skip) {
             val whole = try {
                 onType(type)
                 readType(type, since(type), tries = 1)

@@ -59,7 +59,7 @@ class LiveHeartRate @Inject constructor(
 
     private fun strapOrSensor(): Flow<Long?> = flow {
         val key = withContext(Dispatchers.IO) { if (strapSettings.enabled) strapSettings.key() else null }
-        emitAll(if (key == null) sensor() else strapFirst(strap.bpm(key), sensor()))
+        emitAll(if (key == null) sensor() else strapFirst(strap.bpm(key) { strapSettings.battery = it }, sensor()))
     }
 
     private fun sensor(): Flow<Long?> = flow {

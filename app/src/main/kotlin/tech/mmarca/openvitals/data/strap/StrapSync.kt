@@ -42,6 +42,7 @@ import tech.mmarca.openvitals.domain.strap.StrapRecords
 import tech.mmarca.openvitals.domain.strap.TimeSpan
 import tech.mmarca.openvitals.domain.strap.ZeppCoverage
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
+import tech.mmarca.openvitals.sensors.ble.BleSensorCoordinator
 import tech.mmarca.openvitals.sensors.strap.StrapException
 import tech.mmarca.openvitals.sensors.strap.StrapFailure
 import tech.mmarca.openvitals.sensors.strap.StrapSource
@@ -71,6 +72,8 @@ class StrapSync internal constructor(
     private val insert: suspend (List<Record>) -> Unit,
     private val delete: suspend (KClass<out Record>, List<String>) -> Unit,
     private val temperatureIsSupported: () -> Boolean,
+    /** A workout is taking the strap's heart rate: its connection is not touched unasked. */
+    private val workoutHasStrap: () -> Boolean,
     private val now: () -> Instant,
 ) {
     @Inject
@@ -82,10 +85,12 @@ class StrapSync internal constructor(
         nights: StrapNightTemperatureDao,
         healthConnect: HealthConnectManager,
         writer: AppleHealthImportRepository,
+        workoutSensors: BleSensorCoordinator,
         @ApplicationContext context: Context,
     ) : this(
         source, settings, mirror, StrapOwnData(stress, nights, mirror), context.packageName, healthConnect::grantedPermissions,
-        writer::insertImportedRecords, writer::deleteImportedRecordsByClientIds, healthConnect::isSkinTemperatureAvailable, Instant::now,
+        writer::insertImportedRecords, writer::deleteImportedRecordsByClientIds, healthConnect::isSkinTemperatureAvailable,
+        { workoutSensors.metrics.value.heartRateBpm != null }, Instant::now,
     )
 
     /** What a read writes; asked for on the strap's settings screen. */
@@ -97,20 +102,45 @@ class StrapSync internal constructor(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
+
+    /** Reads in a row that the strap did not answer. */
+    @Volatile private var failures = 0
     private val _state = MutableStateFlow<StrapSyncState>(StrapSyncState.Idle)
     val state: StateFlow<StrapSyncState> = _state.asStateFlow()
 
     /** One read, when the direct reading is on; a second ask while one runs is left out. Goes on if the caller leaves. */
     suspend fun readIfEnabled(): StrapSyncState {
-        if (settings.enabled) scope.async { read() }.await()
+        if (settings.enabled) scope.async { read(asked = true) }.await()
         return state.value
     }
 
-    private suspend fun read() {
+    /**
+     * Whether a read nobody asked for may start: the app was just [opened], or has been open for a while. A strap
+     * that did not answer is tried again sooner, but only on opening and each time a little later.
+     */
+    fun isDue(opened: Boolean): Boolean {
+        if (!settings.enabled || state.value is StrapSyncState.Running || workoutHasStrap()) return false
+        val age = Duration.between(settings.lastTry ?: return true, now())
+        val wait = when {
+            !opened -> WhileOpen
+            failures > 0 -> minOf(AfterFailure.multipliedBy(1L shl minOf(failures - 1, 3)), WhileOpen)
+            else -> AfterOpening
+        }
+        return age.isNegative || age >= wait
+    }
+
+    /** [readIfEnabled] without anyone having asked: leaves a strap Zepp is connected to alone, and spares it the long types. */
+    suspend fun readUnasked(): StrapSyncState {
+        if (settings.enabled) scope.async { read(asked = false) }.await()
+        return state.value
+    }
+
+    private suspend fun read(asked: Boolean) {
         if (!lock.tryLock()) return
         try {
+            settings.lastTry = now()
             _state.value = StrapSyncState.Running(StrapStep.Searching)
-            _state.value = withTimeoutOrNull(LongestRead.toMillis()) { readAndSave() } ?: StrapSyncState.Failed(StrapFailure.LINK_LOST)
+            _state.value = withTimeoutOrNull(LongestRead.toMillis()) { readAndSave(asked) } ?: StrapSyncState.Failed(StrapFailure.LINK_LOST)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: StrapException) {
@@ -118,16 +148,17 @@ class StrapSync internal constructor(
         } catch (_: Exception) {
             _state.value = StrapSyncState.Failed(null)
         } finally {
+            failures = if (state.value is StrapSyncState.Failed) failures + 1 else 0
             lock.unlock()
         }
     }
 
-    private suspend fun readAndSave(): StrapSyncState {
+    private suspend fun readAndSave(asked: Boolean): StrapSyncState {
         val key = settings.key() ?: return StrapSyncState.Failed(StrapFailure.WRONG_KEY)
         val granted = grantedPermissions()
         // All of them: a type read and not saved would be passed over by the next read.
         if (!granted.containsAll(writePermissions)) return StrapSyncState.NoWritePermission
-        val readings = source.read(key, ::startOf) { _state.value = StrapSyncState.Running(it) }
+        val readings = source.read(key, skip = if (asked) emptySet() else recentlyRead(), sharing = asked, ::startOf) { _state.value = StrapSyncState.Running(it) }
         settings.battery = readings.battery ?: settings.battery
         val zone = ZoneId.systemDefault()
         val mapping = StrapRecords(zone, version = now().epochSecond)
@@ -146,6 +177,13 @@ class StrapSync internal constructor(
         }
         records.maxOfOrNull { it.span.end }?.let { settings.latestRecord = maxOf(it, settings.latestRecord ?: it) }
         return StrapSyncState.Done(fresh.size, partial = readings.failed.isNotEmpty())
+    }
+
+    /** A day of temperatures is most of what a read brings, and only a night's end makes them news. */
+    private fun recentlyRead(): Set<HistoryDataType> {
+        val temperature = settings.nextStart(HistoryDataType.BODY_TEMPERATURE_ALL_DAY) ?: return emptySet()
+        val age = Duration.between(Instant.ofEpochSecond(temperature), now())
+        return if (!age.isNegative && age < TemperatureLifetime) setOf(HistoryDataType.BODY_TEMPERATURE_ALL_DAY) else emptySet()
     }
 
     private fun startOf(type: HistoryDataType): Long {
@@ -187,6 +225,10 @@ class StrapSync internal constructor(
         /** How far back the first read goes. */
         val FirstRead: Duration = Duration.ofDays(7)
         val LongestRead: Duration = Duration.ofMinutes(10)
+        val AfterOpening: Duration = Duration.ofMinutes(5)
+        val AfterFailure: Duration = Duration.ofMinutes(2)
+        val WhileOpen: Duration = Duration.ofMinutes(15)
+        val TemperatureLifetime: Duration = Duration.ofHours(3)
         const val InsertBatch = 300
         const val SecondsPerHour = 3_600L
         const val SecondsPerDay = 86_400L

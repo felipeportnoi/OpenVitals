@@ -20,18 +20,23 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.ZoneId
 import org.openstrap.protocol.history.HistoryDataType
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.core.reminders.hasNotificationPermission
 import tech.mmarca.openvitals.data.strap.StrapSyncState
 import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.features.settings.SettingsSection
@@ -44,6 +49,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.rememberHealthConnectPermissionLauncher
+import tech.mmarca.openvitals.ui.components.rememberNotificationPermissionRequest
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
@@ -55,11 +61,26 @@ fun StrapSettingsScreen(viewModel: StrapSettingsViewModel) {
     val bluetoothPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.all { it }) viewModel.readNow()
     }
+    val context = LocalContext.current
+    var notificationsAllowed by remember { mutableStateOf(hasNotificationPermission(context)) }
+    // Given in the system's settings, it is seen on the way back.
+    LifecycleResumeEffect(Unit) {
+        val allowed = hasNotificationPermission(context)
+        if (allowed && !notificationsAllowed) viewModel.setBatteryNotification(true)
+        notificationsAllowed = allowed
+        onPauseOrDispose {}
+    }
+    val notifications = rememberNotificationPermissionRequest { notificationsAllowed = it }
     StrapSettingsContent(
         state = state,
+        notificationsAllowed = notificationsAllowed,
         onTypeKey = viewModel::typeKey,
         onSaveKey = viewModel::saveKey,
         onEnabled = viewModel::setEnabled,
+        onBatteryNotification = { shown ->
+            viewModel.setBatteryNotification(shown)
+            if (shown) notifications.request { viewModel.setBatteryNotification(true) }
+        },
         onForget = viewModel::forgetKey,
         onRead = viewModel::readNow,
         onGrantBluetooth = { bluetoothPermissions.launch(BluetoothPermissions) },
@@ -79,9 +100,11 @@ private val BluetoothPermissions: Array<String> =
 @Composable
 internal fun StrapSettingsContent(
     state: StrapSettingsUiState,
+    notificationsAllowed: Boolean,
     onTypeKey: (String) -> Unit,
     onSaveKey: () -> Unit,
     onEnabled: (Boolean) -> Unit,
+    onBatteryNotification: (Boolean) -> Unit,
     onForget: () -> Unit,
     onRead: () -> Unit,
     onGrantBluetooth: () -> Unit,
@@ -94,8 +117,11 @@ internal fun StrapSettingsContent(
             StrapCard {
                 Text(stringResource(R.string.strap_body), style = MaterialTheme.typography.bodyMedium)
                 if (state.hasKey) {
-                    ReadingSwitch(state.enabled, onEnabled)
-                    if (state.enabled) ReadingStatus(state, onRead, onGrantBluetooth, onGrantWrite, onGrantTemperature)
+                    SwitchRow(R.string.strap_enabled, R.string.strap_enabled_body, state.enabled, onEnabled)
+                    if (state.enabled) {
+                        ReadingStatus(state, onRead, onGrantBluetooth, onGrantWrite, onGrantTemperature)
+                        BatteryNotification(state.batteryNotification, notificationsAllowed, onBatteryNotification)
+                    }
                     OpenVitalsTextButton(onClick = onForget, enabled = state.sync !is StrapSyncState.Running) {
                         Text(stringResource(R.string.strap_forget_key))
                     }
@@ -159,20 +185,32 @@ private fun KeyField(state: StrapSettingsUiState, onTypeKey: (String) -> Unit, o
 }
 
 @Composable
-private fun ReadingSwitch(enabled: Boolean, onEnabled: (Boolean) -> Unit) {
+private fun BatteryNotification(shown: Boolean, allowed: Boolean, onShown: (Boolean) -> Unit) {
+    SwitchRow(R.string.strap_notification_switch, R.string.strap_notification_switch_body, shown, onShown)
+    if (shown && !allowed) {
+        InlineGrantPrompt(
+            message = stringResource(R.string.strap_notification_not_allowed),
+            actionLabel = stringResource(R.string.strap_grant),
+            onGrant = { onShown(true) },
+        )
+    }
+}
+
+@Composable
+private fun SwitchRow(@StringRes title: Int, @StringRes body: Int, checked: Boolean, onChecked: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = enabled, role = Role.Switch, onValueChange = onEnabled)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChecked)
             .padding(vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.strap_enabled), style = MaterialTheme.typography.bodyMedium)
-            SmallText(R.string.strap_enabled_body)
+            Text(stringResource(title), style = MaterialTheme.typography.bodyMedium)
+            SmallText(body)
         }
-        Switch(checked = enabled, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
