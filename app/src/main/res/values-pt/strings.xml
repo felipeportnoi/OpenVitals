@@ -4781,7 +4781,7 @@
     <string name="info_stress_what">O quanto seu corpo está em alerta agora, de 0 a 3.</string>
     <string name="info_stress_how">Compara sua frequência cardíaca com a sua FC em repouso. Treino, a meia hora depois dele e o sono não contam. Café, calor e ficar em pé também aumentam.</string>
     <string name="info_stress_measured_what">O quanto seu corpo está em alerta, de 1 a 100, medido pela pulseira.</string>
-    <string name="info_stress_measured_how">É o número da própria pulseira, o mesmo que o Zepp mostra, na média de cada dez minutos. O sono também conta.</string>
+    <string name="info_stress_measured_how">É o número da própria pulseira, na média de cada dez minutos. O sono também conta.</string>
     <string name="info_stress_measured_good">Abaixo de 60 na maior parte do dia. A partir de 60 é médio, e de 80, alto. Picos curtos são normais.</string>
     <string name="info_stress_good">Baixo (abaixo de 1,7) na maior parte do dia. Picos curtos são normais.</string>
     <string name="info_what">O que é</string>
@@ -5036,7 +5036,7 @@
     <string name="strap_zepp_one_link">A pulseira fala com um app por vez. Antes de ler, force a parada do Zepp nas configurações do celular.</string>
     <string name="strap_zepp_keep">Não desemparelhe a pulseira no Zepp: isso apaga a chave.</string>
     <string name="strap_zepp_twice">Nada conta em dobro: onde o Zepp já gravou o mesmo dado, fica o do Zepp.</string>
-    <string name="strap_missing">Calorias ainda não são lidas direto. A temperatura da pele aparece a partir da quarta noite: as primeiras mostram o que é normal para você. Se o estresse ou a temperatura ficarem vazios, veja no Zepp se a pulseira está medindo.</string>
+    <string name="strap_missing">Calorias ainda não são lidas direto. A temperatura da pele precisa de três noites anteriores, que mostram o que é normal para você. Se o estresse ou a temperatura ficarem vazios, veja no Zepp se a pulseira está medindo.</string>
     <string name="today_data_strap">Dados da pulseira de %1$s · atualizar</string>
     <string name="today_strap_battery_low">Pulseira com %1$d%% de bateria: carregue antes de dormir</string>
     <string name="today_strap_failed">Não deu para ler a pulseira: veja em Configurações, Helio Strap · tentar de novo</string>

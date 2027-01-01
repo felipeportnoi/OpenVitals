@@ -225,6 +225,17 @@ class StrapSyncTest {
         assertThat(nights.values.none { it.recorded }).isTrue()
     }
 
+    @Test fun `the first temperatures come with the sleep of their nights, later ones with the last day's`() = runTest {
+        turnOn()
+        settings.setNextStarts(mapOf(HistoryDataType.SLEEP_RESULT to start.epochSecond))
+        sync.readIfEnabled()
+        assertThat(asked[HistoryDataType.SLEEP_RESULT]).isEqualTo(asked[HistoryDataType.BODY_TEMPERATURE_ALL_DAY])
+
+        settings.setNextStarts(mapOf(HistoryDataType.BODY_TEMPERATURE_ALL_DAY to start.epochSecond))
+        sync.readIfEnabled()
+        assertThat(asked[HistoryDataType.SLEEP_RESULT]).isEqualTo(start.epochSecond - 86_400)
+    }
+
     @Test fun `without the sleep of a night its temperature is asked for again`() = runTest {
         turnOn()
         val next = mapOf(HistoryDataType.BODY_TEMPERATURE_ALL_DAY to start.epochSecond, HistoryDataType.STRESS_ALL_DAY to start.epochSecond)

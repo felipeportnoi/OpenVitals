@@ -149,6 +149,10 @@ class StrapSync internal constructor(
     }
 
     private fun startOf(type: HistoryDataType): Long {
+        // The first temperatures go back as far as any first read, and say nothing without the sleep of their nights.
+        if (type == HistoryDataType.SLEEP_RESULT && settings.nextStart(HistoryDataType.BODY_TEMPERATURE_ALL_DAY) == null) {
+            return now().minus(FirstRead).epochSecond
+        }
         val stored = settings.nextStart(type) ?: return now().minus(FirstRead).epochSecond
         return when (type) {
             // The hour the last read stopped in, whole: its records are written again with what came since.

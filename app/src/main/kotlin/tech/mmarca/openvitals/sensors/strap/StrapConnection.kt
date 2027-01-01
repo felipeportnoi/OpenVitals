@@ -12,6 +12,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
@@ -156,11 +157,10 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
             BatteryInfo.parseChannel(session.request(Endpoints.BATTERY, BatteryInfo.GET, BatteryTimeoutMillis) { BatteryInfo.parseChannel(it) != null })
                 ?.takeIf { it.level in 0..100 }
                 ?.let { StrapBattery(it.level, isCharging = it.charging == true, at = Instant.now()) }
-        } catch (_: ProtocolTimeoutException) {
-            null
-        } catch (_: ProtocolException) {
-            null
-        } catch (_: GattException) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Whatever it was, the history is already here.
             null
         }
     }

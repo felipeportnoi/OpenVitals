@@ -31,7 +31,8 @@ internal fun LowStrapBattery(percent: Int) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Dot(BrandColors.Low)
+        // Not the red of a low level: on a red day it would not show.
+        Dot(LocalContentColor.current)
         Text(
             text = stringResource(R.string.today_strap_battery_low, percent),
             style = MaterialTheme.typography.bodySmall,
