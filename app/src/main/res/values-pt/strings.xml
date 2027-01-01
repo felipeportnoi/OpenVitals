@@ -4661,6 +4661,8 @@
     <string name="today_stress_updated">Atualizado às %1$s</string>
     <string name="today_stress_missing">Sem batimentos hoje</string>
     <string name="today_heart_rate_caption">Atualizado às %1$s · de %2$s a %3$s no dia</string>
+    <string name="today_heart_rate_live">Ao vivo</string>
+    <string name="today_heart_rate_live_caption">Ao vivo · de %1$s a %2$s no dia</string>
     <string name="today_heart_rate_line">Frequência cardíaca ao longo do dia</string>
     <string name="today_my_day">Meu dia</string>
     <string name="today_cd_add">Adicionar registro</string>

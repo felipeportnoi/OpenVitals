@@ -97,6 +97,7 @@ private val HeroLeft = 120.dp
 @Composable
 fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigation: TodayNavigation) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val liveHeartRate = viewModel.liveHeartRate.collectAsStateWithLifecycle()
     val panelMetrics by viewModel.panelMetrics.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showPanelSheet by rememberSaveable { mutableStateOf(false) }
@@ -137,6 +138,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                     },
                     dataTime = { DataTimeLine(state.latestRecord, state.isPulling, state.strapFailed, onRefresh = viewModel::refresh) },
                     onCustomizePanel = { showPanelSheet = true },
+                    liveBpm = { liveHeartRate.value },
                 )
                 else -> ErrorMessage(stringResource(R.string.message_no_dashboard_data))
             }
@@ -172,6 +174,7 @@ internal fun TodayContent(
     dayNavigator: @Composable () -> Unit,
     dataTime: @Composable () -> Unit,
     onCustomizePanel: () -> Unit,
+    liveBpm: () -> Long? = { null },
 ) {
     val listState = rememberLazyListState()
     val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
@@ -197,7 +200,7 @@ internal fun TodayContent(
                 FigureCards(display, navigation, unitFormatter, timeFormatter, gutter.climbing(HeroOverlap + Spacing.md))
             }
             item(key = "heartRate") {
-                HeartRateCard(display.heartRate, unitFormatter, timeFormatter, onClick = { navigation.onOpenHeartRate(date) }, modifier = gutter.fillMaxWidth())
+                HeartRateCard(display.heartRate, liveBpm, unitFormatter, timeFormatter, onClick = { navigation.onOpenHeartRate(date) }, modifier = gutter.fillMaxWidth())
             }
             item(key = "monitor") {
                 HealthMonitorCard(display.comparison?.monitor, onClick = { navigation.onOpenHealthMonitor(date) }, modifier = gutter)

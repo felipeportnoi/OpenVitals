@@ -10,11 +10,18 @@ import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
@@ -38,6 +45,7 @@ import tech.mmarca.openvitals.domain.daily.ScreenStateLookback
 import tech.mmarca.openvitals.domain.daily.StandingDays
 import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
 import tech.mmarca.openvitals.features.journal.ScreenUseSource
+import tech.mmarca.openvitals.sensors.ble.LiveHeartRateSource
 
 @Immutable
 data class TodayUiState(
@@ -71,6 +79,7 @@ class TodayViewModel @Inject constructor(
     private val mirrorSync: MirrorSync,
     private val strapSync: StrapSync,
     private val strapSettings: StrapSettings,
+    liveHeartRateSource: LiveHeartRateSource,
 ) : ViewModel() {
 
     private class CachedFigures(val date: LocalDate, val readAt: Instant, val figures: HistoryFigures)
@@ -78,6 +87,12 @@ class TodayViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TodayUiState())
     val uiState: StateFlow<TodayUiState> = _uiState.asStateFlow()
     val panelMetrics: StateFlow<Set<DailyMetric>> = panelPreferences.panelMetricsFlow
+
+    /** The heart rate right now, on today's page and only while the screen is on: the sensor is connected for it. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val liveHeartRate: StateFlow<Long?> = _uiState.map { it.selectedDate == LocalDate.now() }.distinctUntilChanged()
+        .flatMapLatest { isToday -> if (isToday) liveHeartRateSource.bpm() else flowOf(null) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     private val loadCoordinator = LoadCoordinator()
     private var userPinnedPastDay = false
     private var resumedOnce = false

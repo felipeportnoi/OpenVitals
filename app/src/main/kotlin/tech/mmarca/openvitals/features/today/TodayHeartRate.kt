@@ -55,30 +55,37 @@ internal fun heartRateDay(samples: List<HeartRateSample>, date: LocalDate, zone:
     )
 }
 
-/** The day's last heart rate over the line of the whole day. */
+/** The heart rate right now when a sensor sends it, else the day's last one, over the line of the whole day. [liveBpm] is read here alone: it changes every second. */
 @Composable
 internal fun HeartRateCard(
     heartRate: HeartRateDay?,
+    liveBpm: () -> Long?,
     unitFormatter: UnitFormatter,
     timeFormatter: DateTimeFormatter,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val live = liveBpm()
     FigureCard(
         title = stringResource(R.string.screen_heart_rate),
-        caption = heartRate?.let {
-            stringResource(
-                R.string.today_heart_rate_caption,
-                it.latestTime.localTime(timeFormatter),
-                unitFormatter.heartRate(it.lowestBpm).value,
-                unitFormatter.heartRate(it.highestBpm).text,
-            )
-        } ?: stringResource(R.string.today_stress_missing),
+        caption = when {
+            heartRate != null -> {
+                val lowest = unitFormatter.heartRate(minOf(heartRate.lowestBpm, live ?: heartRate.lowestBpm)).value
+                val highest = unitFormatter.heartRate(maxOf(heartRate.highestBpm, live ?: heartRate.highestBpm)).text
+                if (live != null) {
+                    stringResource(R.string.today_heart_rate_live_caption, lowest, highest)
+                } else {
+                    stringResource(R.string.today_heart_rate_caption, heartRate.latestTime.localTime(timeFormatter), lowest, highest)
+                }
+            }
+            live != null -> stringResource(R.string.today_heart_rate_live)
+            else -> stringResource(R.string.today_stress_missing)
+        },
         modifier = modifier,
         onClick = onClick,
         figure = {
             Text(
-                text = figureText(heartRate?.let { unitFormatter.heartRate(it.latestBpm).text } ?: stringResource(R.string.today_value_missing)),
+                text = figureText((live ?: heartRate?.latestBpm)?.let { unitFormatter.heartRate(it).text } ?: stringResource(R.string.today_value_missing)),
                 style = numberStyle(CardFigureSize),
             )
         },

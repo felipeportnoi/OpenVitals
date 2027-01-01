@@ -9,6 +9,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -59,6 +61,7 @@ class TodayViewModelTest {
         mirrorSync = mirrorSync,
         strapSync = strapSync,
         strapSettings = strapSettings,
+        liveHeartRateSource = { flowOf(72L) },
     )
 
     /** The pass over the samples runs off the main thread, so the page is waited for. */
@@ -77,6 +80,15 @@ class TodayViewModelTest {
         assertThat(state.display!!.recovery).isNull()
         assertThat(state.display.day.rings.recoveryGap).isEqualTo(RecoveryGap.NO_HRV)
         assertThat(state.display.strainGap).isEqualTo(StrainGap.NO_HEART_RATE)
+    }
+
+    @Test fun `the heart rate right now is shown on today's page alone`() = runTest {
+        val vm = viewModel()
+        assertThat(vm.liveHeartRate.first { it != null }).isEqualTo(72)
+
+        vm.previousDay()
+        backgroundScope.launch { vm.liveHeartRate.collect {} }
+        assertThat(vm.liveHeartRate.first { it == null }).isNull()
     }
 
     @Test fun `a missing grant is told apart, and the next visit reads again`() = runTest {
