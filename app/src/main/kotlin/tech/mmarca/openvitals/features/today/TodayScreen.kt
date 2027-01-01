@@ -73,6 +73,7 @@ data class TodayNavigation(
     val onOpenStrain: (LocalDate) -> Unit,
     val onOpenHealthMonitor: (LocalDate) -> Unit,
     val onOpenStress: (LocalDate) -> Unit,
+    val onOpenHeartRate: (LocalDate) -> Unit,
     val onOpenMetric: (DailyMetric, LocalDate) -> Unit,
     val onOpenActivity: (String) -> Unit,
     val onStartStrength: () -> Unit,
@@ -89,8 +90,8 @@ private val ContentMaxWidth = 720.dp
 private val HeroLeft = 120.dp
 
 /**
- * The home screen: the day's recovery as the colour of its top, with one tip and the three rings on it; HRV, stress and
- * the health monitor; the day itself (activities, tonight, the journal), the plan and the user's own panel. The figures come first; what
+ * The home screen: the day's recovery as the colour of its top, with one tip and the three rings on it; HRV, stress,
+ * the day's heart rate and the health monitor; the day itself (activities, tonight, the journal), the plan and the user's own panel. The figures come first; what
  * compares with the days before follows once those are read.
  */
 @Composable
@@ -194,6 +195,9 @@ internal fun TodayContent(
             item(key = "hero") { TodayHero(display, tone, unitFormatter, navigation, day = dayNavigator, dataTime = dataTime) }
             item(key = "figures") {
                 FigureCards(display, navigation, unitFormatter, timeFormatter, gutter.climbing(HeroOverlap + Spacing.md))
+            }
+            item(key = "heartRate") {
+                HeartRateCard(display.heartRate, unitFormatter, timeFormatter, onClick = { navigation.onOpenHeartRate(date) }, modifier = gutter.fillMaxWidth())
             }
             item(key = "monitor") {
                 HealthMonitorCard(display.comparison?.monitor, onClick = { navigation.onOpenHealthMonitor(date) }, modifier = gutter)

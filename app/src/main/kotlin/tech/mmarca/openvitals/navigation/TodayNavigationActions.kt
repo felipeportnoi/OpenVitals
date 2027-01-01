@@ -20,6 +20,7 @@ internal fun todayNavigation(navController: NavController): TodayNavigation {
         onOpenStrain = { open(Screen.RingStrain, it) },
         onOpenHealthMonitor = { open(Screen.MonitorHealth, it) },
         onOpenStress = { open(Screen.MonitorStress, it) },
+        onOpenHeartRate = { navController.navigate(Screen.Metric.createRoute(DashboardWidgetId.AVG_HEART_RATE.name).withSelectedDay(it)) },
         onOpenMetric = { metric, date -> navController.navigate(Screen.MetricTrend.createRoute(metric.name).withSelectedDay(date)) },
         onOpenActivity = { navController.navigate(Screen.ActivityDetail.createRoute(it)) },
         onStartStrength = { record(StrengthActivityTypeId) },

@@ -4679,6 +4679,8 @@
     <string name="today_stress_high">High</string>
     <string name="today_stress_updated">Updated %1$s</string>
     <string name="today_stress_missing">No heart rate today</string>
+    <string name="today_heart_rate_caption">Updated %1$s · %2$s to %3$s in the day</string>
+    <string name="today_heart_rate_line">Heart rate through the day</string>
     <string name="today_my_day">My day</string>
     <string name="today_cd_add">Add a record</string>
     <string name="today_activities">Activities</string>

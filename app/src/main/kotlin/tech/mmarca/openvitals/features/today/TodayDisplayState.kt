@@ -83,6 +83,7 @@ data class TodayDisplay(
     val coaching: DailyCoaching? = null,
     val activities: List<DayActivity> = emptyList(),
     val stress: StressDay? = null,
+    val heartRate: HeartRateDay? = null,
     val journalWeek: List<JournalDay> = emptyList(),
     /** Only on today's page. */
     val tonight: TonightSleep? = null,
@@ -163,6 +164,7 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
             workouts = workouts.map { it.startTime..it.endTime },
             sleep = reads.rings.sleepSessions.map { it.startTime..it.endTime },
         )?.takeIf { it.points.isNotEmpty() },
+        heartRate = heartRateDay(reads.rings.heartRate, inputs.date, zone),
         journalWeek = journalWeek(inputs.date, inputs.answers),
         tonight = tonight,
         comparison = inputs.figures?.let { comparisonOf(inputs, history) },

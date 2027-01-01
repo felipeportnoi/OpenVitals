@@ -7,7 +7,7 @@ Regras de interface para o app. Coloque na raiz do projeto como `DESIGN.md` e ci
 ## 1. Tela inicial
 
 - "Como estou hoje?" se responde com três anéis: sono, recuperação e esforço, com o "seu normal" num arco fino dentro de cada um. Decisão do usuário: um único número grande foi testado e recusado.
-- A tela segue a estrutura do app da WHOOP, a pedido do usuário, que achou a versão em linhas sem graça: o dia numa pílula, os três anéis, VFC e estresse lado a lado com sua linha, o monitor de saúde, "Meu dia" (atividades, sono desta noite, diário), "Meu plano" e "Meu painel". Nome, logo e textos são só nossos.
+- A tela segue a estrutura do app da WHOOP, a pedido do usuário, que achou a versão em linhas sem graça: o dia numa pílula, os três anéis, VFC e estresse lado a lado com sua linha, os batimentos do dia, o monitor de saúde, "Meu dia" (atividades, sono desta noite, diário), "Meu plano" e "Meu painel". Nome, logo e textos são só nossos.
 - O topo inteiro toma a cor da recuperação do dia: verde, âmbar ou vermelho, e ardósia quando não há nota. A palavra da faixa é o título, com a dica logo abaixo, e os anéis são brancos. Decisão do usuário, que escolheu esta entre três versões; antes tinha achado a tela sem graça.
 - Ao rolar, os três anéis viram uma barra de anéis pequenos, na cor do dia.
 - No máximo uma dica.

@@ -4,6 +4,8 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlin.math.sin
+import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.DailyCoaching
 import tech.mmarca.openvitals.domain.daily.DailyMetric
@@ -30,6 +32,7 @@ import tech.mmarca.openvitals.features.today.StrainGap
 import tech.mmarca.openvitals.features.today.TodayComparison
 import tech.mmarca.openvitals.features.today.TodayDisplay
 import tech.mmarca.openvitals.features.today.TodayNavigation
+import tech.mmarca.openvitals.features.today.heartRateDay
 
 /** Made-up days for the home screen, in the states DESIGN.md asks to see. */
 internal object TodayFixtures {
@@ -96,6 +99,11 @@ internal object TodayFixtures {
             DayActivity("run", "Morning run", 56, at(7, 30), at(8, 10), 7.8, Duration.ofMinutes(40)),
         ),
         stress = StressDay(listOf(StressPoint(at(9), 0.6), StressPoint(at(10), 1.1), StressPoint(at(11), 0.8))),
+        heartRate = heartRateDay(
+            (0 until 130).map { HeartRateSample(at(0).plusSeconds(it * 600L), (62 + 14 * sin(it / 9.0) + it / 6 + it % 4 * 3).toLong(), "test") },
+            date,
+            zone,
+        ),
         journalWeek = week,
         tonight = TonightSleep(LocalTime.of(22, 50), LocalTime.of(6, 45), Duration.ofMinutes(475), wakeIsAlarm = false),
         comparison = comparison(usual, figures),
@@ -131,6 +139,7 @@ internal object TodayFixtures {
         onOpenStrain = {},
         onOpenHealthMonitor = {},
         onOpenStress = {},
+        onOpenHeartRate = {},
         onOpenMetric = { _, _ -> },
         onOpenActivity = {},
         onStartStrength = {},

@@ -76,7 +76,7 @@ private fun HrvCard(display: TodayDisplay, unitFormatter: UnitFormatter, modifie
         },
         modifier = modifier,
         onClick = onClick,
-        figure = { Text(figureText(value?.let { DailyMetric.HRV.format(it, unitFormatter) } ?: stringResource(R.string.today_value_missing)), style = numberStyle(FigureSize)) },
+        figure = { Text(figureText(value?.let { DailyMetric.HRV.format(it, unitFormatter) } ?: stringResource(R.string.today_value_missing)), style = numberStyle(CardFigureSize)) },
     ) {
         // The nights have no gaps between them: one without a reading is not in the list.
         DayLineChart(points, BrandColors.Good, stringResource(R.string.today_hrv_line), it, gap = 1f)
@@ -95,7 +95,7 @@ private fun StressCard(display: TodayDisplay, timeFormatter: DateTimeFormatter, 
         modifier = modifier,
         onClick = onClick,
         figure = {
-            Text(latest?.let { unitFormatter.decimal(it.score, 1) } ?: stringResource(R.string.today_value_missing), style = numberStyle(FigureSize), modifier = Modifier.alignByBaseline())
+            Text(latest?.let { unitFormatter.decimal(it.score, 1) } ?: stringResource(R.string.today_value_missing), style = numberStyle(CardFigureSize), modifier = Modifier.alignByBaseline())
             latest?.let {
                 val level = stressLevel(it.score)
                 Text(stringResource(level.labelRes), style = MaterialTheme.typography.titleMedium, color = level.color.asText(), modifier = Modifier.alignByBaseline())
@@ -108,7 +108,7 @@ private fun StressCard(display: TodayDisplay, timeFormatter: DateTimeFormatter, 
 
 /** A figure with the line behind it. */
 @Composable
-private fun FigureCard(
+internal fun FigureCard(
     title: String,
     caption: String,
     modifier: Modifier,
@@ -126,7 +126,7 @@ private fun FigureCard(
     }
 }
 
-private val FigureSize = 28.sp
+internal val CardFigureSize = 28.sp
 private val LineHeight = 44.dp
 private const val LineNights = 7
 private const val LineRoom = 0.1f
