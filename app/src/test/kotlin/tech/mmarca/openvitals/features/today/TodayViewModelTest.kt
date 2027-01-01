@@ -48,6 +48,7 @@ class TodayViewModelTest {
     private val strapSettings = mockk<StrapSettings> {
         every { enabled } returns false
         every { latestRecord } returns null
+        every { lowBattery(any()) } returns null
     }
 
     private fun viewModel() = TodayViewModel(

@@ -6,7 +6,7 @@
     android:targetCellHeight="1"
     android:maxResizeWidth="360dp"
     android:maxResizeHeight="180dp"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="0"
     android:description="@string/home_metric_widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:configure="tech.mmarca.openvitals.features.homewidgets.HomeMetricWidgetConfigurationActivity"

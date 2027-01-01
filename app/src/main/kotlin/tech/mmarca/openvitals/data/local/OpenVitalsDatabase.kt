@@ -37,6 +37,10 @@ import tech.mmarca.openvitals.data.local.rundynamics.RunDynamicsMinuteEntity
 import tech.mmarca.openvitals.data.local.sleep.SleepNoteDao
 import tech.mmarca.openvitals.data.local.sleep.SleepNoteEntity
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
+import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureDao
+import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureEntity
+import tech.mmarca.openvitals.data.local.strap.StrapStressDao
+import tech.mmarca.openvitals.data.local.strap.StrapStressEntity
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginEntity
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyChainCursorKey
 import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
@@ -65,6 +69,8 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
         RunDynamicsMinuteEntity::class,
         SleepNoteEntity::class,
         JournalAnswerEntity::class,
+        StrapStressEntity::class,
+        StrapNightTemperatureEntity::class,
     ],
     version = OpenVitalsDatabase.VERSION,
     exportSchema = true,
@@ -98,10 +104,14 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun journalAnswerDao(): JournalAnswerDao
 
+    abstract fun strapStressDao(): StrapStressDao
+
+    abstract fun strapNightTemperatureDao(): StrapNightTemperatureDao
+
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 30
+        const val VERSION = 31
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -390,6 +400,13 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
             }
         }
 
+        /** What the band measures and Health Connect does not keep: its stress, and each night's temperature in degrees. */
+        val MIGRATION_30_31 = object : Migration(30, 31) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createStrapTables(db)
+            }
+        }
+
         /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
@@ -425,6 +442,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_27_28,
                 MIGRATION_28_29,
                 MIGRATION_29_30,
+                MIGRATION_30_31,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */

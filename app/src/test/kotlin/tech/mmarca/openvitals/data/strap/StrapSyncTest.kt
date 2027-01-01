@@ -1,19 +1,28 @@
 package tech.mmarca.openvitals.data.strap
 
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.StepsRecord
 import com.google.common.truth.Truth.assertThat
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.reflect.KClass
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
 import org.openstrap.protocol.history.ActivitySample
 import org.openstrap.protocol.history.HistoryDataType
+import org.openstrap.protocol.history.StressSample
+import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureDao
+import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureEntity
+import tech.mmarca.openvitals.data.local.strap.StrapStressDao
+import tech.mmarca.openvitals.data.local.strap.StrapStressEntity
 import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
 import tech.mmarca.openvitals.data.mirror.db.toMirrorRow
 import tech.mmarca.openvitals.data.mirror.MirrorSampleRecords
 import tech.mmarca.openvitals.data.mirror.read.ZeppPackage
+import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.domain.strap.StrapReadings
 import tech.mmarca.openvitals.sensors.strap.StrapException
 import tech.mmarca.openvitals.sensors.strap.StrapFailure
@@ -35,7 +44,11 @@ class StrapSyncTest {
     private val settings = StrapSettings(prefs, ReversedBox)
     private val written = mutableListOf<Record>()
     private val deleted = mutableListOf<String>()
+    private val stress = mutableMapOf<Long, StrapStressEntity>()
+    private val nights = sortedMapOf<Long, StrapNightTemperatureEntity>()
     private var granted = true
+    private var temperatureGranted = true
+    private var insertFails: (Record) -> Boolean = { false }
     private var asked = mapOf<HistoryDataType, Long>()
     private var answer: () -> StrapReadings = { minutes(0 until 60) }
 
@@ -46,10 +59,26 @@ class StrapSyncTest {
         }
     }
     private val sync: StrapSync = StrapSync(
-        source, settings, database.recordDao(), OwnPackage,
-        grantedPermissions = { if (granted) sync().writePermissions else emptySet() },
-        insert = { records -> written += records },
+        source, settings, database.recordDao(),
+        StrapOwnData(
+            object : StrapStressDao {
+                override suspend fun between(start: Long, end: Long) = stress.values.filter { it.epochSecond in start until end }
+                override suspend fun replace(readings: List<StrapStressEntity>) = readings.forEach { stress[it.epochSecond] = it }
+            },
+            object : StrapNightTemperatureDao {
+                override suspend fun since(startEpochDay: Long) = nights.values.filter { it.epochDay >= startEpochDay }
+                override suspend fun replace(nights: List<StrapNightTemperatureEntity>) =
+                    nights.forEach { this@StrapSyncTest.nights[it.epochDay] = it }
+            },
+            database.recordDao(),
+        ),
+        OwnPackage,
+        grantedPermissions = {
+            (if (granted) sync().writePermissions else emptySet()) + (if (temperatureGranted) setOf(TemperatureWritePermission) else emptySet())
+        },
+        insert = { records -> if (records.any(insertFails)) error("refused") else written += records },
         delete = { _: KClass<out Record>, ids -> deleted += ids },
+        temperatureIsSupported = { true },
         now = { start.plusSeconds(4 * 3600) },
     )
 
@@ -152,6 +181,74 @@ class StrapSyncTest {
     @Test fun `only 32 hexadecimal digits are a key`() {
         assertThat(parseStrapKey("0011223344")).isNull()
         assertThat(parseStrapKey("zz112233445566778899aabbccddeeff")).isNull()
+    }
+
+    private fun knownNight(daysAgo: Long, recorded: Boolean) = LocalDate.of(2026, 12, 30).minusDays(daysAgo).let { day ->
+        val midnight = day.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
+        nights[day.toEpochDay()] = StrapNightTemperatureEntity(day.toEpochDay(), midnight, midnight + 6 * 3600, 34.0 + daysAgo, recorded)
+    }
+
+    @Test fun `the band's stress is kept, its gaps are not`() = runTest {
+        turnOn()
+        answer = {
+            StrapReadings(listOf(0, 42, 255).mapIndexed { i, value -> StressSample(start.epochSecond + i * 60, value, true) }, emptyList(), emptyMap(), emptySet())
+        }
+        sync.readIfEnabled()
+
+        assertThat(stress.values).containsExactly(StrapStressEntity(start.epochSecond + 60, 42))
+    }
+
+    @Test fun `a night goes to Health Connect once, as the difference from the nights before`() = runTest {
+        turnOn()
+        (1L..4L).forEach { knownNight(it, recorded = false) }
+        sync.readIfEnabled()
+        sync.readIfEnabled()
+
+        val night = written.filterIsInstance<SkinTemperatureRecord>().single()
+        assertThat(night.deltas.single().delta.inCelsius).isWithin(0.001).of(35.0 - 37.0)
+        assertThat(nights.values.count { it.recorded }).isEqualTo(1)
+    }
+
+    @Test fun `temperature that cannot be written costs the rest nothing and waits`() = runTest {
+        turnOn()
+        (1L..4L).forEach { knownNight(it, recorded = false) }
+        temperatureGranted = false
+        sync.readIfEnabled()
+        assertThat(sync.missingTemperaturePermission()).containsExactly(TemperatureWritePermission)
+
+        temperatureGranted = true
+        insertFails = { it is SkinTemperatureRecord }
+        sync.readIfEnabled()
+
+        assertThat(sync.state.value).isInstanceOf(StrapSyncState.Done::class.java)
+        assertThat(written.filterIsInstance<StepsRecord>()).isNotEmpty()
+        assertThat(nights.values.none { it.recorded }).isTrue()
+    }
+
+    @Test fun `without the sleep of a night its temperature is asked for again`() = runTest {
+        turnOn()
+        val next = mapOf(HistoryDataType.BODY_TEMPERATURE_ALL_DAY to start.epochSecond, HistoryDataType.STRESS_ALL_DAY to start.epochSecond)
+        answer = { StrapReadings(emptyList(), emptyList(), next, setOf(HistoryDataType.SLEEP_RESULT)) }
+        sync.readIfEnabled()
+
+        assertThat(settings.nextStart(HistoryDataType.BODY_TEMPERATURE_ALL_DAY)).isNull()
+        assertThat(settings.nextStart(HistoryDataType.STRESS_ALL_DAY)).isEqualTo(start.epochSecond)
+    }
+
+    @Test fun `a low battery is said while it is news, and a read that did not hear of it keeps the last`() = runTest {
+        turnOn()
+        val low = StrapBattery(15, isCharging = false, at = start)
+        answer = { StrapReadings(emptyList(), emptyList(), emptyMap(), emptySet(), low) }
+        sync.readIfEnabled()
+        answer = { minutes(0 until 60) }
+        sync.readIfEnabled()
+
+        assertThat(settings.lowBattery(start.plusSeconds(3600))).isEqualTo(low)
+        assertThat(settings.lowBattery(start.plusSeconds(25 * 3600))).isNull()
+        settings.battery = low.copy(isCharging = true)
+        assertThat(settings.lowBattery(start)).isNull()
+        settings.battery = low.copy(percent = 21)
+        assertThat(settings.lowBattery(start)).isNull()
     }
 
     private companion object {

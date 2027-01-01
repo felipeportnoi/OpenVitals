@@ -29,6 +29,7 @@ import tech.mmarca.openvitals.domain.daily.healthMonitor
 import tech.mmarca.openvitals.domain.daily.isNightScreen
 import tech.mmarca.openvitals.domain.daily.latestByDayAndFactor
 import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
+import tech.mmarca.openvitals.domain.daily.measuredStressDay
 import tech.mmarca.openvitals.domain.daily.optimalStrainRange
 import tech.mmarca.openvitals.domain.daily.resolveJournalValue
 import tech.mmarca.openvitals.domain.daily.standingOf
@@ -125,6 +126,7 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
     val workouts = reads.workouts.filter { it.startTime.atZone(zone).toLocalDate() == inputs.date }
     val dayStart = inputs.date.atStartOfDay(zone).toInstant()
     val nights = mainSleepPerNight(reads.rings.sleepSessions, zone)
+    val dayHeartRate = reads.rings.heartRate.filter { !it.time.isBefore(dayStart) }
     val tonight = if (!isToday) {
         null
     } else {
@@ -157,8 +159,8 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
             if (advice.suggestedBedtime == null || tonight == null) advice else advice.copy(suggestedBedtime = tonight.bedtime)
         },
         activities = dayActivities(rings.sleep, workouts, reads, rings.vitals.strainRestingBpm),
-        stress = stressDay(
-            samples = reads.rings.heartRate.filter { !it.time.isBefore(dayStart) },
+        stress = measuredStressDay(reads.measuredStress, dayHeartRate) ?: stressDay(
+            samples = dayHeartRate,
             restingBpm = rings.vitals.restingHeartRateBpm ?: rings.vitals.restingHeartRateBaselineBpm,
             maxBpm = reads.rings.observedMaxBpm,
             workouts = workouts.map { it.startTime..it.endTime },

@@ -379,6 +379,19 @@ class OpenVitalsDatabaseMigrationTest {
     }
 
     @Test
+    fun `migration 30 to 31 adds what the band alone measures and copies nothing`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_30_31.migrate(db)
+
+        assertEquals(30, OpenVitalsDatabase.MIGRATION_30_31.startVersion)
+        assertEquals(31, OpenVitalsDatabase.MIGRATION_30_31.endVersion)
+        verify { db.execSQL(match { it.contains("CREATE TABLE IF NOT EXISTS `strap_stress`") }) }
+        verify { db.execSQL(match { it.contains("CREATE TABLE IF NOT EXISTS `strap_night_temperature`") }) }
+        verify(exactly = 0) { db.execSQL(match { it.contains("INSERT") }) }
+    }
+
+    @Test
     fun `migration 29 to 30 adds the journal answers table and copies nothing`() {
         val db = mockk<SupportSQLiteDatabase>(relaxed = true)
 

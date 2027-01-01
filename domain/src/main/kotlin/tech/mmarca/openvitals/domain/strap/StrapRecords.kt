@@ -7,12 +7,16 @@ import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Percentage
+import androidx.health.connect.client.units.Temperature
+import androidx.health.connect.client.units.TemperatureDelta
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.reflect.KClass
 import org.openstrap.protocol.history.ActivitySample
@@ -27,6 +31,11 @@ import org.openstrap.protocol.history.SpO2Reading
 
 /** What every id of a record read from the strap starts with. */
 const val StrapClientIdPrefix = "helio-strap:"
+
+private const val TemperatureId = "skin-temperature:"
+
+/** The id of the skin temperature of the night that ends on [date]. */
+fun skinTemperatureClientId(date: LocalDate): String = StrapClientIdPrefix + TemperatureId + date.toEpochDay()
 
 /** The record types a read of the strap writes. */
 val StrapRecordTypes: List<KClass<out Record>> = listOf(
@@ -115,15 +124,26 @@ class StrapRecords(private val zone: ZoneId, private val version: Long) {
         )
     }
 
+    /** The main sleep of each day the strap gave one for, by the day it ends on. */
+    internal fun mainSleeps(readings: StrapReadings): Map<LocalDate, TimeSpan> =
+        readings.records.filterIsInstance<SleepResult>().associateBy { it.day(zone) }.values
+            .mapNotNull { result -> mainSpan(result)?.let { it.end.atZone(zone).toLocalDate() to it } }
+            .toMap()
+
+    private fun mainSpan(result: SleepResult): TimeSpan? {
+        fun time(minute: Int) = Instant.ofEpochSecond(result.resolveTime(minute, zone))
+        val stages = result.orderedStages
+        val first = stages.firstOrNull() ?: return null
+        val end = result.mainSleepEndFixed.takeIf { it > first.start }?.let(::time) ?: time(stages.last().stop + 1)
+        return TimeSpan(time(first.start), end).takeIf { it.start < it.end && it.end.epochSecond - it.start.epochSecond <= LongestSleep }
+    }
+
     private fun sleep(result: SleepResult): List<Record> {
         fun time(minute: Int) = Instant.ofEpochSecond(result.resolveTime(minute, zone))
         // A stage's stop is the last minute it covers.
         fun span(start: Int, stop: Int) = TimeSpan(time(start), time(stop + 1)).takeIf { it.start < it.end }
-        val stages = result.mainStages.filter { it.stop >= it.start }.sortedBy { it.start }
-        val main = stages.firstOrNull()?.let { first ->
-            val end = result.mainSleepEndFixed.takeIf { it > first.start }?.let(::time) ?: time(stages.last().stop + 1)
-            TimeSpan(time(first.start), end).takeIf { it.start < it.end && it.end.epochSecond - it.start.epochSecond <= LongestSleep }
-        }
+        val stages = result.orderedStages
+        val main = mainSpan(result)
         val day = result.day(zone)
         val naps = result.shortSleeps.mapNotNull { span(it.start, it.stop) }.filter { nap -> main == null || !nap.overlaps(main) }
         return listOfNotNull(main?.let { session(it, stages, ::time, "sleep:$day") }) +
@@ -169,6 +189,21 @@ class StrapRecords(private val zone: ZoneId, private val version: Long) {
         }
     }
 
+    /**
+     * A night's skin temperature the way Health Connect keeps it: what is usual for the user, and how far
+     * from that the night was.
+     */
+    fun skinTemperature(night: NightTemperature, baseline: Double): SkinTemperatureRecord = SkinTemperatureRecord(
+        startTime = night.span.start,
+        startZoneOffset = offsetAt(night.span.start),
+        endTime = night.span.end,
+        endZoneOffset = offsetAt(night.span.end),
+        metadata = metadata(TemperatureId + night.date.toEpochDay()),
+        deltas = listOf(SkinTemperatureRecord.Delta(night.span.start, TemperatureDelta.celsius(night.celsius - baseline))),
+        baseline = Temperature.celsius(baseline),
+        measurementLocation = SkinTemperatureRecord.MEASUREMENT_LOCATION_WRIST,
+    )
+
     private fun metadata(id: String) = Metadata.autoRecorded(
         clientRecordId = StrapClientIdPrefix + id,
         clientRecordVersion = version,
@@ -176,6 +211,9 @@ class StrapRecords(private val zone: ZoneId, private val version: Long) {
     )
 
     private fun offsetAt(time: Instant) = zone.rules.getOffset(time)
+
+    private val SleepResult.orderedStages: List<SleepStage>
+        get() = mainStages.filter { it.stop >= it.start }.sortedBy { it.start }
 
     private val ActivitySample.at: Instant get() = Instant.ofEpochSecond(timestamp)
 

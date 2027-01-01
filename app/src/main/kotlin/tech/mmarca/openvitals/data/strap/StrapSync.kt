@@ -29,6 +29,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.protocol.history.HistoryDataType
+import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureDao
+import tech.mmarca.openvitals.data.local.strap.StrapStressDao
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
 import tech.mmarca.openvitals.data.mirror.db.MirrorOriginSpan
 import tech.mmarca.openvitals.data.mirror.db.MirrorRecordDao
@@ -63,10 +65,12 @@ class StrapSync internal constructor(
     private val source: StrapSource,
     private val settings: StrapSettings,
     private val mirror: MirrorRecordDao,
+    private val ownData: StrapOwnData,
     private val ownPackage: String,
     private val grantedPermissions: suspend () -> Set<String>,
     private val insert: suspend (List<Record>) -> Unit,
     private val delete: suspend (KClass<out Record>, List<String>) -> Unit,
+    private val temperatureIsSupported: () -> Boolean,
     private val now: () -> Instant,
 ) {
     @Inject
@@ -74,16 +78,22 @@ class StrapSync internal constructor(
         source: StrapSource,
         settings: StrapSettings,
         mirror: MirrorRecordDao,
+        stress: StrapStressDao,
+        nights: StrapNightTemperatureDao,
         healthConnect: HealthConnectManager,
         writer: AppleHealthImportRepository,
         @ApplicationContext context: Context,
     ) : this(
-        source, settings, mirror, context.packageName, healthConnect::grantedPermissions,
-        writer::insertImportedRecords, writer::deleteImportedRecordsByClientIds, Instant::now,
+        source, settings, mirror, StrapOwnData(stress, nights, mirror), context.packageName, healthConnect::grantedPermissions,
+        writer::insertImportedRecords, writer::deleteImportedRecordsByClientIds, healthConnect::isSkinTemperatureAvailable, Instant::now,
     )
 
     /** What a read writes; asked for on the strap's settings screen. */
     val writePermissions: Set<String> = StrapRecordTypes.map(HealthPermission::getWritePermission).toSet()
+
+    /** The grant to write skin temperature, when this phone has such a record and the grant is missing. The rest is read without it. */
+    suspend fun missingTemperaturePermission(): Set<String> =
+        if (temperatureIsSupported() && TemperatureWritePermission !in grantedPermissions()) setOf(TemperatureWritePermission) else emptySet()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Mutex()
@@ -118,13 +128,22 @@ class StrapSync internal constructor(
         // All of them: a type read and not saved would be passed over by the next read.
         if (!granted.containsAll(writePermissions)) return StrapSyncState.NoWritePermission
         val readings = source.read(key, ::startOf) { _state.value = StrapSyncState.Running(it) }
-        val records = StrapRecords(ZoneId.systemDefault(), version = now().epochSecond).of(readings)
+        settings.battery = readings.battery ?: settings.battery
+        val zone = ZoneId.systemDefault()
+        val mapping = StrapRecords(zone, version = now().epochSecond)
+        val records = mapping.of(readings)
         val since = minOf(now().minus(FirstRead), records.minOfOrNull { it.span.start } ?: now()).minus(Duration.ofDays(1))
         val zepp = zeppCoverage(since)
         val fresh = records.filterNot { zepp.covers(it::class, it.span) }
         fresh.chunked(InsertBatch).forEach { insert(it) }
         removeCovered(zepp, since)
-        settings.setNextStarts(readings.nextStart)
+        ownData.save(readings, zone)
+        // A night is not known without its sleep: its minutes are asked for again with it.
+        val lacksNights = HistoryDataType.SLEEP_RESULT in readings.failed
+        settings.setNextStarts(if (lacksNights) readings.nextStart - HistoryDataType.BODY_TEMPERATURE_ALL_DAY else readings.nextStart)
+        if (temperatureIsSupported() && TemperatureWritePermission in granted) {
+            ownData.recordNights(mapping, now().atZone(zone).toLocalDate(), insert, delete)
+        }
         records.maxOfOrNull { it.span.end }?.let { settings.latestRecord = maxOf(it, settings.latestRecord ?: it) }
         return StrapSyncState.Done(fresh.size, partial = readings.failed.isNotEmpty())
     }
@@ -136,6 +155,8 @@ class StrapSync internal constructor(
             HistoryDataType.ACTIVITY -> stored - stored % SecondsPerHour
             // The strap rewrites a night as it learns more of it.
             HistoryDataType.SLEEP_RESULT, HistoryDataType.RESTING_HEART_RATE -> stored - SecondsPerDay
+            // Whole nights only.
+            HistoryDataType.BODY_TEMPERATURE_ALL_DAY -> stored - SecondsPerDay
             else -> stored
         }
     }

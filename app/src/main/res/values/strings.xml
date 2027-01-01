@@ -4799,6 +4799,9 @@
     <string name="info_calories_good">It helps to follow a diet. There is no right number for everyone.</string>
     <string name="info_stress_what">How much your body is on alert now, from 0 to 3.</string>
     <string name="info_stress_how">Compares your heart rate with your resting rate. Workouts, the half hour after them and sleep do not count. Coffee, heat and standing up also raise it.</string>
+    <string name="info_stress_measured_what">How much your body is on alert, from 1 to 100, as the band measured it.</string>
+    <string name="info_stress_measured_how">It is the band\'s own number, the same Zepp shows, as a mean of every ten minutes. Sleep counts too.</string>
+    <string name="info_stress_measured_good">Under 60 for most of the day. From 60 it is medium, from 80 high. Short peaks are normal.</string>
     <string name="info_stress_good">Low (under 1.7) for most of the day. Short peaks are normal.</string>
     <string name="info_what">What it is</string>
     <string name="info_how">How it is measured</string>
@@ -5032,6 +5035,11 @@
     <string name="strap_kind_oxygen">blood oxygen</string>
     <string name="strap_kind_breath">breathing rate</string>
     <string name="strap_kind_workouts">workouts</string>
+    <string name="strap_kind_stress">stress</string>
+    <string name="strap_kind_temperature">skin temperature</string>
+    <string name="strap_battery">Band battery: %1$d%% (%2$s)</string>
+    <string name="strap_battery_charging">Band battery: %1$d%%, charging (%2$s)</string>
+    <string name="strap_no_temperature_write">Allow writing skin temperature to also see each night\'s. The rest works without it.</string>
     <string name="strap_done">Done. New or updated records: %1$d</string>
     <string name="strap_done_partial">Records saved: %1$d. The band did not answer for some data; the next read asks for it again.</string>
     <string name="strap_no_write">To keep what it reads, the app needs to write to Health Connect.</string>
@@ -5046,7 +5054,8 @@
     <string name="strap_zepp_one_link">The band talks to one app at a time. Force stop Zepp before a read, in the phone\'s settings.</string>
     <string name="strap_zepp_keep">Do not unpair the band in Zepp: that erases the key.</string>
     <string name="strap_zepp_twice">Nothing counts twice: where Zepp already wrote the same data, Zepp\'s stays.</string>
-    <string name="strap_missing">Calories, stress and skin temperature are not read directly yet.</string>
+    <string name="strap_missing">Calories are not read directly yet. Skin temperature shows from the fourth night on: the first ones say what is usual for you. If stress or temperature stay empty, check in Zepp that the band measures them.</string>
     <string name="today_data_strap">Band data from %1$s · update</string>
+    <string name="today_strap_battery_low">Band battery at %1$d%%: charge it before you sleep</string>
     <string name="today_strap_failed">Could not read the band: see Settings, Helio Strap · try again</string>
 </resources>

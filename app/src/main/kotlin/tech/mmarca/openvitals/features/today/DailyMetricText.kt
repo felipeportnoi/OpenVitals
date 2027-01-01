@@ -14,6 +14,7 @@ import tech.mmarca.openvitals.domain.daily.DailyMetricGroup
 import tech.mmarca.openvitals.domain.daily.MetricChange
 import tech.mmarca.openvitals.domain.daily.MetricStanding
 import tech.mmarca.openvitals.domain.daily.StressLevel
+import tech.mmarca.openvitals.domain.daily.StressScale
 import tech.mmarca.openvitals.ui.theme.BrandColors
 
 @get:StringRes
@@ -100,6 +101,10 @@ internal val MetricChange.descriptionRes: Int?
         MetricChange.CHANGED -> R.string.metric_cd_changed
         MetricChange.SAME -> null
     }
+
+/** A score in its own scale: 0.0 to 3.0 worked out, a whole number to 100 measured. */
+internal fun StressScale.format(score: Double, unitFormatter: UnitFormatter): String =
+    unitFormatter.decimal(score, if (this == StressScale.MEASURED) 0 else 1)
 
 @get:StringRes
 internal val StressLevel.labelRes: Int

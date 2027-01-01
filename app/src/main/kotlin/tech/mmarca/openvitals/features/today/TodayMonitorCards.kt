@@ -36,7 +36,6 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.HealthMonitor
 import tech.mmarca.openvitals.domain.daily.HealthMonitorMetrics
-import tech.mmarca.openvitals.domain.daily.stressLevel
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.IconSizes
@@ -95,9 +94,9 @@ private fun StressCard(display: TodayDisplay, timeFormatter: DateTimeFormatter, 
         modifier = modifier,
         onClick = onClick,
         figure = {
-            Text(latest?.let { unitFormatter.decimal(it.score, 1) } ?: stringResource(R.string.today_value_missing), style = numberStyle(CardFigureSize), modifier = Modifier.alignByBaseline())
+            Text(latest?.let { stress.scale.format(it.score, unitFormatter) } ?: stringResource(R.string.today_value_missing), style = numberStyle(CardFigureSize), modifier = Modifier.alignByBaseline())
             latest?.let {
-                val level = stressLevel(it.score)
+                val level = stress.levelOf(it)
                 Text(stringResource(level.labelRes), style = MaterialTheme.typography.titleMedium, color = level.color.asText(), modifier = Modifier.alignByBaseline())
             }
         },

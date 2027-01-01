@@ -47,7 +47,6 @@ import tech.mmarca.openvitals.domain.daily.MarkLevel
 import tech.mmarca.openvitals.domain.daily.MetricStanding
 import tech.mmarca.openvitals.domain.daily.StressLevel
 import tech.mmarca.openvitals.domain.daily.markBounds
-import tech.mmarca.openvitals.domain.daily.stressLevel
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.IconSizes
@@ -125,13 +124,14 @@ internal fun PanelSection(
                 onClick = { navigation.onOpenMetric(metric, date) },
             )
         }
-        display.stress?.latest?.let { latest ->
-            val level = stressLevel(latest.score)
+        val stress = display.stress
+        stress?.latest?.let { latest ->
+            val level = stress.levelOf(latest)
             VerdictCard(
                 icon = Icons.Outlined.SelfImprovement,
                 title = stringResource(R.string.today_panel_stress),
                 detail = null,
-                value = unitFormatter.decimal(latest.score, 1),
+                value = stress.scale.format(latest.score, unitFormatter),
                 word = stringResource(level.labelRes),
                 color = if (level == StressLevel.LOW) BrandColors.Good else level.color,
                 onClick = { navigation.onOpenStress(date) },

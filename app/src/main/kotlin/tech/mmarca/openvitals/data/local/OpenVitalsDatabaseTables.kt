@@ -442,3 +442,11 @@ internal fun createJournalAnswersTable(db: SupportSQLiteDatabase) {
         """.trimIndent()
     )
 }
+
+internal fun createStrapTables(db: SupportSQLiteDatabase) {
+    db.execSQL("CREATE TABLE IF NOT EXISTS `strap_stress` (`epoch_second` INTEGER NOT NULL, `stress` INTEGER NOT NULL, PRIMARY KEY(`epoch_second`))")
+    db.execSQL(
+        "CREATE TABLE IF NOT EXISTS `strap_night_temperature` (`epoch_day` INTEGER NOT NULL, `start_second` INTEGER NOT NULL, " +
+            "`end_second` INTEGER NOT NULL, `celsius` REAL NOT NULL, `recorded` INTEGER NOT NULL, PRIMARY KEY(`epoch_day`))",
+    )
+}

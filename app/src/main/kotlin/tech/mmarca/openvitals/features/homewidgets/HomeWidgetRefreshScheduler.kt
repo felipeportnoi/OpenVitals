@@ -21,8 +21,8 @@ import tech.mmarca.openvitals.domain.preferences.HomeWidgetRefreshInterval
 /**
  * Owns the home widgets' background refresh: one `WorkManager` periodic work
  * at the interval the user chose, while any widget is placed; none
- * otherwise. The widget's own `updatePeriodMillis` tick is not honoured in
- * Doze; this one is.
+ * otherwise. The widgets ask for no `updatePeriodMillis` tick of their own: it
+ * would wake the phone every half hour beside this one, whatever the interval.
  */
 @Singleton
 class HomeWidgetRefreshScheduler @Inject constructor(

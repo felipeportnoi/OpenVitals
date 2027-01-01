@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: December 31, 2026
+Last updated: January 1, 2027
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
@@ -125,7 +125,7 @@ any part of this can be switched off.
 
 ## Reading A Helio Strap Directly
 
-Off until you paste your band's key in Settings. When you ask for new data, OpenVitals connects to the band over Bluetooth, reads what it recorded and writes it to Health Connect on this phone. It sends the band no command that changes it. The key is stored encrypted with a key held by Android's Keystore, and is left out of backups, exports, phone-to-phone sync and logs. Removing the key in Settings deletes it.
+Off until you paste your band's key in Settings. When you ask for new data, OpenVitals connects to the band over Bluetooth, reads what it recorded and writes it to Health Connect on this phone. The stress the band measured, each night's skin temperature in degrees and the band's battery level are kept in the app's private storage, and no backup, export or sync carries them. It sends the band no command that changes it. The key is stored encrypted with a key held by Android's Keystore, and is left out of backups, exports, phone-to-phone sync and logs. Removing the key in Settings deletes it.
 
 ## Phone-To-Phone Sync
 

@@ -23,6 +23,23 @@ import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Spacing
 
+/** Said once under the data's time: a band with no battery measures no night. */
+@Composable
+internal fun LowStrapBattery(percent: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Dot(BrandColors.Low)
+        Text(
+            text = stringResource(R.string.today_strap_battery_low, percent),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(start = Spacing.sm),
+        )
+    }
+}
+
 /** How far the data goes, and the way to ask for more: the band reaches the app through Zepp, some time late, or directly. */
 @Composable
 internal fun DataTimeLine(latest: LatestRecord?, isPulling: Boolean, strapFailed: Boolean, onRefresh: () -> Unit) {

@@ -8,6 +8,7 @@ import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
@@ -32,10 +33,12 @@ import org.openstrap.protocol.history.FetchCodec
 import org.openstrap.protocol.history.GdspClient
 import org.openstrap.protocol.history.GdspMessage
 import org.openstrap.protocol.history.HistoryDataType
+import org.openstrap.protocol.services.BatteryInfo
 import org.openstrap.protocol.services.ConnectCodec
 import org.openstrap.protocol.services.Endpoints
 import org.openstrap.protocol.u16
 import org.openstrap.protocol.u8
+import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.domain.strap.StrapHistoryReader
 import tech.mmarca.openvitals.domain.strap.StrapReadings
 import tech.mmarca.openvitals.sensors.ble.hasBluetoothConnectPermission
@@ -123,7 +126,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
                     onStep(StrapStep.Reading(it))
                 },
             ).read(since)
-            readings
+            StrapReadings(readings.records, readings.workouts, readings.nextStart, readings.failed, battery(session))
         } finally {
             session.stop()
             coroutineContext.cancelChildren()
@@ -136,6 +139,30 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
             .u16(1).takeIf { it in PayloadSizes }
     } catch (_: ProtocolTimeoutException) {
         null
+    }
+
+    /** Asked last and briefly: a strap that does not say how full it is still gave its history. */
+    private suspend fun StrapGatt.battery(session: ChannelSession): StrapBattery? {
+        if (!connected.value || !session.services.has(Endpoints.BATTERY)) return null
+        return try {
+            try {
+                // Zepp asks this first; the answer itself is not needed.
+                session.request(Endpoints.BATTERY, BatteryInfo.VERSION, BatteryTimeoutMillis) {
+                    it.isNotEmpty() && it.u8(0) == BatteryInfo.VERSION_REPLY
+                }
+            } catch (_: ProtocolTimeoutException) {
+                // A strap that leaves it unanswered may still say how full it is.
+            }
+            BatteryInfo.parseChannel(session.request(Endpoints.BATTERY, BatteryInfo.GET, BatteryTimeoutMillis) { BatteryInfo.parseChannel(it) != null })
+                ?.takeIf { it.level in 0..100 }
+                ?.let { StrapBattery(it.level, isCharging = it.charging == true, at = Instant.now()) }
+        } catch (_: ProtocolTimeoutException) {
+            null
+        } catch (_: ProtocolException) {
+            null
+        } catch (_: GattException) {
+            null
+        }
     }
 
     /** The first strap that answers a scan, else one the phone is paired with. */
@@ -175,6 +202,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
         val StrapNames = listOf("Amazfit Helio Strap", "Helio Strap", "Stuttgart")
         const val ScanMillis = 15_000L
         const val MillisPerSecond = 1_000L
+        const val BatteryTimeoutMillis = 3_000L
         const val MtuReply = 0x02
         val PayloadSizes = 20..244
     }

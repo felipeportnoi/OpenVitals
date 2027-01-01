@@ -17,6 +17,7 @@ import tech.mmarca.openvitals.data.strap.StrapSettings
 import tech.mmarca.openvitals.data.strap.StrapSync
 import tech.mmarca.openvitals.data.strap.StrapSyncState
 import tech.mmarca.openvitals.data.strap.parseStrapKey
+import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.features.today.optional
 
 data class StrapSettingsUiState(
@@ -28,6 +29,9 @@ data class StrapSettingsUiState(
     /** The phone's keystore refused to seal the key; what was typed stays. */
     val keyNotSaved: Boolean = false,
     val latestRecord: Instant? = null,
+    val battery: StrapBattery? = null,
+    /** The grant to write skin temperature, when it is the only thing missing; empty otherwise. */
+    val missingTemperature: Set<String> = emptySet(),
     val sync: StrapSyncState = StrapSyncState.Idle,
 )
 
@@ -92,7 +96,18 @@ class StrapSettingsViewModel @Inject constructor(
         }
     }
 
-    private fun showStored() = _uiState.update {
-        it.copy(hasKey = settings.hasKey, enabled = settings.enabled, latestRecord = settings.latestRecord)
+    private fun showStored() {
+        _uiState.update {
+            it.copy(
+                hasKey = settings.hasKey,
+                enabled = settings.enabled,
+                latestRecord = settings.latestRecord,
+                battery = settings.battery,
+            )
+        }
+        viewModelScope.launch {
+            val missing = optional(emptySet()) { strapSync.missingTemperaturePermission() }
+            _uiState.update { it.copy(missingTemperature = missing) }
+        }
     }
 }

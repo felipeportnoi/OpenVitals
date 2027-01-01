@@ -33,6 +33,26 @@ class StressMonitorTest {
         assertThat(stress.timeAt(StressLevel.LOW)).isEqualTo(StressBucket)
     }
 
+    /** Ten minutes at each of [values], a reading a minute. */
+    private fun measured(vararg values: Int) = values.flatMapIndexed { slot, value ->
+        (0 until 10).map { MeasuredStress(start.plusSeconds((slot * 10 + it) * 60L), value) }
+    }
+
+    @Test fun `what the band measured stands at Zepp's limits, with no heart rate at all`() {
+        val stress = checkNotNull(measuredStressDay(measured(59, 60, 79, 80), heartRate = emptyList()))
+        assertThat(stress.scale).isEqualTo(StressScale.MEASURED)
+        assertThat(stress.points.map(stress::levelOf))
+            .containsExactly(StressLevel.LOW, StressLevel.MEDIUM, StressLevel.MEDIUM, StressLevel.HIGH).inOrder()
+        assertThat(stress.shareOf(stress.points.last())).isEqualTo(0.8f)
+    }
+
+    @Test fun `a few measured minutes, or a morning against a whole day of heart rate, do not stand for the day`() {
+        val wholeDay = (0L until 120L step 10L).map { at(it, 60) }
+        assertThat(measuredStressDay(measured(40, 40), emptyList())).isNull()
+        assertThat(measuredStressDay(measured(40, 40, 40), wholeDay)).isNull()
+        assertThat(measuredStressDay(measured(40, 40, 40, 40, 40, 40), wholeDay)).isNotNull()
+    }
+
     @Test fun `without a resting rate there is nothing to measure from`() {
         assertThat(stressDay(listOf(at(0, 90)), null, 190, emptyList(), emptyList())).isNull()
     }

@@ -30,6 +30,9 @@ internal data class MetricInfo(
 internal val StressInfo =
     MetricInfo(R.string.today_monitor_stress, R.string.info_stress_what, R.string.info_stress_how, R.string.info_stress_good)
 
+internal val MeasuredStressInfo =
+    MetricInfo(R.string.today_monitor_stress, R.string.info_stress_measured_what, R.string.info_stress_measured_how, R.string.info_stress_measured_good)
+
 internal val DailyMetric.info: MetricInfo
     get() = when (this) {
         DailyMetric.SLEEP_SCORE ->

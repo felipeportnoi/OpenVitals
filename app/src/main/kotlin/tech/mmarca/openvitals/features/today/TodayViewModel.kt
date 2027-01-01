@@ -44,6 +44,7 @@ import tech.mmarca.openvitals.domain.daily.NightScreenWindow
 import tech.mmarca.openvitals.domain.daily.ScreenStateLookback
 import tech.mmarca.openvitals.domain.daily.StandingDays
 import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
+import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.features.journal.ScreenUseSource
 import tech.mmarca.openvitals.sensors.ble.LiveHeartRateSource
 
@@ -59,6 +60,8 @@ data class TodayUiState(
     val isPulling: Boolean = false,
     /** The last direct read of the band brought nothing; its settings screen says why. */
     val strapFailed: Boolean = false,
+    /** The band's battery when it is low, from its last direct read. */
+    val strapLowBattery: StrapBattery? = null,
 )
 
 /**
@@ -170,7 +173,10 @@ class TodayViewModel @Inject constructor(
             )
             loadRunning = true
             changedWhileLoading = false
-            _uiState.value = _uiState.value.copy(latestRecord = optional(null) { latestRecord() })
+            _uiState.value = _uiState.value.copy(
+                latestRecord = optional(null) { latestRecord() },
+                strapLowBattery = strapSettings.lowBattery(Instant.now()),
+            )
             runCatching {
                 val inputs = loadDay(date)
                 val cached = cachedFigures

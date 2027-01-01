@@ -37,6 +37,7 @@ class StrapSettingsViewModelTest {
     private val strapSync = mockk<StrapSync> {
         every { state } returns syncState
         every { writePermissions } returns emptySet()
+        coEvery { missingTemperaturePermission() } returns emptySet()
     }
     private val mirrorSync = mockk<MirrorSync> { coEvery { refresh() } returns Unit }
 

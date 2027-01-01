@@ -101,6 +101,18 @@ class StrapHistoryReaderTest {
         assertThat(readings.records).hasSize(20)
     }
 
+    @Test fun `trouble with what is read last keeps everything before it`() = runTest {
+        val strap = SimulatedStrap(minutes = 20)
+        val readings = StrapHistoryReader(
+            GdspClient(strap::send, strap.control, strap.data), ZoneOffset.UTC, { now },
+            onType = { if (it in StrapExtraTypes) error("link lost") },
+        ).read { Start.epochSecond }
+
+        assertThat(readings.records).hasSize(20)
+        assertThat(readings.failed).containsExactlyElementsIn(StrapExtraTypes)
+        assertThat(readings.nextStart).containsKey(HistoryDataType.ACTIVITY)
+    }
+
     @Test fun `a workout's own heart rate stands for the minutes it covers`() = runTest {
         val minutes = SimulatedStrap(minutes = 60).read()
         val track = Start.epochSecond + 600

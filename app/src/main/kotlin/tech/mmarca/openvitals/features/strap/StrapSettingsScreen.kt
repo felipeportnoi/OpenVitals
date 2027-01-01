@@ -33,6 +33,7 @@ import org.openstrap.protocol.history.HistoryDataType
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.data.strap.StrapSyncState
+import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.features.settings.SettingsSection
 import tech.mmarca.openvitals.features.settings.SettingsSectionList
 import tech.mmarca.openvitals.sensors.strap.StrapFailure
@@ -62,7 +63,8 @@ fun StrapSettingsScreen(viewModel: StrapSettingsViewModel) {
         onForget = viewModel::forgetKey,
         onRead = viewModel::readNow,
         onGrantBluetooth = { bluetoothPermissions.launch(BluetoothPermissions) },
-        onGrantWrite = { healthPermissions.launch(viewModel.writePermissions) },
+        onGrantWrite = { healthPermissions.launch(viewModel.writePermissions + state.missingTemperature) },
+        onGrantTemperature = { healthPermissions.launch(state.missingTemperature) },
     )
 }
 
@@ -84,6 +86,7 @@ internal fun StrapSettingsContent(
     onRead: () -> Unit,
     onGrantBluetooth: () -> Unit,
     onGrantWrite: () -> Unit,
+    onGrantTemperature: () -> Unit,
 ) {
     SettingsSectionList {
         item { SectionHeader(stringResource(SettingsSection.HELIO_STRAP.titleRes)) }
@@ -92,7 +95,7 @@ internal fun StrapSettingsContent(
                 Text(stringResource(R.string.strap_body), style = MaterialTheme.typography.bodyMedium)
                 if (state.hasKey) {
                     ReadingSwitch(state.enabled, onEnabled)
-                    if (state.enabled) ReadingStatus(state, onRead, onGrantBluetooth, onGrantWrite)
+                    if (state.enabled) ReadingStatus(state, onRead, onGrantBluetooth, onGrantWrite, onGrantTemperature)
                     OpenVitalsTextButton(onClick = onForget, enabled = state.sync !is StrapSyncState.Running) {
                         Text(stringResource(R.string.strap_forget_key))
                     }
@@ -179,11 +182,13 @@ private fun ReadingStatus(
     onRead: () -> Unit,
     onGrantBluetooth: () -> Unit,
     onGrantWrite: () -> Unit,
+    onGrantTemperature: () -> Unit,
 ) {
     val latest = remember(state.latestRecord) {
         state.latestRecord?.let { DateTimeFormatterProvider().mediumDateTime().format(it.atZone(ZoneId.systemDefault())) }
     }
     if (latest != null) Text(stringResource(R.string.strap_latest, latest), style = MaterialTheme.typography.bodyMedium)
+    state.battery?.let { BatteryLine(it) }
     val sync = state.sync
     when {
         sync is StrapSyncState.Running -> {
@@ -210,9 +215,26 @@ private fun ReadingStatus(
             color = MaterialTheme.colorScheme.error,
         )
     }
+    // The grants a read cannot do without are asked for first, and this one with them.
+    if (state.missingTemperature.isNotEmpty() && sync !is StrapSyncState.NoWritePermission) {
+        InlineGrantPrompt(
+            message = stringResource(R.string.strap_no_temperature_write),
+            actionLabel = stringResource(R.string.strap_grant),
+            onGrant = onGrantTemperature,
+        )
+    }
     OpenVitalsButton(onClick = onRead, enabled = sync !is StrapSyncState.Running, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.strap_read_now))
     }
+}
+
+@Composable
+private fun BatteryLine(battery: StrapBattery) {
+    val time = remember(battery) { DateTimeFormatterProvider().mediumDateTime().format(battery.at.atZone(ZoneId.systemDefault())) }
+    Text(
+        text = stringResource(if (battery.isCharging) R.string.strap_battery_charging else R.string.strap_battery, battery.percent, time),
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @StringRes
@@ -239,6 +261,8 @@ private fun stepText(step: StrapStep): String = when (step) {
                 HistoryDataType.RESTING_HEART_RATE -> R.string.strap_kind_resting
                 HistoryDataType.SPO2_SINGLE -> R.string.strap_kind_oxygen
                 HistoryDataType.SLEEP_BREATH_RATE -> R.string.strap_kind_breath
+                HistoryDataType.STRESS_ALL_DAY -> R.string.strap_kind_stress
+                HistoryDataType.BODY_TEMPERATURE_ALL_DAY -> R.string.strap_kind_temperature
                 else -> R.string.strap_kind_workouts
             },
         ),

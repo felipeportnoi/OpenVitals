@@ -1,6 +1,8 @@
 package tech.mmarca.openvitals.features.today
 
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -9,6 +11,7 @@ import tech.mmarca.healthcalculations.model.DailyRestingHR
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HrvSample
+import tech.mmarca.openvitals.data.local.strap.StrapStressDao
 import tech.mmarca.openvitals.data.repository.VitalsPeriodMetric
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
@@ -16,6 +19,7 @@ import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
 import tech.mmarca.openvitals.data.repository.contract.loadHrvBetween
 import tech.mmarca.openvitals.domain.daily.DailyHistoryInputs
 import tech.mmarca.openvitals.domain.daily.HeartScale
+import tech.mmarca.openvitals.domain.daily.MeasuredStress
 import tech.mmarca.openvitals.domain.daily.VitalsHistoryDays
 import tech.mmarca.openvitals.domain.daily.dailyVitals
 
@@ -29,6 +33,8 @@ data class HistoryReads(
     /** From the day before [first]. */
     val workouts: List<ExerciseData>,
     val heartScale: HeartScale?,
+    /** What the band itself measured on [last]; empty when it was not read directly. */
+    val measuredStress: List<MeasuredStress> = emptyList(),
 )
 
 /** The other daily figures of the same days; one without a grant is empty. */
@@ -52,6 +58,7 @@ class DailyHistorySource @Inject constructor(
     private val vitalsRepository: VitalsRepository,
     private val activityRepository: ActivityRepository,
     private val ringSources: DailyRingSources,
+    private val strapStress: StrapStressDao,
 ) {
     /** Heart rate samples from the day before [samplesFrom] only; none with [withSamples] off. */
     suspend fun loadRings(
@@ -64,6 +71,7 @@ class DailyHistorySource @Inject constructor(
         val restingHeartRate = async { heartRepository.loadDailyRestingHR(baselineStart, last) }
         val hrv = async { heartRepository.loadHrvBetween(baselineStart, last) }
         val workouts = async { optional(emptyList()) { activityRepository.loadWorkouts(first.minusDays(1), last) } }
+        val stress = async { if (withSamples) optional(emptyList()) { measuredStress(last) } else emptyList() }
         val rings = if (withSamples) ringSources.load(first, last, samplesFrom) else ringSources.loadForRecovery(first, last)
         val resting = restingHeartRate.await()
         HistoryReads(
@@ -77,6 +85,7 @@ class DailyHistorySource @Inject constructor(
                 observedMaxBpm = rings.observedMaxBpm,
                 nightRestingBpm = resting.lastOrNull { it.bpm > 0 }?.bpm?.toInt(),
             ),
+            measuredStress = stress.await(),
         )
     }
 
@@ -121,6 +130,12 @@ class DailyHistorySource @Inject constructor(
             calories = calories.await(),
             earlierHeartRate = earlier.await(),
         )
+    }
+
+    private suspend fun measuredStress(date: LocalDate): List<MeasuredStress> {
+        val zone = ZoneId.systemDefault()
+        return strapStress.between(date.atStartOfDay(zone).toEpochSecond(), date.plusDays(1).atStartOfDay(zone).toEpochSecond())
+            .map { MeasuredStress(Instant.ofEpochSecond(it.epochSecond), it.stress) }
     }
 
     private suspend fun daily(metric: VitalsPeriodMetric, reads: HistoryReads): Map<LocalDate, Double> =

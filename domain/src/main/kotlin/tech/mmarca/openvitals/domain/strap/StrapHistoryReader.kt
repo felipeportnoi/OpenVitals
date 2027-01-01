@@ -1,6 +1,8 @@
 package tech.mmarca.openvitals.domain.strap
 
+import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
 import org.openstrap.protocol.history.ActivityLayout
 import org.openstrap.protocol.history.ActivitySample
 import org.openstrap.protocol.history.GdspClient
@@ -26,7 +28,16 @@ val StrapTypes: List<HistoryDataType> = listOf(
     HistoryDataType.SPORT_SUMMARY,
 )
 
+/** Read after [StrapTypes], once each: whatever goes wrong with one of these, the types above are kept. */
+val StrapExtraTypes: List<HistoryDataType> = listOf(
+    HistoryDataType.STRESS_ALL_DAY,
+    HistoryDataType.BODY_TEMPERATURE_ALL_DAY,
+)
+
 data class StrapWorkout(val summary: WorkoutSummary, val detail: WorkoutDetail?)
+
+/** How full the strap's battery was when it was asked. */
+data class StrapBattery(val percent: Int, val isCharging: Boolean, val at: Instant)
 
 /** One pass over the strap's history. A type in [failed] may still have given some of its records. */
 class StrapReadings(
@@ -35,6 +46,8 @@ class StrapReadings(
     /** For each type read whole, the time its next read starts from, in epoch seconds. */
     val nextStart: Map<HistoryDataType, Long>,
     val failed: Set<HistoryDataType>,
+    /** Null when the strap did not say. */
+    val battery: StrapBattery? = null,
 )
 
 /**
@@ -60,16 +73,27 @@ class StrapHistoryReader(
             val whole = if (type == HistoryDataType.SPORT_SUMMARY) readWorkouts(start) else readType(type, start)
             if (!whole) failed += type
         }
+        for (type in StrapExtraTypes) {
+            val whole = try {
+                onType(type)
+                readType(type, since(type), tries = 1)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+            if (!whole) failed += type
+        }
         return StrapReadings(records.toList(), workouts.toList(), nextStart.toMap(), failed.toSet())
     }
 
     /** False when the strap stopped answering part way or sent what cannot be read. */
-    private suspend fun readType(type: HistoryDataType, start: Long): Boolean {
+    private suspend fun readType(type: HistoryDataType, start: Long, tries: Int = Tries): Boolean {
         val parser = checkNotNull(HistoryTypeSpecs.forCode(type.code)?.parser)
         val got = mutableListOf<HistoryRecord>()
         var cursor = start
         var previous: PreviousChunk? = null
-        var tries = Tries
+        var triesLeft = tries
         var whole = true
         while (true) {
             val chunk = when (val fetch = client.fetch(type.code, cursor, zone, previous)) {
@@ -77,7 +101,7 @@ class StrapHistoryReader(
                 is GdspFetch.Failed -> {
                     // A cyclic answer only says there is nothing newer than what was read.
                     if (fetch.cyclic) break
-                    if (--tries > 0 && !fetch.fastRecharge) continue
+                    if (--triesLeft > 0 && !fetch.fastRecharge) continue
                     whole = false
                     break
                 }

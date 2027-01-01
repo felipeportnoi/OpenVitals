@@ -9,6 +9,7 @@ import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.time.Duration
 import java.time.Instant
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -17,6 +18,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 import org.openstrap.protocol.history.HistoryDataType
+import tech.mmarca.openvitals.domain.strap.StrapBattery
 
 /** Seals a secret with a key that never leaves the phone. */
 interface SecretBox {
@@ -88,6 +90,22 @@ class StrapSettings internal constructor(private val prefs: SharedPreferences, p
         get() = prefs.getLong(KeyLatest, 0).takeIf { it > 0 }?.let(Instant::ofEpochSecond)
         set(value) = prefs.edit { putLong(KeyLatest, value?.epochSecond ?: 0) }
 
+    /** How full the strap's battery was at the last read that it answered. */
+    var battery: StrapBattery?
+        get() = prefs.getLong(KeyBatteryAt, 0).takeIf { it > 0 }?.let {
+            StrapBattery(prefs.getInt(KeyBatteryPercent, 0), prefs.getBoolean(KeyBatteryCharging, false), Instant.ofEpochSecond(it))
+        }
+        set(value) = prefs.edit {
+            putInt(KeyBatteryPercent, value?.percent ?: 0)
+            putBoolean(KeyBatteryCharging, value?.isCharging == true)
+            putLong(KeyBatteryAt, value?.at?.epochSecond ?: 0)
+        }
+
+    /** The battery when it was low at a read not long ago, and nobody had put the strap to charge. */
+    fun lowBattery(now: Instant): StrapBattery? = battery?.takeIf {
+        enabled && it.percent <= LowBatteryPercent && !it.isCharging && it.at > now.minus(BatteryNewsLifetime)
+    }
+
     fun saveKey(key: ByteArray) {
         val sealed = box.seal(key)
         prefs.edit { putString(KeySecret, sealed) }
@@ -110,6 +128,11 @@ class StrapSettings internal constructor(private val prefs: SharedPreferences, p
         const val KeyEnabled = "enabled"
         const val KeySecret = "key_sealed"
         const val KeyLatest = "latest_record"
+        const val KeyBatteryPercent = "battery_percent"
+        const val KeyBatteryCharging = "battery_charging"
+        const val KeyBatteryAt = "battery_at"
+        const val LowBatteryPercent = 20
+        val BatteryNewsLifetime: Duration = Duration.ofHours(24)
     }
 }
 

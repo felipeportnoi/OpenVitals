@@ -33,14 +33,11 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.DailyMetric
-import tech.mmarca.openvitals.domain.daily.HighStressFrom
-import tech.mmarca.openvitals.domain.daily.MaxStress
-import tech.mmarca.openvitals.domain.daily.MediumStressFrom
 import tech.mmarca.openvitals.domain.daily.MetricStanding
 import tech.mmarca.openvitals.domain.daily.StressDay
 import tech.mmarca.openvitals.domain.daily.StressLevel
+import tech.mmarca.openvitals.domain.daily.StressScale
 import tech.mmarca.openvitals.domain.daily.peaks
-import tech.mmarca.openvitals.domain.daily.stressLevel
 import tech.mmarca.openvitals.domain.daily.timeAt
 import tech.mmarca.openvitals.features.today.CardAction
 import tech.mmarca.openvitals.features.today.DayLineChart
@@ -193,24 +190,25 @@ internal fun LazyListScope.stressMonitorItems(
     unitFormatter: UnitFormatter,
     navigation: RingsNavigation,
 ) {
-    val latest = display.stress?.latest
+    val stress = display.stress
+    val latest = stress?.latest
+    val level = latest?.let(stress::levelOf)
     item(key = "ring") {
         BigRing(
-            value = latest?.let { unitFormatter.decimal(it.score, 1) } ?: stringResource(R.string.today_value_missing),
-            label = stringResource(latest?.let { stressLevel(it.score).labelRes } ?: R.string.today_monitor_stress),
-            fraction = ((latest?.score ?: 0.0) / MaxStress).toFloat(),
-            color = latest?.let { stressLevel(it.score).color } ?: BrandColors.Sleep,
+            value = latest?.let { stress.scale.format(it.score, unitFormatter) } ?: stringResource(R.string.today_value_missing),
+            label = stringResource(level?.labelRes ?: R.string.today_monitor_stress),
+            fraction = latest?.let(stress::shareOf) ?: 0f,
+            color = level?.color ?: BrandColors.Sleep,
             question = R.string.info_open,
-            info = StressInfo,
+            info = if (stress?.scale == StressScale.MEASURED) MeasuredStressInfo else StressInfo,
         )
     }
-    val stress = display.stress
     if (stress == null) {
         item(key = "missing") { InsightBox(stringResource(R.string.today_stress_missing), Gutter) }
     } else {
         item(key = "line") {
             val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
-            StressLineCard(stress, display, timeFormatter)
+            StressLineCard(stress, display, timeFormatter, unitFormatter)
         }
         item(key = "split") {
             ExplainedCard(stringResource(R.string.monitor_stress_split), metric = null) {
@@ -241,7 +239,7 @@ internal fun LazyListScope.stressMonitorItems(
 }
 
 @Composable
-private fun StressLineCard(stress: StressDay, display: DayDetailDisplay, timeFormatter: DateTimeFormatter) {
+private fun StressLineCard(stress: StressDay, display: DayDetailDisplay, timeFormatter: DateTimeFormatter, unitFormatter: UnitFormatter) {
     val date = display.day.date
     val points = remember(stress, date) { stress.linePoints(date, ZoneId.systemDefault()) }
     val peaks = remember(stress) { stress.peaks().sortedBy { it.time } }
@@ -251,7 +249,7 @@ private fun StressLineCard(stress: StressDay, display: DayDetailDisplay, timeFor
             points = points,
             color = BrandColors.Good,
             description = description,
-            gridlines = listOf(0f, (MediumStressFrom / MaxStress).toFloat(), (HighStressFrom / MaxStress).toFloat()),
+            gridlines = stress.scale.let { listOf(0f, (it.mediumFrom / it.max).toFloat(), (it.highFrom / it.max).toFloat()) },
             gridColor = MaterialTheme.colorScheme.outlineVariant,
             modifier = Modifier
                 .fillMaxWidth()
@@ -266,7 +264,7 @@ private fun StressLineCard(stress: StressDay, display: DayDetailDisplay, timeFor
         Text(text = stringResource(R.string.monitor_stress_peaks), style = MaterialTheme.typography.titleSmall)
         if (peaks.isEmpty()) SmallNote(stringResource(R.string.monitor_stress_no_peaks))
         peaks.forEach { peak ->
-            LegendRow(stressLevel(peak.score).color, peak.time.localTime(timeFormatter), "%.1f".format(peak.score))
+            LegendRow(stress.levelOf(peak).color, peak.time.localTime(timeFormatter), stress.scale.format(peak.score, unitFormatter))
         }
     }
 }

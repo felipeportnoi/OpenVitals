@@ -42,7 +42,6 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.DayPlan
-import tech.mmarca.openvitals.domain.daily.MaxStress
 import tech.mmarca.openvitals.domain.daily.MetricStanding
 import tech.mmarca.openvitals.domain.daily.PlanGoal
 import tech.mmarca.openvitals.domain.daily.PlanGoalKind
@@ -206,7 +205,7 @@ internal fun StressDay.linePoints(date: LocalDate, zone: ZoneId): List<LinePoint
     return points.map {
         LinePoint(
             x = (Duration.between(start, it.time).seconds / SecondsPerDay).coerceIn(0f, 1f),
-            y = (it.score / MaxStress).toFloat(),
+            y = shareOf(it),
         )
     }
 }
