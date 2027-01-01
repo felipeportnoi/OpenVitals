@@ -7,8 +7,9 @@ Regras de interface para o app. Coloque na raiz do projeto como `DESIGN.md` e ci
 ## 1. Tela inicial
 
 - "Como estou hoje?" se responde com três anéis: sono, recuperação e esforço, com o "seu normal" num arco fino dentro de cada um. Decisão do usuário: um único número grande foi testado e recusado.
-- A tela segue a estrutura do app da WHOOP, a pedido do usuário, que achou a versão em linhas sem graça: o dia numa pílula, os três anéis, os dois monitores lado a lado, "Meu dia" (uma dica, atividades, sono desta noite, diário), "Meu plano" e "Meu painel". Nome, logo e textos são só nossos.
-- Ao rolar, os três anéis viram uma barra de anéis pequenos no topo.
+- A tela segue a estrutura do app da WHOOP, a pedido do usuário, que achou a versão em linhas sem graça: o dia numa pílula, os três anéis, VFC e estresse lado a lado com sua linha, o monitor de saúde, "Meu dia" (atividades, sono desta noite, diário), "Meu plano" e "Meu painel". Nome, logo e textos são só nossos.
+- O topo inteiro toma a cor da recuperação do dia: verde, âmbar ou vermelho, e ardósia quando não há nota. A palavra da faixa é o título, com a dica logo abaixo, e os anéis são brancos. Decisão do usuário, que escolheu esta entre três versões; antes tinha achado a tela sem graça.
+- Ao rolar, os três anéis viram uma barra de anéis pequenos, na cor do dia.
 - No máximo uma dica.
 - Três níveis: resumo → métrica → histórico. Gráfico detalhado só a partir do segundo. [F1, F2]
 - Números e gráficos antes de qualquer texto de IA. [F3]
@@ -43,7 +44,7 @@ Paleta de partida [P]. Contraste medido nas três superfícies.
 - Texto: 4,5:1 no mínimo. Texto grande e partes essenciais de gráficos: 3:1. [F4]
 - Separar áreas pelo tom da superfície, não por borda e sombra. [F5]
 - Cor dinâmica do Android desligada por padrão; pode ser uma opção. [P]
-- Fundo da tela inicial: começa no tom da superfície elevada e chega à cor do fundo a 40% da altura. Só ali, e só entre esses dois tons.
+- Cor do dia (`DayTone`), só no topo da tela inicial, de cima para baixo: verde `#009E47` a `#00563A`, âmbar `#B87000` a `#6B3E00`, vermelho `#E2403C` a `#85182A`, sem nota `#55757F` a `#2A434B`. Texto e anéis em branco: no alto só texto grande (3:1), texto pequeno a partir de um terço da altura (4,5:1).
 - Proibido: gradiente roxo/azul, brilho colorido, texto em gradiente, vidro fosco. [P]
 
 ## 4. Tipografia

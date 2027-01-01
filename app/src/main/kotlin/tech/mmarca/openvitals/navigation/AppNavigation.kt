@@ -269,6 +269,7 @@ fun AppNavigation(
         navigationContentDescription = stringResource(R.string.cd_back),
         action = addEntryAction,
         containerColor = screenAppBar?.containerColor,
+        topBarContentColor = screenAppBar?.contentColor,
         topBarActions = {
             // The hydration screen's app-bar add-drink shortcut.
             if (currentRoute == Screen.Metric.route &&

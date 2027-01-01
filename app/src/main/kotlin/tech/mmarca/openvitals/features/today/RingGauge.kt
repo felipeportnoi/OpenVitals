@@ -38,6 +38,8 @@ internal fun RingGauge(
     delayMillis: Int = 0,
     /** How long it takes to fill; zero for a ring that is there already. */
     durationMillis: Int = Motion.ambientMillis,
+    track: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    usualColor: Color = BrandColors.Normal,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val revealed by rememberRevealed(fraction.coerceIn(0f, 1f), durationMillis, delayMillis = delayMillis)
@@ -47,14 +49,13 @@ internal fun RingGauge(
         animationSpec = tween(animationDuration(Motion.standardMillis), animationDuration(Motion.revealMillis)),
         label = "usual",
     )
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
     Box(modifier = modifier.aspectRatio(1f), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val stroke = size.minDimension * strokeShare
             arc(track, 0f, 1f, stroke, StrokeCap.Butt)
             target?.let { arc(color.copy(alpha = TargetAlpha), it.start, it.endInclusive - it.start, stroke, StrokeCap.Butt) }
             if (revealed > 0f) arc(color, 0f, revealed, stroke, StrokeCap.Round)
-            usual?.let { arc(BrandColors.Normal.copy(alpha = usualAlpha), it.start, it.endInclusive - it.start, stroke * UsualStroke, StrokeCap.Round, inset = stroke * UsualInset) }
+            usual?.let { arc(usualColor.copy(alpha = usualColor.alpha * usualAlpha), it.start, it.endInclusive - it.start, stroke * UsualStroke, StrokeCap.Round, inset = stroke * UsualInset) }
         }
         content()
     }

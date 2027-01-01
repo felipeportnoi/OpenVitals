@@ -1,31 +1,30 @@
 package tech.mmarca.openvitals.features.today
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.RemoveCircleOutline
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -43,14 +42,14 @@ import tech.mmarca.openvitals.domain.daily.MaxStrain
 import tech.mmarca.openvitals.domain.daily.MinHrvNights
 import tech.mmarca.openvitals.domain.daily.RecoveryBand
 import tech.mmarca.openvitals.domain.daily.RecoveryGap
-import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
-import tech.mmarca.openvitals.ui.theme.BrandColors
-import tech.mmarca.openvitals.ui.theme.IconSizes
+import tech.mmarca.openvitals.ui.theme.DayTone
 import tech.mmarca.openvitals.ui.theme.Motion
+import tech.mmarca.openvitals.ui.theme.Radii
 import tech.mmarca.openvitals.ui.theme.Spacing
-import tech.mmarca.openvitals.ui.theme.asText
+import tech.mmarca.openvitals.ui.theme.animationDuration
 import tech.mmarca.openvitals.ui.theme.color
+import tech.mmarca.openvitals.ui.theme.dayTone
 import tech.mmarca.openvitals.ui.theme.figureText
 import tech.mmarca.openvitals.ui.theme.microLabelStyle
 import tech.mmarca.openvitals.ui.theme.numberStyle
@@ -59,53 +58,100 @@ import tech.mmarca.openvitals.ui.theme.uppercaseLabel
 private val PercentScale = 0.0..100.0
 private val StrainScale = 0.0..MaxStrain
 
-/** One of the three figures drawn as rings, large in the summary and small in the bar. */
+/** One of the three figures drawn as rings, large at the top and small in the bar. */
 internal data class SummaryFigure(
     val metric: DailyMetric,
     @param:StringRes val label: Int,
     val scale: ClosedFloatingPointRange<Double>,
-    val color: Color,
 ) {
     /** How much of the circle [value] fills. */
     fun fraction(value: Double?): Float = ((value ?: 0.0) / scale.endInclusive).toFloat()
 }
 
 /** Sleep, recovery and strain, in the order they are drawn. */
-@Composable
-internal fun summaryRings(display: TodayDisplay): List<SummaryFigure> = listOf(
-    SummaryFigure(DailyMetric.SLEEP_SCORE, R.string.today_ring_sleep, PercentScale, BrandColors.Sleep),
-    SummaryFigure(
-        DailyMetric.RECOVERY,
-        R.string.today_ring_recovery,
-        PercentScale,
-        display.recovery?.band?.color() ?: MaterialTheme.colorScheme.outline,
-    ),
-    SummaryFigure(DailyMetric.STRAIN, R.string.today_ring_strain, StrainScale, BrandColors.Strain),
+internal val SummaryFigures = listOf(
+    SummaryFigure(DailyMetric.SLEEP_SCORE, R.string.today_ring_sleep, PercentScale),
+    SummaryFigure(DailyMetric.RECOVERY, R.string.today_ring_recovery, PercentScale),
+    SummaryFigure(DailyMetric.STRAIN, R.string.today_ring_strain, StrainScale),
 )
 
-/** How the user is today: sleep, recovery and strain as three rings, then what recovery's figure means. */
+/** What the rings and the day's pill are drawn over on the day's colour. */
+internal val HeroShade = Color.Black.copy(alpha = 0.2f)
+private val HeroUsual = Color.White.copy(alpha = 0.5f)
+
+/** How far the first cards climb over the foot of the coloured top. */
+internal val HeroOverlap = Spacing.xxl
+
+/** The colour of the day's recovery, passing from one day's to the next's. */
 @Composable
-internal fun TodaySummary(
+internal fun animatedDayTone(display: TodayDisplay?): DayTone {
+    val tone = display?.recovery?.band.dayTone()
+    val spec = tween<Color>(animationDuration(Motion.standardMillis))
+    val top by animateColorAsState(tone.top, spec, label = "tone top")
+    val bottom by animateColorAsState(tone.bottom, spec, label = "tone bottom")
+    return DayTone(top, bottom)
+}
+
+/** The day's colour from edge to edge, round at its foot. Everything on it is white. */
+@Composable
+internal fun HeroGround(tone: DayTone, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(tone.top, tone.bottom)),
+                    RoundedCornerShape(bottomStart = Radii.xl, bottomEnd = Radii.xl),
+                )
+                .padding(horizontal = Spacing.lg)
+                .padding(bottom = HeroOverlap + Spacing.md),
+            content = content,
+        )
+    }
+}
+
+/**
+ * How the user is today, on the colour of their recovery: the band in words with the day's tip, then
+ * sleep, recovery and strain as three rings. [day] goes above, [dataTime] below.
+ */
+@Composable
+internal fun TodayHero(
     display: TodayDisplay,
+    tone: DayTone,
     unitFormatter: UnitFormatter,
     navigation: TodayNavigation,
     modifier: Modifier = Modifier,
+    day: @Composable () -> Unit = {},
+    dataTime: @Composable () -> Unit = {},
 ) {
     val date = display.day.date
-    Column(
-        modifier = modifier.fillMaxWidth().padding(vertical = Spacing.sm),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-    ) {
+    HeroGround(tone, modifier) {
+        day()
+        HeroWords(display)
         // No gap between the columns, only around the circles: the longest label needs the width on a narrow phone.
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.lg)) {
             val open = listOf(navigation.onOpenSleep, navigation.onOpenRecovery, navigation.onOpenStrain)
-            summaryRings(display).forEachIndexed { place, ring ->
+            SummaryFigures.forEachIndexed { place, ring ->
                 SummaryRing(place, display, ring, unitFormatter, Modifier.weight(1f)) { open[place](date) }
             }
         }
-        RecoveryInWords(display)
+        if (display.recovery != null) UsualRecovery(display)
         display.strainGap?.let { StrainGapNote(it, navigation.onOpenBodyProfile) }
+        dataTime()
+    }
+}
+
+/** Recovery's band as the headline, with the tip that comes from it; without a score, the reason. */
+@Composable
+private fun HeroWords(display: TodayDisplay) {
+    val recovery = display.recovery
+    Column(modifier = Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        if (recovery == null) {
+            Text(text = missingRecovery(display.day.rings), style = MaterialTheme.typography.titleLarge)
+            return@Column
+        }
+        Text(text = stringResource(recovery.band.word), style = MaterialTheme.typography.headlineMedium)
+        display.coaching?.let { CoachTip(it) }
     }
 }
 
@@ -142,7 +188,9 @@ private fun SummaryRing(
         RingGauge(
             fraction = fraction,
             delayMillis = delay,
-            color = ring.color,
+            color = Color.White,
+            track = HeroShade,
+            usualColor = HeroUsual,
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xs),
             strokeShare = RingStroke,
             usual = typical?.let { (it.start / scale.endInclusive).toFloat()..(it.endInclusive / scale.endInclusive).toFloat() },
@@ -166,63 +214,32 @@ private fun SummaryRing(
 }
 
 private val FigureSize = 28.sp
-private const val RingStroke = 0.07f
+private const val RingStroke = 0.1f
 
-/** Recovery's band in a word and the usual range on one line; without a score, the reason. */
+/** The recovery the user is used to, beside the mark the rings draw it with. */
 @Composable
-private fun RecoveryInWords(display: TodayDisplay) {
-    val recovery = display.recovery
-    if (recovery == null) {
-        SummaryNote(missingRecovery(display.day.rings))
-        return
-    }
+private fun UsualRecovery(display: TodayDisplay) {
     val typical = display.typical(DailyMetric.RECOVERY)?.within(PercentScale)
-    val shown by rememberRevealed(1f, Motion.standardMillis, delayMillis = Motion.revealMillis)
-    FlowRow(
-        modifier = Modifier.graphicsLayer { alpha = shown },
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterHorizontally),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
     ) {
-        RecoveryStatus(recovery)
-        when {
-            typical != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                // The same mark as the thin arc in the rings, which says what that arc is.
-                Box(Modifier.size(NormalMarkWidth, NormalMarkHeight).background(BrandColors.Normal, CircleShape))
-                SummaryNote(stringResource(R.string.today_normal_range, typical.start.roundToInt(), typical.endInclusive.roundToInt()))
-            }
-            display.comparison == null -> SummaryNote(stringResource(R.string.today_history_loading))
-            else -> SummaryNote(stringResource(R.string.today_normal_learning))
+        if (typical != null) Box(Modifier.size(NormalMarkWidth, NormalMarkHeight).background(HeroUsual, CircleShape))
+        val usual = when {
+            typical != null -> stringResource(R.string.today_normal_range, typical.start.roundToInt(), typical.endInclusive.roundToInt())
+            display.comparison == null -> stringResource(R.string.today_history_loading)
+            else -> stringResource(R.string.today_normal_learning)
         }
+        Text(
+            text = if (display.recovery?.isCalibrating == true) "${stringResource(R.string.today_calibrating)} · $usual" else usual,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
 private val NormalMarkWidth = 16.dp
 private val NormalMarkHeight = 3.dp
-
-/** The band as an icon and a word, never by its colour alone. */
-@Composable
-private fun RecoveryStatus(recovery: RecoveryScore) {
-    val color = recovery.band.color().asText()
-    val word = stringResource(recovery.band.word)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Icon(imageVector = recovery.band.icon, contentDescription = null, tint = color, modifier = Modifier.size(IconSizes.tiny))
-        Text(
-            text = if (recovery.isCalibrating) "$word · ${stringResource(R.string.today_calibrating)}" else word,
-            style = MaterialTheme.typography.labelMedium,
-            color = color,
-        )
-    }
-}
-
-@Composable
-private fun SummaryNote(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}
 
 /** Why strain is missing, and what fixes it where something does. */
 @Composable
@@ -237,12 +254,13 @@ private fun StrainGapNote(gap: StrainGap, onOpenBodyProfile: () -> Unit) {
                 },
             ),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = if (gap == StrainGap.NO_ZONES) TextAlign.Start else TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
         if (gap == StrainGap.NO_ZONES) {
-            OpenVitalsTextButton(onClick = onOpenBodyProfile) { Text(stringResource(R.string.today_open_body_profile)) }
+            OpenVitalsTextButton(onClick = onOpenBodyProfile) {
+                Text(stringResource(R.string.today_open_body_profile), color = Color.White)
+            }
         }
     }
 }
@@ -267,11 +285,4 @@ private val RecoveryBand.word: Int
         RecoveryBand.GREEN -> R.string.today_recovery_high
         RecoveryBand.YELLOW -> R.string.today_recovery_medium
         RecoveryBand.RED -> R.string.today_recovery_low
-    }
-
-private val RecoveryBand.icon: ImageVector
-    get() = when (this) {
-        RecoveryBand.GREEN -> Icons.Outlined.CheckCircle
-        RecoveryBand.YELLOW -> Icons.Outlined.RemoveCircleOutline
-        RecoveryBand.RED -> Icons.Outlined.ErrorOutline
     }

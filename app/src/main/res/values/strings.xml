@@ -4521,6 +4521,7 @@
     <string name="today_recovery_medium">Medium recovery</string>
     <string name="today_recovery_low">Low recovery</string>
     <string name="today_normal_range">Your normal: %1$d–%2$d%%</string>
+    <string name="today_hrv_line">Night HRV over the last nights</string>
     <string name="today_normal_learning">Still learning your normal</string>
     <string name="today_strain_calibrating">Strain appears after 7 days with a resting heart rate.</string>
     <string name="ring_recovery_calibrating">Learning your usual HRV: %1$d of %2$d nights so far.</string>

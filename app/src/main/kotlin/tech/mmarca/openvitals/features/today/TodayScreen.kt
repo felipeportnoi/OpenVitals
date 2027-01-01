@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,8 +34,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -58,6 +61,7 @@ import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
 import tech.mmarca.openvitals.ui.components.PullToRefreshBox
 import tech.mmarca.openvitals.ui.components.ScreenAppBar
 import tech.mmarca.openvitals.ui.components.WithHealthConnectFeatureScreen
+import tech.mmarca.openvitals.ui.theme.DayTone
 import tech.mmarca.openvitals.ui.theme.Motion
 import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.animationDuration
@@ -81,12 +85,12 @@ data class TodayNavigation(
 
 private val ContentMaxWidth = 720.dp
 
-/** The summary's place in the list; past it the small rings take over. */
-private const val SummaryIndex = 1
+/** How little of the coloured top may be left before the small rings take over. */
+private val HeroLeft = 120.dp
 
 /**
- * The home screen: sleep, recovery and strain as three rings, the two monitors, the day itself (one tip, activities,
- * tonight, the journal), the plan and the user's own panel. The figures come first; what
+ * The home screen: the day's recovery as the colour of its top, with one tip and the three rings on it; HRV, stress and
+ * the health monitor; the day itself (activities, tonight, the journal), the plan and the user's own panel. The figures come first; what
  * compares with the days before follows once those are read.
  */
 @Composable
@@ -95,7 +99,8 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
     val panelMetrics by viewModel.panelMetrics.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showPanelSheet by rememberSaveable { mutableStateOf(false) }
-    DeclareAppBar(ScreenAppBar(containerColor = homeBackdropTop()))
+    val tone = animatedDayTone(state.display)
+    if (state.display != null || state.isLoading) DeclareAppBar(ScreenAppBar(containerColor = tone.top, contentColor = Color.White))
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resume() }
 
     WithHealthConnectFeatureScreen(
@@ -110,27 +115,26 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
         ) {
             val display = state.display
             when {
-                state.isLoading && display == null -> TodaySkeleton()
+                state.isLoading && display == null -> TodaySkeleton(tone)
                 state.error != null && display == null ->
                     ErrorMessage(state.error?.resolve() ?: stringResource(R.string.unknown_error))
                 display != null -> TodayContent(
                     date = state.selectedDate,
                     display = display,
+                    tone = tone,
                     panelMetrics = panelMetrics,
                     unitFormatter = unitFormatter,
                     navigation = navigation,
-                    dayNavigator = { modifier ->
-                        Column(modifier) {
-                            DayPill(
-                                date = state.selectedDate,
-                                canGoForward = state.selectedDate.isBefore(LocalDate.now()),
-                                onPreviousDay = viewModel::previousDay,
-                                onNextDay = viewModel::nextDay,
-                                onOpenCalendar = { showDatePicker = true },
-                            )
-                            DataTimeLine(state.latestRecord, state.isPulling, state.strapFailed, onRefresh = viewModel::refresh)
-                        }
+                    dayNavigator = {
+                        DayPill(
+                            date = state.selectedDate,
+                            canGoForward = state.selectedDate.isBefore(LocalDate.now()),
+                            onPreviousDay = viewModel::previousDay,
+                            onNextDay = viewModel::nextDay,
+                            onOpenCalendar = { showDatePicker = true },
+                        )
                     },
+                    dataTime = { DataTimeLine(state.latestRecord, state.isPulling, state.strapFailed, onRefresh = viewModel::refresh) },
                     onCustomizePanel = { showPanelSheet = true },
                 )
                 else -> ErrorMessage(stringResource(R.string.message_no_dashboard_data))
@@ -160,29 +164,40 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
 internal fun TodayContent(
     date: LocalDate,
     display: TodayDisplay,
+    tone: DayTone,
     panelMetrics: Set<DailyMetric>,
     unitFormatter: UnitFormatter,
     navigation: TodayNavigation,
-    dayNavigator: @Composable (Modifier) -> Unit,
+    dayNavigator: @Composable () -> Unit,
+    dataTime: @Composable () -> Unit,
     onCustomizePanel: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
-    val summaryGone by remember { derivedStateOf { listState.firstVisibleItemIndex > SummaryIndex } }
+    val heroLeft = with(LocalDensity.current) { HeroLeft.roundToPx() }
+    val summaryGone by remember(heroLeft) {
+        derivedStateOf {
+            val first = listState.layoutInfo.visibleItemsInfo.firstOrNull()
+            first != null && (first.index > 0 || first.offset + first.size < heroLeft)
+        }
+    }
     val gutter = Modifier.padding(horizontal = Spacing.lg)
-    Box(modifier = Modifier.fillMaxSize().homeBackdrop().clipToBounds(), contentAlignment = Alignment.TopCenter) {
+    Box(modifier = Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = ContentMaxWidth),
-            contentPadding = PaddingValues(top = Spacing.sm, bottom = Spacing.xl),
+            contentPadding = PaddingValues(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            item(key = "day") { dayNavigator(gutter.padding(vertical = Spacing.sm)) }
-            // One item, or the bar would take over with half of it still in view.
-            item(key = "summary") { TodaySummary(display, unitFormatter, navigation, gutter) }
-            item(key = "monitors") { MonitorCards(display, navigation, unitFormatter, timeFormatter, gutter) }
+            item(key = "hero") { TodayHero(display, tone, unitFormatter, navigation, day = dayNavigator, dataTime = dataTime) }
+            item(key = "figures") {
+                FigureCards(display, navigation, unitFormatter, timeFormatter, gutter.climbing(HeroOverlap + Spacing.md))
+            }
+            item(key = "monitor") {
+                HealthMonitorCard(display.comparison?.monitor, onClick = { navigation.onOpenHealthMonitor(date) }, modifier = gutter)
+            }
             dayItems(date, display, unitFormatter, timeFormatter, navigation, gutter)
             comparisonItems(display, panelMetrics, unitFormatter, navigation, onCustomizePanel, gutter)
             item(key = "disclaimer") {
@@ -200,9 +215,16 @@ internal fun TodayContent(
             enter = slideInVertically(slide) { -it },
             exit = slideOutVertically(slide) { -it },
         ) {
-            SummaryBar(display, unitFormatter, Modifier.widthIn(max = ContentMaxWidth))
+            SummaryBar(display, tone.top, unitFormatter, Modifier.widthIn(max = ContentMaxWidth))
         }
     }
+}
+
+/** Drawn [by] higher than its place, over the end of what comes before it. */
+private fun Modifier.climbing(by: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val up = by.roundToPx()
+    layout(placeable.width, placeable.height - up) { placeable.place(0, -up) }
 }
 
 private fun LazyListScope.dayItems(
@@ -219,9 +241,6 @@ private fun LazyListScope.dayItems(
                 Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.today_cd_add))
             }
         }
-    }
-    display.coaching?.takeIf { coachCopy(it) != null }?.let { coaching ->
-        item(key = "tip") { CoachTip(coaching, gutter) }
     }
     item(key = "activities") {
         ActivitiesSection(

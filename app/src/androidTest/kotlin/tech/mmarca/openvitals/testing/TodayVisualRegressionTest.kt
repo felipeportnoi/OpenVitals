@@ -1,18 +1,16 @@
 package tech.mmarca.openvitals.testing
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.openvitals.features.today.TodayDisplay
-import tech.mmarca.openvitals.features.today.TodaySummary
-import tech.mmarca.openvitals.ui.theme.Spacing
+import tech.mmarca.openvitals.features.today.TodayHero
+import tech.mmarca.openvitals.ui.theme.dayTone
 
 /** The top of the home screen in its four states. The rest of the page holds today's date, so it has no golden. */
 class TodayVisualRegressionTest {
@@ -37,10 +35,10 @@ class TodayVisualRegressionTest {
 
     private fun check(golden: String, display: TodayDisplay, themeMode: AppThemeMode = AppThemeMode.DARK) {
         composeRule.setContent {
-            OpenVitalsVisualTestSurface(height = 264.dp, themeMode = themeMode) {
+            OpenVitalsVisualTestSurface(height = 400.dp, themeMode = themeMode) {
                 // The app's scaffold sets this; the bare surface does not.
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-                    TodaySummary(display, testUnitFormatter(), TodayFixtures.navigation, Modifier.padding(horizontal = Spacing.lg))
+                    TodayHero(display, display.recovery?.band.dayTone(), testUnitFormatter(), TodayFixtures.navigation)
                 }
             }
         }

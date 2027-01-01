@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +41,7 @@ internal fun DataTimeLine(latest: LatestRecord?, isPulling: Boolean, strapFailed
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Dot(if (isPulling || strapFailed || latest == null) BrandColors.Medium else BrandColors.Good)
+        Dot(if (isPulling || strapFailed || latest == null) BrandColors.Medium else LocalContentColor.current)
         Text(
             text = when {
                 isPulling -> stringResource(R.string.today_data_refreshing)
@@ -51,7 +52,6 @@ internal fun DataTimeLine(latest: LatestRecord?, isPulling: Boolean, strapFailed
                 else -> stringResource(R.string.today_data_other, time)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = Spacing.sm),
         )
     }

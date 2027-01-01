@@ -4501,6 +4501,7 @@
     <string name="today_recovery_medium">Recuperação média</string>
     <string name="today_recovery_low">Recuperação baixa</string>
     <string name="today_normal_range">Seu normal: %1$d–%2$d%%</string>
+    <string name="today_hrv_line">VFC das últimas noites</string>
     <string name="today_normal_learning">Ainda aprendendo seu normal</string>
     <string name="today_strain_calibrating">O esforço aparece depois de 7 dias com frequência cardíaca em repouso.</string>
     <string name="ring_recovery_calibrating">Aprendendo a sua VFC normal: %1$d de %2$d noites até agora.</string>

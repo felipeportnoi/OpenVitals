@@ -68,6 +68,7 @@ fun OpenVitalsAdaptiveScaffold(
     action: MetricAction?,
     modifier: Modifier = Modifier,
     containerColor: Color? = null,
+    topBarContentColor: Color? = null,
     topBarActions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -108,9 +109,9 @@ fun OpenVitalsAdaptiveScaffold(
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = Color.Transparent,
                             scrolledContainerColor = Color.Transparent,
-                            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
+                            navigationIconContentColor = topBarContentColor ?: MaterialTheme.colorScheme.onSurface,
+                            titleContentColor = topBarContentColor ?: MaterialTheme.colorScheme.onSurface,
+                            actionIconContentColor = topBarContentColor ?: MaterialTheme.colorScheme.onSurface,
                         ),
                     )
                 }
