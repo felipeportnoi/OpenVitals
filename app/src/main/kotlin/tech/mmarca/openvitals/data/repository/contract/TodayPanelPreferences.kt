@@ -16,8 +16,10 @@ val DefaultPanelMetrics: Set<DailyMetric> = setOf(
     DailyMetric.HRV,
     DailyMetric.RESTING_HEART_RATE,
     DailyMetric.RESPIRATORY_RATE,
+    DailyMetric.SKIN_TEMPERATURE,
     DailyMetric.SLEEP_TIME,
     DailyMetric.SLEEP_CONSISTENCY,
+    DailyMetric.RESTORATIVE_SLEEP,
     DailyMetric.STEPS,
     DailyMetric.CALORIES,
 )

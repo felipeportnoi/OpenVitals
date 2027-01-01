@@ -4693,7 +4693,12 @@
     <string name="today_panel_customize">Personalizar</string>
     <string name="today_panel_customize_body">Escolha os números que aparecem no seu painel.</string>
     <string name="today_panel_average">Média %1$s</string>
-    <string name="today_panel_legend">▲▼ Hoje contra sua média dos últimos 30 dias; esforço e zonas, dos últimos 7.</string>
+    <string name="today_panel_legend">Cada palavra compara hoje com o seu normal dos últimos 30 dias (esforço e zonas, dos últimos 7). As notas do sono têm metas fixas.</string>
+    <string name="today_verdict_excellent">Excelente</string>
+    <string name="today_verdict_normal">Normal</string>
+    <string name="today_verdict_watch">Fique atento</string>
+    <string name="today_verdict_above">Acima do normal</string>
+    <string name="today_verdict_in_progress">Em andamento</string>
     <string name="today_panel_stress">Estresse</string>
     <string name="today_history_loading">Comparando com seus últimos dias…</string>
     <string name="metric_sleep_score">Desempenho do sono</string>

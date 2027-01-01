@@ -18,7 +18,6 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +25,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -49,7 +47,6 @@ import tech.mmarca.openvitals.domain.daily.MetricStanding
 import tech.mmarca.openvitals.domain.daily.PlanGoal
 import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.domain.daily.StressDay
-import tech.mmarca.openvitals.domain.daily.stressLevel
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.BrandColors
 import tech.mmarca.openvitals.ui.theme.IconSizes
@@ -135,38 +132,6 @@ private fun GoalRow(goal: PlanGoal, unitFormatter: UnitFormatter, onClick: () ->
     }
 }
 
-/** The figures the user chose, each beside its own average, and the day's stress line. */
-@Composable
-internal fun PanelSection(
-    display: TodayDisplay,
-    metrics: Set<DailyMetric>,
-    navigation: TodayNavigation,
-    unitFormatter: UnitFormatter,
-    modifier: Modifier = Modifier,
-) {
-    val comparison = display.comparison ?: return
-    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
-        Column {
-            DailyMetric.entries.filter { it in metrics }.forEach { metric ->
-                MetricRow(
-                    standing = comparison.standings.getValue(metric),
-                    unitFormatter = unitFormatter,
-                    onClick = { navigation.onOpenMetric(metric, display.day.date) },
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            }
-            display.stress?.let { stress ->
-                StressRow(
-                    stress = stress,
-                    date = display.day.date,
-                    unitFormatter = unitFormatter,
-                    onClick = { navigation.onOpenStress(display.day.date) },
-                )
-            }
-        }
-    }
-}
-
 /** A figure's name, value, arrow and average on one line. */
 @Composable
 internal fun MetricRow(
@@ -215,7 +180,6 @@ internal fun MetricRow(
 }
 
 private val ArrowSlot = 20.dp
-private val StressLineHeight = 72.dp
 private val ProgressHeight = 6.dp
 
 /** Always as wide, so the figures of a card line up whether or not they have an arrow. */
@@ -232,45 +196,6 @@ internal fun StandingArrow(standing: MetricStanding) {
             .padding(start = Spacing.xs)
             .semantics { description?.let { contentDescription = it } },
     )
-}
-
-@Composable
-private fun StressRow(stress: StressDay, date: LocalDate, unitFormatter: UnitFormatter, onClick: () -> Unit) {
-    val latest = stress.latest ?: return
-    val level = stressLevel(latest.score)
-    val points = remember(stress, date) { stress.linePoints(date, ZoneId.systemDefault()) }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(Spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.today_panel_stress).uppercaseLabel(),
-                style = microLabelStyle(),
-                modifier = Modifier.weight(1f),
-            )
-            Text(text = unitFormatter.decimal(latest.score, 1), style = numberStyle(18.sp))
-            Text(
-                text = stringResource(level.labelRes),
-                style = MaterialTheme.typography.labelMedium,
-                color = level.color.asText(),
-                modifier = Modifier.padding(start = Spacing.sm),
-            )
-        }
-        DayLineChart(
-            points = points,
-            color = BrandColors.Sleep,
-            gridlines = listOf(0f, 1f / 3f, 2f / 3f),
-            gridColor = MaterialTheme.colorScheme.outlineVariant,
-            description = stringResource(R.string.monitor_stress_line),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(StressLineHeight),
-        )
-    }
 }
 
 private const val SecondsPerDay = 86_400f

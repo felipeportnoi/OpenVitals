@@ -4712,7 +4712,12 @@
     <string name="today_panel_customize">Customize</string>
     <string name="today_panel_customize_body">Choose the figures your panel shows.</string>
     <string name="today_panel_average">Avg. %1$s</string>
-    <string name="today_panel_legend">▲▼ Today against your average of the last 30 days; strain and zones, of the last 7.</string>
+    <string name="today_panel_legend">Each word holds today against your usual of the last 30 days (strain and zones, the last 7). Sleep marks have fixed goals.</string>
+    <string name="today_verdict_excellent">Excellent</string>
+    <string name="today_verdict_normal">Normal</string>
+    <string name="today_verdict_watch">Keep an eye</string>
+    <string name="today_verdict_above">Above usual</string>
+    <string name="today_verdict_in_progress">In progress</string>
     <string name="today_panel_stress">Stress</string>
     <string name="today_history_loading">Comparing with your last days…</string>
     <string name="metric_sleep_score">Sleep performance</string>

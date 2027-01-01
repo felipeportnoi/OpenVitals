@@ -458,7 +458,7 @@ The start destination and the first bottom-navigation tab, laid out after `DESIG
 - Health monitor, a segment per sign: how many of HRV, resting heart rate, respiratory rate, blood oxygen and skin temperature are inside the user's own range (`healthMonitor`; the mean of 30 days and 1.5 standard deviations, from five days on).
 - Stress monitor: 0-3 from heart rate alone, workouts and sleep left out (`stressDay`). It is not the 0-100 stress of the readiness screens.
 - My day, a card per part: the night and the workouts, "Start cardio" (a recording without GPS), tonight's bedtime (`tonightSleep`, from the phone's next alarm through `NextAlarmSource`, else the usual wake time) and the journal's week.
-- My plan: four goals followed from the records (`dayPlan`). My panel: figures the user picks (`TodayPanelPreferences`), each against its own average.
+- My plan: four goals followed from the records (`dayPlan`). My panel: figures the user picks (`TodayPanelPreferences`), a card each (`PanelSection`) with a word and a colour for how it stands (`MetricStanding.verdict`): fixed goals for the sleep marks, the user's usual range for the rest, and no verdict on a low count while the day goes on.
 
 It loads in two steps. `DailyHistorySource.loadRings` reads the day and draws the figures; `loadFigures` then reads the 30 days before, and the comparison appears. Heart rate samples are read for the last eight days only, so strain, zones and sleep stress are averaged over seven days and the rest over thirty. Coming back to the screen reads the day again and keeps the second step's figures for 15 minutes, in memory.
 
