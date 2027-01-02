@@ -11,7 +11,6 @@ import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.healthcalculations.model.SleepStage
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.testing.OpenVitalsVisualTestSurface
@@ -91,7 +90,6 @@ class SleepScheduleChartGoldenTest {
             title = "Sleep schedule",
             summaryText = summary,
             days = days,
-            sleepWindow = SleepWindow.Default,
             selectedRange = TimeRange.WEEK,
             period = period,
             dateTimeFormatterProvider = DateTimeFormatterProvider(),

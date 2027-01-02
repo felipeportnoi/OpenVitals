@@ -18,7 +18,6 @@ import tech.mmarca.openvitals.data.repository.contract.NutritionDisplayPreferenc
 import tech.mmarca.openvitals.data.repository.contract.OnboardingPreferences
 import tech.mmarca.openvitals.data.repository.contract.RecordingPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.UnitPreferences
 import tech.mmarca.openvitals.data.repository.contract.WidgetOrderPreferences
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
@@ -48,7 +47,6 @@ import tech.mmarca.healthcalculations.preferences.CaffeineSleepSensitivity
 import tech.mmarca.openvitals.domain.preferences.ChartAggregationMode
 import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
 import tech.mmarca.openvitals.domain.preferences.HomeWidgetRefreshInterval
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.healthcalculations.preferences.StrideLength
 import tech.mmarca.openvitals.domain.preferences.SystemUnitSystemProvider
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
@@ -85,7 +83,6 @@ class PreferencesRepository @Inject constructor(
     DailyGoalPreferences,
     BodyProfilePreferences,
     CalorieDisplayPreferences,
-    SleepWindowPreferences,
     NutritionDisplayPreferences,
     HeartThresholdPreferences,
     HydrationGoalPreferences by HydrationGoalStore(context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)),
@@ -121,7 +118,6 @@ class PreferencesRepository @Inject constructor(
     private val _chartAggregationMode = MutableStateFlow(readEnum(KEY_CHART_AGGREGATION_MODE, ChartAggregationMode.OFF))
     private val _bloodPressureGuideline = MutableStateFlow(readEnum(KEY_BLOOD_PRESSURE_GUIDELINE, BloodPressureGuideline.ACC_AHA_2017))
     private val _homeWidgetRefreshInterval = MutableStateFlow(readHomeWidgetRefreshInterval())
-    private val _sleepWindow = MutableStateFlow(readSleepWindow())
     private val _activityWeekMode = MutableStateFlow(readEnum(KEY_ACTIVITY_WEEK_MODE, ActivityWeekMode.MONDAY_TO_SUNDAY))
     private val _activitySplitDistanceMeters = MutableStateFlow(readActivitySplitDistanceMeters())
     private val _showOpenVitalsCalculatedCalories = MutableStateFlow(readShowOpenVitalsCalculatedCalories())
@@ -143,7 +139,6 @@ class PreferencesRepository @Inject constructor(
     val appColorThemeFlow: StateFlow<AppColorTheme> = _appColorTheme.asStateFlow()
     val chartAggregationModeFlow: StateFlow<ChartAggregationMode> = _chartAggregationMode.asStateFlow()
     override val bloodPressureGuidelineFlow: StateFlow<BloodPressureGuideline> = _bloodPressureGuideline.asStateFlow()
-    override val sleepWindowFlow: StateFlow<SleepWindow> = _sleepWindow.asStateFlow()
     override val activityWeekModeFlow: StateFlow<ActivityWeekMode> = _activityWeekMode.asStateFlow()
     override val activitySplitDistanceMetersFlow: StateFlow<Double> = _activitySplitDistanceMeters.asStateFlow()
     override val weekPeriodModeFlow: Flow<WeekPeriodMode> =
@@ -262,25 +257,6 @@ class PreferencesRepository @Inject constructor(
             prefs.edit { putInt(KEY_HOME_WIDGET_REFRESH_MINUTES, value.minutes) }
             _homeWidgetRefreshInterval.value = value
         }
-
-    var nightStartHour: Int
-        get() = _sleepWindow.value.startHour
-        set(value) {
-            val clamped = value.coerceIn(0, 23)
-            prefs.edit { putInt(KEY_SLEEP_NIGHT_START_HOUR, clamped) }
-            _sleepWindow.value = _sleepWindow.value.copy(startHour = clamped)
-        }
-
-    var nightEndHour: Int
-        get() = _sleepWindow.value.endHour
-        set(value) {
-            val clamped = value.coerceIn(0, 23)
-            prefs.edit { putInt(KEY_SLEEP_NIGHT_END_HOUR, clamped) }
-            _sleepWindow.value = _sleepWindow.value.copy(endHour = clamped)
-        }
-
-    override val sleepWindow: SleepWindow
-        get() = _sleepWindow.value
 
     override var activityWeekMode: ActivityWeekMode
         get() = _activityWeekMode.value
@@ -1005,14 +981,6 @@ class PreferencesRepository @Inject constructor(
             prefs.getInt(KEY_HOME_WIDGET_REFRESH_MINUTES, HomeWidgetRefreshInterval.DEFAULT.minutes),
         )
 
-    private fun readSleepWindow(): SleepWindow =
-        SleepWindow(
-            startHour = prefs.getInt(KEY_SLEEP_NIGHT_START_HOUR, SleepWindow.Default.startHour)
-                .coerceIn(0, 23),
-            endHour = prefs.getInt(KEY_SLEEP_NIGHT_END_HOUR, SleepWindow.Default.endHour)
-                .coerceIn(0, 23),
-        )
-
     private fun readActivitySplitDistanceMeters(): Double =
         ActivitySplitDistance.normalize(
             prefs.getFloat(
@@ -1290,8 +1258,6 @@ class PreferencesRepository @Inject constructor(
         private const val KEY_CHART_AGGREGATION_MODE = "chart_aggregation_mode"
         private const val KEY_BLOOD_PRESSURE_GUIDELINE = "blood_pressure_guideline"
         private const val KEY_HOME_WIDGET_REFRESH_MINUTES = "home_widget_refresh_minutes"
-        private const val KEY_SLEEP_NIGHT_START_HOUR = "sleep_night_start_hour"
-        private const val KEY_SLEEP_NIGHT_END_HOUR = "sleep_night_end_hour"
         private const val KEY_ACTIVITY_WEEK_MODE = "activity_week_mode"
         private const val KEY_ACTIVITY_SPLIT_DISTANCE_METERS = "activity_split_distance_meters"
         private const val KEY_ACTIVITY_RECORDING_AUTO_IDLE_ENABLED = "activity_recording_auto_idle_enabled"

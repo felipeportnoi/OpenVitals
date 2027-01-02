@@ -2404,10 +2404,6 @@
     <string name="settings_nutrition_average_body">Nutrition averages divide by the days you logged food. Turn off to divide by every day of the week, month or year instead.</string>
     <string name="settings_caffeine_title">Caffeine model</string>
     <string name="settings_caffeine_body">These values personalize caffeine level, bedtime forecast, and safe-sleep insights. Entries remain in Health Connect.</string>
-    <string name="settings_sleep_night_start_title">Night starts at</string>
-    <string name="settings_sleep_night_start_body">Evening hour a night begins. Sleep from here until the morning hour is one night; earlier sessions are daytime naps.</string>
-    <string name="settings_sleep_night_end_title">Night ends at</string>
-    <string name="settings_sleep_night_end_body">Morning hour a night ends. Sleep after this, until the evening start, counts as a daytime nap.</string>
     <string name="settings_high_heart_rate_alert_title">High heart-rate alert</string>
     <string name="settings_high_heart_rate_alert_body">Threshold for a high resting heart-rate flag.</string>
     <string name="settings_low_heart_rate_alert_title">Low heart-rate alert</string>
@@ -4688,7 +4684,6 @@
     <string name="today_cd_add">Add a record</string>
     <string name="today_activities">Activities</string>
     <string name="today_activity_sleep">Sleep</string>
-    <string name="today_activities_empty">Nothing recorded on this day yet.</string>
     <string name="today_start_cardio">Cardio</string>
     <string name="today_add_activity">Add</string>
     <string name="today_tonight_title">Tonight\'s sleep</string>
@@ -4827,7 +4822,7 @@
     <string name="ring_stress_night">Stress through the night</string>
     <string name="ring_weekly_trends">Weekly trends</string>
     <string name="ring_chart_description">%1$s over the period, average %2$s</string>
-    <string name="ring_no_night">No sleep recorded on this night.</string>
+    <string name="ring_no_night">Not enough sleep data for this night.</string>
     <string name="ring_insight_sleep_ideal">Your sleep was great: enough hours and a calm night. Keep these times.</string>
     <string name="ring_insight_sleep_fair">Enough sleep, with room to improve. Going to bed closer to the same time every day is the easiest gain.</string>
     <string name="ring_insight_sleep_poor">Your body did not get the sleep it needed: it was %1$s short. Go to bed earlier tonight.</string>

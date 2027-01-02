@@ -445,7 +445,6 @@ internal suspend fun loadSnapshot(
                 entryPoint.dashboardDataLoader().loadDashboard(
                     DashboardQuery(
                         date = LocalDate.now(),
-                        sleepWindow = entryPoint.preferencesRepository().sleepWindow,
                         activityWeekMode = entryPoint.preferencesRepository().activityWeekMode,
                         visibleMetrics = setOf(metric),
                         includeHistoricalBaselines = false,

@@ -1,12 +1,10 @@
 package tech.mmarca.openvitals.domain.model
 
 import java.time.LocalDate
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 
 data class DashboardQuery(
     val date: LocalDate = LocalDate.now(),
-    val sleepWindow: SleepWindow = SleepWindow.Default,
     val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     val visibleMetrics: Set<DashboardMetric> = DashboardMetric.entries.toSet(),
     val includeHistoricalBaselines: Boolean = true,

@@ -23,7 +23,6 @@ import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
@@ -122,7 +121,6 @@ class SleepChartsTest {
                         title = TITLE,
                         summaryText = SUMMARY,
                         days = week.map { night(it) },
-                        sleepWindow = SleepWindow.Default,
                         selectedRange = TimeRange.WEEK,
                         period = DatePeriod(week.first(), week.last()),
                         dateTimeFormatterProvider = DateTimeFormatterProvider(),
@@ -162,7 +160,6 @@ class SleepChartsTest {
                         title = TITLE,
                         summaryText = SUMMARY,
                         days = days,
-                        sleepWindow = SleepWindow.Default,
                         selectedRange = TimeRange.WEEK,
                         period = DatePeriod(ANCHOR.minusDays(6), ANCHOR),
                         dateTimeFormatterProvider = DateTimeFormatterProvider(),

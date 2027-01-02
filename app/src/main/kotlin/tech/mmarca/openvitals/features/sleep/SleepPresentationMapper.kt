@@ -1,5 +1,10 @@
 package tech.mmarca.openvitals.features.sleep
 
+import tech.mmarca.healthcalculations.model.asleepDurationMs
+import tech.mmarca.openvitals.domain.daily.sleepDays
+import tech.mmarca.openvitals.domain.daily.nightScore
+import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
+import tech.mmarca.openvitals.domain.daily.SleepDay
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.baselinePeriodBefore
@@ -8,7 +13,6 @@ import tech.mmarca.openvitals.core.period.previousPeriodFor
 import tech.mmarca.healthcalculations.insights.CrossMetricValue
 import tech.mmarca.healthcalculations.insights.SleepScoreConfidence
 import tech.mmarca.healthcalculations.insights.SleepScoreLookbackDays
-import tech.mmarca.healthcalculations.insights.calculateSleepScoreForDate
 import tech.mmarca.healthcalculations.insights.overnightHrvInputsFromDaily
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.DailySleepDuration
@@ -18,14 +22,9 @@ import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.SleepStage
 import tech.mmarca.healthcalculations.model.SleepNapGap
 import tech.mmarca.healthcalculations.model.combineNightStages
-import tech.mmarca.healthcalculations.model.dailyNaps
 import tech.mmarca.healthcalculations.model.durationMsForTypes
-import tech.mmarca.healthcalculations.model.dailySleepSummary
 import tech.mmarca.healthcalculations.model.sleepDurationMsFromStages
-import tech.mmarca.healthcalculations.model.sleepSessionsForRange
 import tech.mmarca.healthcalculations.model.sleepSessionsUnionMs
-import tech.mmarca.healthcalculations.model.splitNightAndNaps
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -37,7 +36,6 @@ object SleepPresentationMapper {
 
     fun build(
         query: PeriodLoadQuery,
-        sleepWindow: SleepWindow,
         sessions: List<SleepData>,
         previousSessions: List<SleepData>,
         baselineSessions: List<SleepData>,
@@ -58,50 +56,35 @@ object SleepPresentationMapper {
             weekPeriodMode = query.weekPeriodMode,
         )
         val baselinePeriod = baselinePeriodBefore(selectedPeriod)
-        val dailySessions = sleepSessionsForRange(
-            sessions = sessions,
-            selectedDate = query.selectedDate,
-            sleepWindow = sleepWindow,
-        )
-        val dailySummary = dailySleepSummary(
-            sessions = sessions,
-            selectedDate = query.selectedDate,
-            sleepWindow = sleepWindow,
-        )
+        val zone = ZoneId.systemDefault()
+        val days = sleepDays(sessions, zone)
+        val day = days[query.selectedDate]
         val durationPoints = sleepDurationPoints(
-            sessions = sessions,
+            nights = days.nights(),
             period = selectedPeriod,
-            sleepWindow = sleepWindow,
         )
         val previousDurationPoints = sleepDurationPoints(
-            sessions = previousSessions,
+            nights = sleepDays(previousSessions, zone).nights(),
             period = previousPeriod,
-            sleepWindow = sleepWindow,
         )
         val baselineDurationPoints = sleepDurationPoints(
-            sessions = baselineSessions,
+            nights = sleepDays(baselineSessions, zone).nights(),
             period = baselinePeriod,
-            sleepWindow = sleepWindow,
         )
         val sleepScoreSessions = (baselineSessions + sessions).distinctBy { it.id }
         val overviewDays = sleepOverviewDays(
-            sessions = sessions,
-            scoreSessions = sleepScoreSessions,
+            days = days,
+            scoreNights = mainSleepPerNight(sleepScoreSessions, zone),
             dailyDurations = dailyDurations,
             period = selectedPeriod,
-            sleepWindow = sleepWindow,
             crossDailyHrv = crossDailyHrv,
             ageYears = ageYears,
         )
 
         return SleepDisplayState(
-            dailySessions = dailySessions,
-            dailySummary = dailySummary,
-            dayNaps = dailyNaps(
-                sessions = sessions,
-                selectedDate = query.selectedDate,
-                sleepWindow = sleepWindow,
-            ),
+            dailySessions = day?.nightSessions.orEmpty(),
+            dailySummary = day?.night,
+            dayNaps = day?.naps.orEmpty(),
             selectedPeriod = selectedPeriod,
             previousPeriod = previousPeriod,
             baselinePeriod = baselinePeriod,
@@ -115,50 +98,25 @@ object SleepPresentationMapper {
     }
 }
 
-fun sleepDurationPoints(
-    sessions: List<SleepData>,
-    period: DatePeriod,
-    sleepWindow: SleepWindow,
-): List<SleepDurationPoint> {
-    val zone = ZoneId.systemDefault()
+private fun Map<LocalDate, SleepDay>.nights(): Map<LocalDate, SleepData> =
+    values.mapNotNull { day -> day.night?.let { day.date to it } }.toMap()
 
-    return generateSequence(period.start) { current ->
-        current.plusDays(1).takeUnless { it.isAfter(period.end) }
-    }.map { date ->
-        SleepDurationPoint(
-            date = date,
-            hours = dailySleepSummary(
-                sessions = sessions,
-                selectedDate = date,
-                sleepWindow = sleepWindow,
-                zone = zone,
-            )?.let { summary ->
-                sleepDurationMsFromStages(summary.stages, summary.durationMs) / 3_600_000.0
-            } ?: 0.0,
-        )
-    }.toList()
-}
+private fun sleepDurationPoints(nights: Map<LocalDate, SleepData>, period: DatePeriod): List<SleepDurationPoint> =
+    datesInPeriod(period).map { date ->
+        SleepDurationPoint(date = date, hours = (nights[date]?.asleepDurationMs() ?: 0L) / 3_600_000.0)
+    }
 
 private fun sleepOverviewDays(
-    sessions: List<SleepData>,
-    scoreSessions: List<SleepData>,
+    days: Map<LocalDate, SleepDay>,
+    scoreNights: Map<LocalDate, SleepData>,
     dailyDurations: List<DailySleepDuration>,
     period: DatePeriod,
-    sleepWindow: SleepWindow,
     crossDailyHrv: List<DailyHrv>,
     ageYears: Int?,
 ): List<SleepOverviewDay> {
     val zone = ZoneId.systemDefault()
     val dates = datesInPeriod(period)
     val durationsByDate = dailyDurations.associateBy { it.date }
-    val sessionsByDate = dates.associateWith { date ->
-        sleepSessionsForRange(
-            sessions = sessions,
-            selectedDate = date,
-            sleepWindow = sleepWindow,
-            zone = zone,
-        )
-    }
     val overnightHrvByDate = overnightHrvInputsFromDaily(
         dailyHrv = crossDailyHrv,
         start = period.start.minusDays(SleepScoreLookbackDays - 1),
@@ -168,12 +126,12 @@ private fun sleepOverviewDays(
     return dates.map { date ->
         SleepOverviewDay(
             date = date,
-            sessions = sessionsByDate[date].orEmpty(),
+            sessions = days[date]?.nightSessions.orEmpty(),
+            naps = days[date]?.naps.orEmpty(),
             aggregateDurationMs = durationsByDate[date]?.durationMs,
-            sleepScore = calculateSleepScoreForDate(
-                selectedDate = date,
-                sessions = scoreSessions,
-                sleepWindow = sleepWindow,
+            sleepScore = nightScore(
+                date = date,
+                nights = scoreNights,
                 zone = zone,
                 ageYears = ageYears,
                 overnightHrv = overnightHrvByDate[date],
@@ -242,7 +200,7 @@ fun List<SleepOverviewDay>.toSleepOverviewSummary(): SleepOverviewSummary {
 }
 
 private val SleepOverviewDay.nightSessions: List<SleepData>
-    get() = splitNightAndNaps(sessions).night
+    get() = sessions
 
 private val SleepOverviewDay.sleepDurationMs: Long
     get() = nightSessions.let { night ->

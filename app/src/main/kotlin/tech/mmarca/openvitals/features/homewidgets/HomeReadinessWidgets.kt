@@ -695,7 +695,6 @@ private suspend fun loadReadinessInsight(context: Context): Result<DailyReadines
             entryPoint.dashboardDataLoader().loadDashboard(
                 DashboardQuery(
                     date = LocalDate.now(),
-                    sleepWindow = preferences.sleepWindow,
                     activityWeekMode = preferences.activityWeekMode,
                     visibleMetrics = ReadinessWidgetMetrics,
                 )
@@ -741,7 +740,6 @@ private suspend fun loadDashboardResult(
             entryPoint.dashboardDataLoader().loadDashboard(
                 DashboardQuery(
                     date = LocalDate.now(),
-                    sleepWindow = preferences.sleepWindow,
                     activityWeekMode = preferences.activityWeekMode,
                     visibleMetrics = metrics,
                     includeHistoricalBaselines = false,

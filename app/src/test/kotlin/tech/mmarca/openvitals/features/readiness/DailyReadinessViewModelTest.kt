@@ -72,7 +72,6 @@ class DailyReadinessViewModelTest {
             DailyReadinessViewModel(
                 loadDashboardDayUseCase = LoadDashboardDayUseCase(loader),
                 periodPreferences = preferences,
-                sleepWindowPreferences = preferences,
                 dailyGoalPreferences = preferences,
                 hydrationGoalPreferences = preferences,
                 calibrationPreferences = preferences,

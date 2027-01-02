@@ -1,5 +1,8 @@
 package tech.mmarca.openvitals.healthconnect
 
+import tech.mmarca.healthcalculations.model.asleepDurationMs
+import tech.mmarca.openvitals.domain.daily.sleepDays
+import tech.mmarca.openvitals.domain.daily.SleepDay
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.time.TimeRangeFilter
 import tech.mmarca.healthcalculations.model.DailySleepDuration
@@ -7,10 +10,6 @@ import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.SleepReadData
 import tech.mmarca.healthcalculations.model.mergeSleepSessions
 import tech.mmarca.healthcalculations.model.mergedSleepSessionComponentIds
-import tech.mmarca.healthcalculations.model.sleepRangeEndFor
-import tech.mmarca.healthcalculations.model.sleepRangeStartFor
-import tech.mmarca.healthcalculations.model.sleepSessionsForRange
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -66,81 +65,38 @@ internal class SleepHealthReader(
     suspend fun readSleepData(
         startDate: LocalDate,
         endDate: LocalDate,
-        sleepWindow: SleepWindow,
     ): SleepReadData {
         if (startDate.isAfter(endDate)) return SleepReadData()
 
-        val sessions = readSleepSessionsForDates(startDate, endDate, sleepWindow)
+        val zone = ZoneId.systemDefault()
+        val days = readSleepDays(startDate, endDate, zone)
         return SleepReadData(
-            sessions = sessions,
-            dailyAggregateDurations = readDailySleepDurations(startDate, endDate, sleepWindow),
+            sessions = days.values.flatMap { it.nightSessions + it.naps }.sortedByDescending { it.endTime },
+            dailyAggregateDurations = days.toDurations(startDate, endDate),
         )
     }
 
-    /** The daily aggregate durations alone, chunked so a year never rides in one parcel. */
+    /** How long each day's night was slept, naps left out: the figure every screen shows. */
     suspend fun readDailySleepDurations(
         startDate: LocalDate,
         endDate: LocalDate,
-        sleepWindow: SleepWindow,
     ): List<DailySleepDuration> {
         if (startDate.isAfter(endDate)) return emptyList()
-
-        val durations = mutableMapOf<LocalDateTime, Long>()
-        dailyAggregateDateChunks(startDate, endDate).forEach { (chunkStart, chunkEnd) ->
-            durations += readSleepDurationsByLocalDay(
-                start = sleepRangeStartFor(chunkStart, sleepWindow),
-                end = sleepRangeEndFor(chunkEnd, sleepWindow),
-            )
-        }
-        return datesBetween(startDate, endDate).map { date ->
-            DailySleepDuration(
-                date = date,
-                durationMs = durations[sleepRangeStartFor(date, sleepWindow)] ?: 0L,
-            )
-        }
+        return readSleepDays(startDate, endDate, ZoneId.systemDefault()).toDurations(startDate, endDate)
     }
 
-    private suspend fun readSleepSessionsForDates(
-        startDate: LocalDate,
-        endDate: LocalDate,
-        sleepWindow: SleepWindow,
-    ): List<SleepData> {
-        val zone = ZoneId.systemDefault()
-        val queryStart = sleepRangeStartFor(startDate, sleepWindow)
-            .atZone(zone)
-            .toInstant()
-            .minus(Duration.ofDays(1))
-        val queryEnd = sleepRangeEndFor(endDate, sleepWindow)
-            .atZone(zone)
-            .toInstant()
-            .plus(Duration.ofDays(1))
-        val sessions = readSleepSessions(queryStart, queryEnd)
-        return datesBetween(startDate, endDate)
-            .flatMap { date ->
-                sleepSessionsForRange(
-                    sessions = sessions,
-                    selectedDate = date,
-                    sleepWindow = sleepWindow,
-                    zone = zone,
-                )
-            }
-            .distinctBy { it.id }
-            .sortedByDescending { it.endTime }
+    private suspend fun readSleepDays(startDate: LocalDate, endDate: LocalDate, zone: ZoneId): Map<LocalDate, SleepDay> {
+        // Days wider than asked for: a night slept in parts must be whole before it is filed.
+        val sessions = readSleepSessions(
+            startDate.minusDays(2).atStartOfDay(zone).toInstant(),
+            endDate.plusDays(2).atStartOfDay(zone).toInstant(),
+        )
+        return sleepDays(sessions, zone).filterKeys { it in startDate..endDate }
     }
 
-    private suspend fun readSleepDurationsByLocalDay(
-        start: LocalDateTime,
-        end: LocalDateTime,
-    ): Map<LocalDateTime, Long> =
-        support.withLogging("readSleepDurationsByLocalDay[$start..$end]", emptyMap()) {
-            support.aggregates().aggregateGroupByPeriod(
-                metrics = setOf(SleepSessionRecord.SLEEP_DURATION_TOTAL),
-                start = start,
-                end = end,
-                slicer = Period.ofDays(1),
-            ).associate { bucket ->
-                bucket.startTime to (bucket.result[SleepSessionRecord.SLEEP_DURATION_TOTAL]?.toMillis() ?: 0L)
-            }
+    private fun Map<LocalDate, SleepDay>.toDurations(startDate: LocalDate, endDate: LocalDate): List<DailySleepDuration> =
+        datesBetween(startDate, endDate).map { date ->
+            DailySleepDuration(date = date, durationMs = this[date]?.night?.asleepDurationMs() ?: 0L)
         }
 
     suspend fun readSleepSession(id: String): SleepData? =

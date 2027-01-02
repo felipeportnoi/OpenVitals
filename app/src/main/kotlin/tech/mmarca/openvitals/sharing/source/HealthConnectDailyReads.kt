@@ -40,7 +40,6 @@ import tech.mmarca.openvitals.data.repository.contract.HydrationRepository
 import tech.mmarca.openvitals.data.repository.contract.MindfulnessRepository
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.VitalsRepository
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.CycleData
@@ -68,7 +67,6 @@ internal class HealthConnectDailyReads @Inject constructor(
     private val hydrationRepository: HydrationRepository,
     private val mindfulnessRepository: MindfulnessRepository,
     private val cycleRepository: CycleRepository,
-    private val sleepWindowPreferences: SleepWindowPreferences,
 ) {
     fun reads(group: DataSharingGroup, start: LocalDate, end: LocalDate): List<SourceRead<DailyRow>> {
         val zone = ZoneId.systemDefault()
@@ -149,7 +147,7 @@ internal class HealthConnectDailyReads @Inject constructor(
 
     private fun sleep(start: LocalDate, end: LocalDate, zone: ZoneId, inRange: (LocalDate) -> Boolean) = listOf(
         read(setOf("sleep_duration"), SleepSessionRecord::class) {
-            sleepRepository.loadDailySleepDurations(start, end, sleepWindowPreferences.sleepWindow)
+            sleepRepository.loadDailySleepDurations(start, end)
                 .mapNotNull { positive(it.date, "sleep_duration", it.durationMs / MillisPerMinute) }
         },
         // A night belongs to the day it ends on.

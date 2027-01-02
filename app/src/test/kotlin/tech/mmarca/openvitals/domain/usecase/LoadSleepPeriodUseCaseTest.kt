@@ -14,7 +14,6 @@ import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.healthcalculations.insights.SleepScoreLookbackDays
 import tech.mmarca.healthcalculations.model.DailyHrv
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.query.SleepPeriodData
 import java.time.LocalDate
 
@@ -34,7 +33,7 @@ class LoadSleepPeriodUseCaseTest {
     @Test
     fun `loads sleep period and daily hrv with lookback window`() = runTest {
         coEvery {
-            sleepRepository.loadSleepPeriod(query, SleepWindow.Default)
+            sleepRepository.loadSleepPeriod(query)
         }.returns(
             SleepPeriodData(
                 sessions = emptyList(),
@@ -46,9 +45,9 @@ class LoadSleepPeriodUseCaseTest {
             heartRepository.loadDailyHRV(hrvStart, query.windows.current.end)
         }.returns(listOf(DailyHrv(date = LocalDate.of(2026, 6, 1), rmssdMs = 42.0)))
 
-        val result = useCase(query, SleepWindow.Default)
+        val result = useCase(query)
 
-        coVerify { sleepRepository.loadSleepPeriod(query, SleepWindow.Default) }
+        coVerify { sleepRepository.loadSleepPeriod(query) }
         coVerify {
             heartRepository.loadDailyHRV(hrvStart, query.windows.current.end)
         }
@@ -59,10 +58,10 @@ class LoadSleepPeriodUseCaseTest {
     fun `skips hrv load when heart repository is unavailable`() = runTest {
         val useCaseWithoutHeart = LoadSleepPeriodUseCase(sleepRepository, heartRepository = null)
         coEvery {
-            sleepRepository.loadSleepPeriod(query, SleepWindow.Default)
+            sleepRepository.loadSleepPeriod(query)
         }.returns(SleepPeriodData())
 
-        val result = useCaseWithoutHeart(query, SleepWindow.Default)
+        val result = useCaseWithoutHeart(query)
 
         assertTrue(result.crossDailyHrv.isEmpty())
     }

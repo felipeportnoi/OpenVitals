@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.NormProfile
@@ -36,7 +35,6 @@ class StatsViewModel @Inject constructor(
     private val loadDashboardDay: LoadDashboardDayUseCase,
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val periodPreferences: PeriodPreferences,
-    private val sleepWindowPreferences: SleepWindowPreferences,
     private val panelPreferences: TodayPanelPreferences,
 ) : ViewModel() {
 
@@ -60,7 +58,6 @@ class StatsViewModel @Inject constructor(
                 loadDashboardDay(
                     DashboardQuery(
                         date = date,
-                        sleepWindow = sleepWindowPreferences.sleepWindow,
                         activityWeekMode = periodPreferences.activityWeekMode,
                         visibleMetrics = StatsTileMetrics,
                         includeHistoricalBaselines = false,

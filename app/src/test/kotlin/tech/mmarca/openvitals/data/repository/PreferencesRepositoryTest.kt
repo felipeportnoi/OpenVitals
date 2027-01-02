@@ -355,16 +355,12 @@ class PreferencesRepositoryTest {
         assertEquals(UnitSystem.IMPERIAL, repo.unitSystemFlow.value)
     }
 
-    @Test fun `appThemeMode and sleep window round-trip via a fresh instance`() {
+    @Test fun `appThemeMode round-trips via a fresh instance`() {
         val (repo, prefs) = newRepo()
         repo.appThemeMode = AppThemeMode.AMOLED
-        repo.nightStartHour = 20
-        repo.nightEndHour = 9
 
         val reloaded = reload(prefs)
         assertEquals(AppThemeMode.AMOLED, reloaded.appThemeMode)
-        assertEquals(20, reloaded.sleepWindow.startHour)
-        assertEquals(9, reloaded.sleepWindow.endHour)
     }
 
     @Test fun `the color palette defaults, round-trips and falls back on a name it does not know`() {
@@ -393,14 +389,6 @@ class PreferencesRepositoryTest {
         val prefs = seededPrefs(mapOf("home_widget_refresh_minutes" to 45))
         val repo = PreferencesRepository(contextFor(prefs))
         assertEquals(HomeWidgetRefreshInterval.DEFAULT, repo.homeWidgetRefreshInterval)
-    }
-
-    @Test fun `sleep window defaults to 18 to 10 and clamps out-of-range hours`() {
-        val (repo, _) = newRepo()
-        assertEquals(18, repo.sleepWindow.startHour)
-        assertEquals(10, repo.sleepWindow.endHour)
-        repo.nightStartHour = 30
-        assertEquals(23, repo.nightStartHour)
     }
 
     // endregion

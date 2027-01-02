@@ -10,7 +10,6 @@ import tech.mmarca.openvitals.data.repository.dashboard.DashboardDataLoader
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardQuery
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import java.time.LocalDate
 
 class LoadDashboardDayUseCaseTest {
@@ -21,7 +20,6 @@ class LoadDashboardDayUseCaseTest {
     @Test fun `delegates to dashboard data loader`() = runTest {
         val query = DashboardQuery(
             date = LocalDate.of(2026, 6, 1),
-            sleepWindow = SleepWindow.Default,
             activityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
         )
         val expected = DashboardData(date = LocalDate.of(2026, 6, 1))

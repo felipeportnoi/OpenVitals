@@ -22,7 +22,6 @@ import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
@@ -62,23 +61,6 @@ class BodySettingsViewModelTest {
         assertEquals(false, vm.uiState.value.countHydration)
         verify { prefs.hydrationCountsInReadiness = false }
         assertEquals(false, viewModel(preferencesRepository = prefs).uiState.value.countHydration)
-    }
-
-    @Test fun `night window hours persist wrapped onto the 24-hour clock`() = runTest {
-        val prefs = prefs()
-        val vm = viewModel(preferencesRepository = prefs)
-
-        val startHours = listOf(20, -1).associateWith { hour ->
-            vm.setNightStartHour(hour)
-            vm.uiState.value.nightStartHour
-        }
-        vm.setNightEndHour(24)
-
-        assertEquals(mapOf(20 to 20, -1 to 23), startHours)
-        assertEquals(0, vm.uiState.value.nightEndHour)
-        verify { prefs.nightStartHour = 20 }
-        verify { prefs.nightStartHour = 23 }
-        verify { prefs.nightEndHour = 0 }
     }
 
     @Test fun `low threshold gap clamp lands inside the repository bounds`() = runTest {
@@ -242,10 +224,6 @@ class BodySettingsViewModelTest {
             every { prefs.setCaffeinePreferences(any()) } answers {
                 caffeinePreferences = firstArg<CaffeinePreferences>().normalized()
             }
-            every { prefs.nightStartHour } returns SleepWindow.Default.startHour
-            every { prefs.nightStartHour = any() } just runs
-            every { prefs.nightEndHour } returns SleepWindow.Default.endHour
-            every { prefs.nightEndHour = any() } just runs
             var highThreshold = PreferencesRepository.DEFAULT_HIGH_HEART_RATE_THRESHOLD_BPM
             var lowThreshold = PreferencesRepository.DEFAULT_LOW_HEART_RATE_THRESHOLD_BPM
             every { prefs.highHeartRateThresholdBpm } answers { highThreshold }

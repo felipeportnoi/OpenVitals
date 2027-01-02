@@ -5,7 +5,6 @@ import tech.mmarca.healthcalculations.insights.SleepScoreLookbackDays
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.DailySleepDuration
 import tech.mmarca.healthcalculations.model.SleepData
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
@@ -26,9 +25,8 @@ class LoadSleepPeriodUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(
         query: PeriodLoadQuery,
-        sleepWindow: SleepWindow,
     ): SleepPeriodLoadResult {
-        val periodData = sleepRepository.loadSleepPeriod(query, sleepWindow)
+        val periodData = sleepRepository.loadSleepPeriod(query)
         // Include lookback nights so overnight HRV has a baseline from the first day.
         val hrvStart = query.windows.current.start.minusDays(SleepScoreLookbackDays - 1)
         val crossDailyHrv = heartRepository

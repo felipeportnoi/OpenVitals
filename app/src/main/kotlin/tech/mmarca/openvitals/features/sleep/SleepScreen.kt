@@ -91,6 +91,11 @@ fun SleepScreen(
 
                 !state.isLoading -> {
                     sleepNoDataContent(selectedRange = state.selectedRange)
+                    if (display.dayNaps.isNotEmpty()) {
+                        item(key = "naps") {
+                            SleepNaps(display.dayNaps, state.noteTexts, unitFormatter, dateTimeFormatterProvider, onOpenSleepSession)
+                        }
+                    }
                 }
             }
         }

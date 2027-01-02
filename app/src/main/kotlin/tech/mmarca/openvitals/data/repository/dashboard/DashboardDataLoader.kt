@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.data.repository.dashboard
 
+import tech.mmarca.healthcalculations.model.asleepDurationMs
+import tech.mmarca.openvitals.domain.daily.nightStart
+import tech.mmarca.openvitals.domain.daily.nightScore
+import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import android.util.Log
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
@@ -38,30 +42,20 @@ import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.core.performance.PerformanceTrace
 import tech.mmarca.openvitals.data.repository.contract.CycleRepository
-import tech.mmarca.healthcalculations.insights.CardioLoadConfidence
 import tech.mmarca.healthcalculations.insights.CardioLoadEstimate
-import tech.mmarca.healthcalculations.insights.CardioLoadTimeWindow
-import tech.mmarca.healthcalculations.insights.IntensityMinutesConfidence
 import tech.mmarca.healthcalculations.insights.IntensityMinutesEstimate
-import tech.mmarca.healthcalculations.insights.IntensityWorkoutInput
 import tech.mmarca.healthcalculations.insights.SleepScoreEstimate
 import tech.mmarca.healthcalculations.insights.SleepScoreLookbackDays
 import tech.mmarca.healthcalculations.insights.calculateCardioLoad
 import tech.mmarca.healthcalculations.insights.observedMaxHeartRateLookbackDays
 import tech.mmarca.healthcalculations.insights.calculateIntensityMinutes
-import tech.mmarca.healthcalculations.insights.calculateSleepScoreForDate
-import tech.mmarca.openvitals.core.period.TimeRange
-import tech.mmarca.openvitals.core.period.periodFor
 import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
 import tech.mmarca.openvitals.domain.model.toDashboardSummary
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
-import tech.mmarca.healthcalculations.preferences.SleepWindow
-import tech.mmarca.openvitals.domain.preferences.toWeekPeriodMode
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
 import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoad
-import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoadTargetSource
 import tech.mmarca.healthcalculations.model.DashboardWeeklyIntensityMinutes
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.healthcalculations.model.DailySteps
@@ -71,15 +65,12 @@ import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.healthcalculations.model.SleepData
-import tech.mmarca.healthcalculations.model.dailySleepSummary
 import tech.mmarca.openvitals.domain.model.minutesByStartDate
-import tech.mmarca.healthcalculations.model.sleepRangeStartFor
 import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator
 import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator.cardioLoadWindows
 import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator.datesInRange
 import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator.intensityWorkoutInputs
 import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator.medianDoubleValuesOrNull
-import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator.roundCardioTarget
 import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator.weeklyCardioConfidence
 import tech.mmarca.openvitals.domain.dashboard.DashboardAggregator.weeklyIntensityConfidence
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
@@ -243,7 +234,6 @@ class DashboardDataLoader @Inject constructor(
         calculateDerivedMetrics: Boolean = true,
     ): DashboardData = coroutineScope {
         val date = query.date
-        val sleepWindow = query.sleepWindow
         val activityWeekMode = query.activityWeekMode
         Log.d(
             TAG,
@@ -272,11 +262,6 @@ class DashboardDataLoader @Inject constructor(
         } else {
             dayEnd
         }
-        // Night-window attribution: overnight vitals (HRV, resting HR, respiration,
-        // SpO2, skin temperature) for day D are the night ending on D's morning,
-        // so their reads widen back to the night start.
-        val nightStart = sleepRangeStartFor(date, sleepWindow).atZone(zone).toInstant()
-
         val steps = readIfNeeded(wants(DashboardMetric.STEPS), readStepsPermission, "steps") {
             hc.readSteps(date)
         }
@@ -289,11 +274,26 @@ class DashboardDataLoader @Inject constructor(
         val sleep = readIfNeeded(wants(DashboardMetric.SLEEP), readSleepPermission, "sleep") {
             readDashboardSleep(
                 date = date,
-                sleepWindow = sleepWindow,
                 calculateSleepScore = calculateDerivedMetrics,
                 ageYears = preferencesRepository?.bodyProfile()?.ageYears(date),
             )
         }
+        // Overnight vitals (HRV, resting HR, respiration, SpO2, skin temperature) for day D are the
+        // night that ends on D, so their reads go back to when that night began.
+        val night = readIfNeeded(
+            !wants(DashboardMetric.SLEEP) && wantsAny(
+                DashboardMetric.HRV,
+                DashboardMetric.RESTING_HEART_RATE,
+                DashboardMetric.SPO2,
+                DashboardMetric.RESPIRATORY_RATE,
+                DashboardMetric.SKIN_TEMPERATURE,
+            ),
+            readSleepPermission,
+            "night",
+        ) {
+            mainSleepPerNight(hc.readSleepData(date, date).sessions, zone)[date]
+        }
+        suspend fun nightStart(): Instant = nightStart(date, sleep?.await()?.sleep ?: night?.await(), zone)
         val calories = readIfNeeded(wants(DashboardMetric.CALORIES_OUT), readCaloriesPermission, "calories") {
             hc.readDailyNutrition(
                 startDate = date,
@@ -403,7 +403,7 @@ class DashboardDataLoader @Inject constructor(
             "resting heart rate",
         ) {
             // Samples, not the day aggregate: the aggregate cannot express the night window.
-            hc.readRestingHeartRateSamples(nightStart, dayEnd)
+            hc.readRestingHeartRateSamples(nightStart(), dayEnd)
                 .maxByOrNull { it.time }
                 ?.beatsPerMinute
         }
@@ -418,7 +418,7 @@ class DashboardDataLoader @Inject constructor(
                 .lowerMedianOrNull()
         }
         val hrvSamples = readIfNeeded(wants(DashboardMetric.HRV), readHrvPermission, "HRV samples") {
-            hc.readHrvSamples(nightStart, effectiveDayEnd)
+            hc.readHrvSamples(nightStart(), effectiveDayEnd)
         }
         val hrvBaseline = readIfNeeded(
             calculateDerivedMetrics && query.includeHistoricalBaselines && wants(DashboardMetric.HRV),
@@ -438,7 +438,7 @@ class DashboardDataLoader @Inject constructor(
             hc.readLatestBloodPressure(date)
         }
         val spO2 = readIfNeeded(wants(DashboardMetric.SPO2), readSpO2Permission, "SpO2") {
-            hc.readLatestSpO2InWindow(nightStart, dayEnd)
+            hc.readLatestSpO2InWindow(nightStart(), dayEnd)
         }
         val vo2Max = readIfNeeded(wants(DashboardMetric.VO2_MAX), readVo2MaxPermission, "VO2 max") {
             hc.readLatestVo2Max(date)
@@ -448,7 +448,7 @@ class DashboardDataLoader @Inject constructor(
             readRespiratoryRatePermission,
             "respiratory rate",
         ) {
-            hc.readRespiratoryRateEntries(nightStart, dayEnd)
+            hc.readRespiratoryRateEntries(nightStart(), dayEnd)
                 .timeBucketedAverageOrNull(time = { it.time }, value = { it.breathsPerMinute })
         }
         val bodyTemperature = readIfNeeded(
@@ -476,7 +476,7 @@ class DashboardDataLoader @Inject constructor(
         ) {
             // The newest entry that carries a delta, as the overview card reads it: a
             // record with only a baseline is not a reading and must not blank the tile.
-            hc.readSkinTemperatureEntries(nightStart, dayEnd)
+            hc.readSkinTemperatureEntries(nightStart(), dayEnd)
                 .filter { it.averageDeltaCelsius != null }
                 .maxByOrNull { it.time }
                 ?.averageDeltaCelsius
@@ -580,10 +580,10 @@ class DashboardDataLoader @Inject constructor(
             !calculateDerivedMetrics -> SleepScoreEstimate.NoData
             dashboardSleep == null -> SleepScoreEstimate.NoData
             overnightHrv == null -> dashboardSleep.sleepScore
-            else -> calculateSleepScoreForDate(
-                selectedDate = date,
-                sessions = dashboardSleep.scoreSessions,
-                sleepWindow = sleepWindow,
+            else -> nightScore(
+                date = date,
+                nights = dashboardSleep.scoreNights,
+                zone = zone,
                 ageYears = preferencesRepository?.bodyProfile()?.ageYears(date),
                 overnightHrv = overnightHrv,
             )
@@ -717,7 +717,6 @@ class DashboardDataLoader @Inject constructor(
 
     private suspend fun readDashboardSleep(
         date: LocalDate,
-        sleepWindow: SleepWindow,
         calculateSleepScore: Boolean = true,
         ageYears: Int? = null,
     ): DashboardSleepData {
@@ -725,31 +724,16 @@ class DashboardDataLoader @Inject constructor(
         val sleepData = hc.readSleepData(
             startDate = date.minusDays(SleepScoreLookbackDays - 1),
             endDate = date,
-            sleepWindow = sleepWindow,
         )
         val sessions = sleepData.sessions
-        val aggregateDurationMs = sleepData.dailyAggregateDurations
-            .firstOrNull { it.date == date }
-            ?.durationMs
-            ?: 0L
-        val sleep = dailySleepSummary(
-            sessions = sessions,
-            selectedDate = date,
-            sleepWindow = sleepWindow,
-            zone = zone,
-        )?.let { summary ->
-            aggregateDurationMs
-                .takeIf { it > 0L }
-                ?.let { summary.copy(durationMs = it) }
-                ?: summary
-        }
+        val nights = mainSleepPerNight(sessions, zone)
+        val sleep = nights[date]?.let { it.copy(durationMs = it.asleepDurationMs()) }
         return DashboardSleepData(
             sleep = sleep,
             sleepScore = if (calculateSleepScore) {
-                calculateSleepScoreForDate(
-                    selectedDate = date,
-                    sessions = sessions,
-                    sleepWindow = sleepWindow,
+                nightScore(
+                    date = date,
+                    nights = nights,
                     zone = zone,
                     ageYears = ageYears,
                 )
@@ -757,7 +741,7 @@ class DashboardDataLoader @Inject constructor(
                 SleepScoreEstimate.NoData
             },
             hasRecentSessions = sessions.isNotEmpty(),
-            scoreSessions = sessions,
+            scoreNights = nights,
         )
     }
 
@@ -1000,7 +984,7 @@ private data class DashboardSleepData(
     val sleep: SleepData?,
     val sleepScore: SleepScoreEstimate,
     val hasRecentSessions: Boolean,
-    val scoreSessions: List<SleepData> = emptyList(),
+    val scoreNights: Map<LocalDate, SleepData> = emptyMap(),
 )
 
 private data class DashboardWeeklyTrainingSignals(

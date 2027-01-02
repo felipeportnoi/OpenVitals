@@ -13,11 +13,11 @@ import tech.mmarca.openvitals.sharing.contract.DataSharingTable
 class CatalogCoverageTest {
     private val day = LocalDate.of(2026, 10, 1)
     private val healthConnect = HealthConnectDailyReads(
-        mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(),
+        mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(),
     )
     private val openVitals = OpenVitalsReads(
         mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(),
-        mockk(), mockk(),
+        mockk(),
     )
 
     @Test

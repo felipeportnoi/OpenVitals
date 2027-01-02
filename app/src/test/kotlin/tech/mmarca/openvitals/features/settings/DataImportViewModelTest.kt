@@ -32,7 +32,6 @@ import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.HealthRepository
@@ -339,8 +338,6 @@ class DataImportViewModelTest {
             every { prefs.dashboardSortEmptyTilesLast } returns true
             every { prefs.stepDistanceBackfillEnabled } returns false
             every { prefs.strideLengthMeters } returns 0.7
-            every { prefs.nightStartHour } returns SleepWindow.Default.startHour
-            every { prefs.nightEndHour } returns SleepWindow.Default.endHour
             every { prefs.activityWeekMode } returns ActivityWeekMode.MONDAY_TO_SUNDAY
             every { prefs.activitySplitDistanceMeters } returns 1000.0
             every { prefs.activityRecordingPreferences() } returns ActivityRecordingPreferences()
@@ -381,8 +378,6 @@ class DataImportViewModelTest {
             every { prefs.dynamicColor = any() } just runs
             every { prefs.chartAggregationMode = any() } just runs
             every { prefs.bloodPressureGuideline = any() } just runs
-            every { prefs.nightStartHour = any() } just runs
-            every { prefs.nightEndHour = any() } just runs
             every { prefs.activityWeekMode = any() } just runs
             every { prefs.activitySplitDistanceMeters = any() } just runs
             every { prefs.setActivityRecordingPreferences(any()) } just runs

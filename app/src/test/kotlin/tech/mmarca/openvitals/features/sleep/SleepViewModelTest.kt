@@ -12,7 +12,6 @@ import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.SleepStage
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.TimeRange
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.query.SleepPeriodData
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.openvitals.util.MainDispatcherRule
@@ -53,7 +52,6 @@ class SleepViewModelTest {
         loadSleepPeriodUseCase = LoadSleepPeriodUseCase(repository, heartRepository),
         periodPreferences = preferences,
         dailyGoalPreferences = preferences,
-        sleepWindowPreferences = preferences,
         bodyProfilePreferences = preferences,
         sleepNotes = notes,
         mirrorSync = copyChanged?.let { changes ->
@@ -90,7 +88,7 @@ class SleepViewModelTest {
                 baselineSessions = repo.loadSleepSessions(queryStart(windows.baseline.start), windows.baseline.end),
             )
         }
-        coEvery { repo.loadSleepPeriod(any(), any()) } coAnswers { periodData(firstArg()) }
+        coEvery { repo.loadSleepPeriod(any()) } coAnswers { periodData(firstArg()) }
     }
 
     /** One night ending at 07:00 LOCAL on [date], so day bucketing is zone-proof. */
@@ -187,7 +185,7 @@ class SleepViewModelTest {
         vm.resumeCurrentPeriod(refreshCurrent = true)
         advanceUntilIdle()
 
-        coVerify(exactly = 2) { repo.loadSleepPeriod(any(), any()) }
+        coVerify(exactly = 2) { repo.loadSleepPeriod(any()) }
         assertEquals(rangeBefore, vm.uiState.value.selectedRange)
     }
 
@@ -214,7 +212,7 @@ class SleepViewModelTest {
         )
         // …and it did not go back to the repository to find that out.
         assertEquals(pointsBefore, state.display.durationPoints)
-        coVerify(exactly = 0) { repo.loadSleepPeriod(any(), any()) }
+        coVerify(exactly = 0) { repo.loadSleepPeriod(any()) }
 
         vm.decreaseDailyGoal()
         assertEquals(8.0, vm.uiState.value.dailyGoalHours, 0.0)
@@ -267,7 +265,7 @@ class SleepViewModelTest {
 
     @Test fun `a permission failure becomes ScreenError PermissionDenied`() = runTest {
         val repo = mockk<SleepRepository>()
-        coEvery { repo.loadSleepPeriod(any(), any()) } throws SecurityException("sleep read")
+        coEvery { repo.loadSleepPeriod(any()) } throws SecurityException("sleep read")
 
         val vm = sleepViewModel(repo)
 
@@ -280,7 +278,7 @@ class SleepViewModelTest {
 
     @Test fun `load failure sets error message`() = runTest {
         val repo = mockk<SleepRepository>()
-        coEvery { repo.loadSleepPeriod(any(), any()) } throws RuntimeException("offline")
+        coEvery { repo.loadSleepPeriod(any()) } throws RuntimeException("offline")
 
         val vm = sleepViewModel(repo)
 
@@ -296,7 +294,7 @@ class SleepViewModelTest {
         vm.selectRange(TimeRange.MONTH)
 
         assertEquals(TimeRange.MONTH, vm.uiState.value.selectedRange)
-        coVerify(atLeast = 2) { repo.loadSleepPeriod(any(), any()) }
+        coVerify(atLeast = 2) { repo.loadSleepPeriod(any()) }
     }
 
     @Test fun `initial non-midnight sleep range loads the previous day too`() = runTest {
@@ -306,7 +304,6 @@ class SleepViewModelTest {
             repo,
             preferences = FakePreferences(
                 initialRange = TimeRange.DAY,
-                initialSleepWindow = SleepWindow.Default,
             ),
         )
 
@@ -426,7 +423,7 @@ class SleepViewModelTest {
 
         assertEquals("warm room", vm.uiState.value.noteTexts[summary.id])
         assertEquals("warm room", notes.stored[night.startTime]?.text)
-        coVerify(exactly = 0) { repo.loadSleepPeriod(any(), any()) }
+        coVerify(exactly = 0) { repo.loadSleepPeriod(any()) }
     }
 
     @Test fun `a note a sync brings shows on the open screen`() = runTest {

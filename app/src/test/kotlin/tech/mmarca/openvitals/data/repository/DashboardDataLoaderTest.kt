@@ -47,14 +47,12 @@ import tech.mmarca.openvitals.data.repository.dashboard.DashboardDataLoader
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openvitals.core.performance.DispatcherProvider
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.healthcalculations.model.BloodGlucoseEntry
 import tech.mmarca.healthcalculations.model.BloodPressureEntry
 import tech.mmarca.healthcalculations.model.BodyTempEntry
 import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
 import tech.mmarca.openvitals.domain.model.DailyHydration
 import tech.mmarca.openvitals.domain.model.DailyNutrition
-import tech.mmarca.healthcalculations.model.DailySleepDuration
 import tech.mmarca.healthcalculations.model.DailySteps
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.healthcalculations.model.ActivityProgressPoint
@@ -276,7 +274,7 @@ class DashboardDataLoaderTest {
         coVerify(exactly = 2) { hc.readSteps(date) }
     }
 
-    @Test fun `loadDashboard combines sleep sessions with selected sleep range mode`() = runTest {
+    @Test fun `loadDashboard shows the night and not the nap of the evening before`() = runTest {
         val date = LocalDate.of(2026, 5, 4)
         val eveningSleep = sleep(
             id = "evening",
@@ -288,10 +286,10 @@ class DashboardDataLoaderTest {
             id = "next-day",
             start = "2026-05-04T01:11:00Z",
             end = "2026-05-04T08:13:00Z",
-            duration = Duration.ofHours(7).plusMinutes(3),
+            duration = Duration.ofHours(7).plusMinutes(2),
         )
         val hc = grantingHc(granted = setOf(sleepPermission))
-        coEvery { hc.readSleepData(any(), any(), any()) } returns SleepReadData(
+        coEvery { hc.readSleepData(any(), any()) } returns SleepReadData(
             sessions = listOf(nextDaySleep, eveningSleep),
             dailyAggregateDurations = emptyList(),
         )
@@ -299,52 +297,15 @@ class DashboardDataLoaderTest {
         val data = dashboardDataLoader(hc).loadDashboard(
             DashboardQuery(
                 date = date,
-                sleepWindow = SleepWindow.Default,
                 visibleMetrics = setOf(DashboardMetric.SLEEP),
             )
         )
 
         val sleep = data.sleep
         assertNotNull(sleep)
-        assertEquals(eveningSleep.startTime, sleep!!.startTime)
+        assertEquals(nextDaySleep.startTime, sleep!!.startTime)
         assertEquals(nextDaySleep.endTime, sleep.endTime)
-        assertEquals(Duration.ofHours(7).plusMinutes(38).toMillis(), sleep.durationMs)
-    }
-
-    @Test fun `loadDashboard prefers Health Connect aggregate sleep duration`() = runTest {
-        val date = LocalDate.of(2026, 5, 4)
-        val fitbitSleep = sleep(
-            id = "fitbit",
-            start = "2026-05-03T22:00:00Z",
-            end = "2026-05-04T06:00:00Z",
-            duration = Duration.ofHours(8),
-        )
-        val googleFitSleep = sleep(
-            id = "google-fit",
-            start = "2026-05-03T22:05:00Z",
-            end = "2026-05-04T06:05:00Z",
-            duration = Duration.ofHours(8),
-        )
-        val hc = grantingHc(granted = setOf(sleepPermission))
-        coEvery { hc.readSleepData(any(), any(), any()) } returns SleepReadData(
-            sessions = listOf(fitbitSleep, googleFitSleep),
-            dailyAggregateDurations = listOf(
-                DailySleepDuration(
-                    date = date,
-                    durationMs = Duration.ofHours(8).toMillis(),
-                )
-            ),
-        )
-
-        val data = dashboardDataLoader(hc).loadDashboard(
-            DashboardQuery(
-                date = date,
-                sleepWindow = SleepWindow.Default,
-                visibleMetrics = setOf(DashboardMetric.SLEEP),
-            )
-        )
-
-        assertEquals(Duration.ofHours(8).toMillis(), data.sleep!!.durationMs)
+        assertEquals(nextDaySleep.durationMs, sleep.durationMs)
     }
 
     @Test fun `loadDashboard skips hidden dashboard metrics`() = runTest {
@@ -381,7 +342,7 @@ class DashboardDataLoaderTest {
 
         assertEquals(setOf(distancePermission), data.missingPermissions)
         assertEquals(9876L, data.steps)
-        coVerify(exactly = 0) { hc.readSleepData(any(), any(), any()) }
+        coVerify(exactly = 0) { hc.readSleepData(any(), any()) }
     }
 
     @Test fun `hydration reads the week up to the day, and a week with nothing logged is not tracked`() = runTest {
@@ -930,26 +891,29 @@ class DashboardDataLoaderTest {
         assertEquals(-0.3, data.latestSkinTemperatureDeltaCelsius ?: 0.0, 0.01)
     }
 
-    @Test fun `a non-default night window moves the attribution boundary`() = runTest {
+    @Test fun `overnight vitals start with the night itself when it is known`() = runTest {
         val date = LocalDate.of(2026, 7, 24)
-        val window = SleepWindow(startHour = 21, endHour = 8)
-
-        val tooEarly = loadOvernightVitals(
-            overnightVitalsHc(listOf(VitalsReading(atLocal(date.minusDays(1), 20), 44.0))),
-            date,
-            window,
+        val hc = overnightVitalsHc(
+            listOf(VitalsReading(atLocal(date.minusDays(1), 20), 44.0), VitalsReading(atLocal(date, 2), 55.0)),
+            extraPermissions = setOf(sleepPermission),
         )
-        assertNull(tooEarly.hrvRmssdMs)
-        assertEquals(0L, tooEarly.restingHeartRateBpm)
-        assertNull(tooEarly.latestSpO2Percent)
+        coEvery { hc.readSleepData(date, date) } returns SleepReadData(
+            sessions = listOf(
+                SleepData(
+                    id = "night",
+                    startTime = atLocal(date, 1),
+                    endTime = atLocal(date, 9),
+                    durationMs = Duration.ofHours(8).toMillis(),
+                    source = "strap",
+                ),
+            ),
+        )
 
-        val hc = overnightVitalsHc(listOf(VitalsReading(atLocal(date.minusDays(1), 22), 55.0)))
-        val included = loadOvernightVitals(hc, date, window)
+        val data = loadOvernightVitals(hc, date)
 
-        coVerify(exactly = 1) { hc.readHrvSamples(atLocal(date.minusDays(1), 21), any()) }
-        assertEquals(55.0, included.hrvRmssdMs ?: 0.0, 0.01)
-        assertEquals(55L, included.restingHeartRateBpm)
-        assertEquals(55.0, included.latestSpO2Percent ?: 0.0, 0.01)
+        coVerify(exactly = 1) { hc.readHrvSamples(atLocal(date, 1), any()) }
+        assertEquals(55.0, data.hrvRmssdMs ?: 0.0, 0.01)
+        assertEquals(55L, data.restingHeartRateBpm)
     }
 
     @Test fun `a later daytime measurement still wins for latest-sample vitals`() = runTest {
@@ -1037,11 +1001,9 @@ class DashboardDataLoaderTest {
     private suspend fun loadOvernightVitals(
         hc: HealthConnectManager,
         date: LocalDate,
-        sleepWindow: SleepWindow = SleepWindow.Default,
     ) = dashboardDataLoader(hc).loadDashboard(
         DashboardQuery(
             date = date,
-            sleepWindow = sleepWindow,
             visibleMetrics = overnightMetrics,
             includeHistoricalBaselines = false,
             includeWeeklyTrainingSignals = false,
@@ -1049,8 +1011,8 @@ class DashboardDataLoaderTest {
     )
 
     /** A manager whose overnight reads honor the window they are handed, so a day-clamped read returns nothing. */
-    private fun overnightVitalsHc(readings: List<VitalsReading>): HealthConnectManager {
-        val hc = grantingHc(granted = overnightPermissions)
+    private fun overnightVitalsHc(readings: List<VitalsReading>, extraPermissions: Set<String> = emptySet()): HealthConnectManager {
+        val hc = grantingHc(granted = overnightPermissions + extraPermissions)
         every { hc.isSkinTemperatureAvailable() } returns true
 
         fun inWindow(start: Instant, end: Instant): List<VitalsReading> = readings

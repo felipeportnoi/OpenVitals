@@ -24,7 +24,6 @@ import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.openvitals.domain.preferences.NutritionAverageBasis
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.UnitSystemPreference
@@ -43,7 +42,6 @@ class FakePreferences(
     initialWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     initialProfile: BodyProfile = BodyProfile(),
     initialShowCalculatedCalories: Boolean = true,
-    initialSleepWindow: SleepWindow = SleepWindow.Default,
     initialNutritionAverageBasis: NutritionAverageBasis = NutritionAverageBasis.LOGGED_DAYS,
     initialGuideline: BloodPressureGuideline = BloodPressureGuideline.ACC_AHA_2017,
     initialBloodPressureTimeWindows: BloodPressureTimeWindows = BloodPressureTimeWindows.Default,
@@ -75,7 +73,6 @@ class FakePreferences(
     DailyGoalPreferences,
     BodyProfilePreferences,
     CalorieDisplayPreferences,
-    SleepWindowPreferences,
     NutritionDisplayPreferences,
     HeartThresholdPreferences,
     BloodPressureTimeOfDayPreferences,
@@ -99,7 +96,6 @@ class FakePreferences(
     private val weekMode = MutableStateFlow(initialWeekMode)
     private val profile = MutableStateFlow(initialProfile)
     private val calculatedCalories = MutableStateFlow(initialShowCalculatedCalories)
-    private val sleep = MutableStateFlow(initialSleepWindow)
     private val nutritionBasis = MutableStateFlow(initialNutritionAverageBasis)
     private val guideline = MutableStateFlow(initialGuideline)
     private val bpTimeWindows = MutableStateFlow(initialBloodPressureTimeWindows)
@@ -160,16 +156,6 @@ class FakePreferences(
         set(value) { calculatedCalories.value = value }
 
     override val showOpenVitalsCalculatedCaloriesFlow: Flow<Boolean> = calculatedCalories
-
-    override val sleepWindow: SleepWindow
-        get() = sleep.value
-
-    override val sleepWindowFlow: Flow<SleepWindow> = sleep
-
-    /** Moves the window, the way Settings does, so the screen's observer fires. */
-    fun setSleepWindow(window: SleepWindow) {
-        sleep.value = window
-    }
 
     override var nutritionAverageBasis: NutritionAverageBasis
         get() = nutritionBasis.value

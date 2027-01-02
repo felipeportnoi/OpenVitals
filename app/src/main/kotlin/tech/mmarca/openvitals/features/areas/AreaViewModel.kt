@@ -19,7 +19,6 @@ import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.domain.daily.RegularityNights
 import tech.mmarca.openvitals.domain.daily.SleepQualityFigures
 import tech.mmarca.openvitals.domain.daily.sleepQualityFigures
@@ -43,7 +42,6 @@ class AreaViewModel @Inject constructor(
     private val loadDashboardDayUseCase: LoadDashboardDayUseCase,
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val periodPreferences: PeriodPreferences,
-    private val sleepWindowPreferences: SleepWindowPreferences,
     private val sleepRepository: SleepRepository,
 ) : ViewModel() {
 
@@ -92,7 +90,6 @@ class AreaViewModel @Inject constructor(
             val data = loadDashboardDayUseCase(
                 DashboardQuery(
                     date = today,
-                    sleepWindow = sleepWindowPreferences.sleepWindow,
                     activityWeekMode = periodPreferences.activityWeekMode,
                     visibleMetrics = area.dashboardMetrics,
                     includeWeeklyTrainingSignals = area == AreaTab.ACTIVITY,

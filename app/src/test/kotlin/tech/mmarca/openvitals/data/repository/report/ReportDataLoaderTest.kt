@@ -251,7 +251,7 @@ class ReportDataLoaderTest {
             data.results.first { it.metric == ReportMetric.SLEEP }.status,
         )
         assertEquals(setOf(ReportMetric.SLEEP), data.missingPermissions)
-        coVerify(exactly = 0) { sleep.loadDailySleepDurations(any(), any(), any()) }
+        coVerify(exactly = 0) { sleep.loadDailySleepDurations(any(), any()) }
         coVerify(exactly = 1) { hydration.loadDailyHydration(any(), any()) }
     }
 
@@ -315,7 +315,7 @@ class ReportDataLoaderTest {
 
     @Test fun `a failing group costs its own metrics, not the report`() = runTest {
         coEvery { activity.loadDailySteps(any(), any(), any()) } throws IllegalStateException("boom")
-        coEvery { sleep.loadDailySleepDurations(any(), any(), any()) } returns listOf(
+        coEvery { sleep.loadDailySleepDurations(any(), any()) } returns listOf(
             DailySleepDuration(date = end.minusDays(1), durationMs = 7 * 3_600_000L),
         )
 
@@ -357,13 +357,13 @@ class ReportDataLoaderTest {
         assertEquals(ReportMetricStatus.EMPTY, data.results.first { it.metric == ReportMetric.STEPS }.status)
         assertEquals(ReportMetricStatus.SKIPPED, data.results.first { it.metric == ReportMetric.SLEEP }.status)
         assertEquals(ReportMetricStatus.SKIPPED, data.results.first { it.metric == ReportMetric.HYDRATION }.status)
-        coVerify(exactly = 0) { sleep.loadDailySleepDurations(any(), any(), any()) }
+        coVerify(exactly = 0) { sleep.loadDailySleepDurations(any(), any()) }
         coVerify(exactly = 0) { hydration.loadDailyHydration(any(), any()) }
     }
 
     @Test fun `progress only ever moves forward and ends at the readable count`() = runTest {
         coEvery { activity.loadDailySteps(any(), any(), any()) } returns emptyList()
-        coEvery { sleep.loadDailySleepDurations(any(), any(), any()) } returns emptyList()
+        coEvery { sleep.loadDailySleepDurations(any(), any()) } returns emptyList()
         coEvery { hydration.loadDailyHydration(any(), any()) } returns emptyList()
         val seen = mutableListOf<ReportProgress>()
 
@@ -379,7 +379,7 @@ class ReportDataLoaderTest {
     }
 
     @Test fun `sleep drops zero-duration days instead of reporting them as data`() = runTest {
-        coEvery { sleep.loadDailySleepDurations(any(), any(), any()) } returns listOf(
+        coEvery { sleep.loadDailySleepDurations(any(), any()) } returns listOf(
             DailySleepDuration(date = end.minusDays(2), durationMs = 0L),
             DailySleepDuration(date = end.minusDays(1), durationMs = 6 * 3_600_000L),
         )
@@ -561,7 +561,7 @@ class ReportDataLoaderTest {
     @Test fun `the sleep group also reads sessions for the schedule detail`() = runTest {
         val zone = java.time.ZoneId.systemDefault()
         val bedtime = end.minusDays(1).atTime(23, 0).atZone(zone).toInstant()
-        coEvery { sleep.loadDailySleepDurations(any(), any(), any()) } returns listOf(
+        coEvery { sleep.loadDailySleepDurations(any(), any()) } returns listOf(
             DailySleepDuration(date = end, durationMs = 8 * 3_600_000L),
         )
         coEvery { sleep.loadSleepSessions(any(), any()) } returns listOf(

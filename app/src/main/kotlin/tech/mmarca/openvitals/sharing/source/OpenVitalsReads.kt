@@ -30,7 +30,6 @@ import tech.mmarca.openvitals.data.repository.contract.CycleRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.loadObservedMaxHeartRate
 import tech.mmarca.openvitals.data.repository.contract.PillIntakeRepository
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.healthcalculations.insights.buildActivitySplits
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
 import tech.mmarca.healthcalculations.insights.heartRateRecoveryWindowFor
@@ -57,7 +56,6 @@ internal class OpenVitalsReads @Inject constructor(
     private val pillIntakeRepository: PillIntakeRepository,
     private val caffeineRepository: CaffeineRepository,
     private val bodyEnergyStore: BodyEnergyTimelineStore,
-    private val sleepWindowPreferences: SleepWindowPreferences,
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val cyclePreferences: CyclePreferences,
     private val caffeinePreferences: CaffeineModelPreferences,
@@ -148,10 +146,9 @@ internal class OpenVitalsReads @Inject constructor(
         setOf("sleep_score", "sleep_efficiency", "waso", "sleep_midpoint"),
         setOf(readPermission(SleepSessionRecord::class)),
     ) {
-        val window = sleepWindowPreferences.sleepWindow
         val profile = bodyProfilePreferences.bodyProfile()
         // The score looks at the week before; HRV only when OpenVitals may read it.
-        val sessions = hc.readSleepData(start.minusDays(SleepLookbackDays), end, window).sessions
+        val sessions = hc.readSleepData(start.minusDays(SleepLookbackDays), end).sessions
         val readsHrv = readPermission(HeartRateVariabilityRmssdRecord::class) in granted
         val hrvSamples = if (readsHrv) {
             hc.readHrvSamples(start.minusDays(1).atStartOfDay(zone).toInstant(), end.plusDays(1).atStartOfDay(zone).toInstant())
@@ -159,7 +156,7 @@ internal class OpenVitalsReads @Inject constructor(
             emptyList()
         }
         val dailyHrv = if (readsHrv) hc.readDailyHRV(start.minusDays(HrvBaselineDays), end.minusDays(1)) else emptyList()
-        sleepScoreRows(sessions, hrvSamples, dailyHrv, start, end, window, zone, profile::ageYears, Instant.now())
+        sleepScoreRows(sessions, hrvSamples, dailyHrv, start, end, zone, profile::ageYears, Instant.now())
     }
 
     /** The days the app last computed, read as stored. */

@@ -69,7 +69,6 @@ import tech.mmarca.healthcalculations.model.VitalsMeasurementWriteRequest
 import tech.mmarca.healthcalculations.model.VitalsMeasurementEntry
 import tech.mmarca.healthcalculations.model.Vo2MaxEntry
 import tech.mmarca.openvitals.domain.model.WeightEntry
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.reflect.KClass
@@ -389,14 +388,12 @@ class HealthConnectManager @Inject constructor(
     suspend fun readSleepData(
         startDate: LocalDate,
         endDate: LocalDate,
-        sleepWindow: SleepWindow,
-    ): SleepReadData = sleepReader.readSleepData(startDate, endDate, sleepWindow)
+    ): SleepReadData = sleepReader.readSleepData(startDate, endDate)
 
     suspend fun readDailySleepDurations(
         startDate: LocalDate,
         endDate: LocalDate,
-        sleepWindow: SleepWindow,
-    ): List<DailySleepDuration> = sleepReader.readDailySleepDurations(startDate, endDate, sleepWindow)
+    ): List<DailySleepDuration> = sleepReader.readDailySleepDurations(startDate, endDate)
 
     suspend fun readSleepSession(id: String): SleepData? =
         sleepReader.readSleepSession(id)

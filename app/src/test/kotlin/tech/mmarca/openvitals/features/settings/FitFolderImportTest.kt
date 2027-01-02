@@ -32,7 +32,6 @@ import tech.mmarca.healthcalculations.preferences.BloodPressureGuideline
 import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.BodyRepository
@@ -464,8 +463,6 @@ class FitFolderImportTest {
             every { prefs.stepDistanceBackfillEnabled } returns false
             every { prefs.elevationCorrectionEnabled } returns true
             every { prefs.strideLengthMeters } returns 0.7
-            every { prefs.nightStartHour } returns SleepWindow.Default.startHour
-            every { prefs.nightEndHour } returns SleepWindow.Default.endHour
             every { prefs.activityWeekMode } returns ActivityWeekMode.MONDAY_TO_SUNDAY
             every { prefs.activitySplitDistanceMeters } returns 1000.0
             every { prefs.activityRecordingPreferences() } returns ActivityRecordingPreferences()

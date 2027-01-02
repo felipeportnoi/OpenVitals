@@ -19,7 +19,6 @@ import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.model.RefreshMode
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.model.BleRecordingMetrics
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
@@ -107,7 +106,6 @@ class DashboardViewModel @Inject constructor(
                 widgetSizePrefs?.dashboardWidgetSizes().orEmpty(),
             ),
             dailyGoals = prefs.dashboardDailyGoals(),
-            sleepWindow = prefs.sleepWindow,
             activityWeekMode = prefs.activityWeekMode,
             showOpenVitalsCalculatedCalories = prefs.showOpenVitalsCalculatedCalories,
         )
@@ -286,16 +284,13 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun refreshPreferences() {
-        val sleepWindow = prefs.sleepWindow
         val activityWeekMode = prefs.activityWeekMode
         val showOpenVitalsCalculatedCalories = prefs.showOpenVitalsCalculatedCalories
         val dailyGoals = prefs.dashboardDailyGoals()
         val current = _uiState.value
-        val sleepRangeChanged = current.sleepWindow != sleepWindow
         val activityWeekModeChanged = current.activityWeekMode != activityWeekMode
         val calorieModeChanged = current.showOpenVitalsCalculatedCalories != showOpenVitalsCalculatedCalories
         if (
-            sleepRangeChanged ||
             activityWeekModeChanged ||
             calorieModeChanged ||
             current.dailyGoals != dailyGoals
@@ -305,7 +300,6 @@ class DashboardViewModel @Inject constructor(
                     buildDisplay(data, dailyGoals, current.loadingWidgets)
                 } ?: current.display
                 _uiState.value = current.copy(
-                    sleepWindow = sleepWindow,
                     activityWeekMode = activityWeekMode,
                     showOpenVitalsCalculatedCalories = showOpenVitalsCalculatedCalories,
                     dailyGoals = dailyGoals,
@@ -313,7 +307,7 @@ class DashboardViewModel @Inject constructor(
                 )
             }
         }
-        if (sleepRangeChanged || activityWeekModeChanged || calorieModeChanged) {
+        if (activityWeekModeChanged || calorieModeChanged) {
             // Bypasses the in-flight dedupe: the running load read old preferences.
             forceLoad(current.selectedDate, RefreshMode.NORMAL)
         }
@@ -379,7 +373,6 @@ class DashboardViewModel @Inject constructor(
         generation: Long,
         onlyWidgets: Set<DashboardWidgetId>? = null,
     ): Boolean {
-        val sleepWindow = prefs.sleepWindow
         val activityWeekMode = prefs.activityWeekMode
         val showOpenVitalsCalculatedCalories = prefs.showOpenVitalsCalculatedCalories
         val dailyGoals = prefs.dashboardDailyGoals()
@@ -395,7 +388,6 @@ class DashboardViewModel @Inject constructor(
             selectedDate = clampedDate,
             isRefreshing = true,
             error = null,
-            sleepWindow = sleepWindow,
             activityWeekMode = activityWeekMode,
             showOpenVitalsCalculatedCalories = showOpenVitalsCalculatedCalories,
             dailyGoals = dailyGoals,
@@ -424,7 +416,6 @@ class DashboardViewModel @Inject constructor(
             loadingWidgets = metricWidgetIds + listOfNotNull(
                 DashboardWidgetId.BODY_ENERGY.takeIf { wantsBodyEnergy },
             ),
-            sleepWindow = sleepWindow,
             activityWeekMode = activityWeekMode,
             goals = dailyGoals,
         )
@@ -436,7 +427,6 @@ class DashboardViewModel @Inject constructor(
                     loadMetricGroup(
                         metrics = group,
                         date = clampedDate,
-                        sleepWindow = sleepWindow,
                         activityWeekMode = activityWeekMode,
                         generation = generation,
                     )
@@ -488,7 +478,6 @@ class DashboardViewModel @Inject constructor(
     private suspend fun loadMetricGroup(
         metrics: Set<DashboardMetric>,
         date: LocalDate,
-        sleepWindow: SleepWindow,
         activityWeekMode: ActivityWeekMode,
         generation: Long,
     ): Throwable? {
@@ -497,7 +486,6 @@ class DashboardViewModel @Inject constructor(
             .toSet()
         val query = DashboardQuery(
             date = date,
-            sleepWindow = sleepWindow,
             activityWeekMode = activityWeekMode,
             visibleMetrics = metrics,
             // Nothing is gated on a pass any more, so the tile can afford these reads.
@@ -577,7 +565,6 @@ class DashboardViewModel @Inject constructor(
             publishDashboardData(
                 data = merge(currentData),
                 loadingWidgets = state.loadingWidgets - clearing,
-                sleepWindow = state.sleepWindow,
                 activityWeekMode = state.activityWeekMode,
                 goals = state.dailyGoals,
             )
@@ -587,7 +574,6 @@ class DashboardViewModel @Inject constructor(
     private suspend fun publishDashboardData(
         data: DashboardData,
         loadingWidgets: Set<DashboardWidgetId>,
-        sleepWindow: SleepWindow,
         activityWeekMode: ActivityWeekMode,
         goals: DashboardDailyGoals,
     ) {
@@ -603,7 +589,6 @@ class DashboardViewModel @Inject constructor(
             // Done when the last tile stops loading.
             isRefreshing = loadingWidgets.isNotEmpty(),
             unacknowledgedWidgetPermissions = unacknowledgedWidgetPermissions(data.missingPermissions),
-            sleepWindow = sleepWindow,
             activityWeekMode = activityWeekMode,
             showOpenVitalsCalculatedCalories = prefs.showOpenVitalsCalculatedCalories,
             dailyGoals = goals,

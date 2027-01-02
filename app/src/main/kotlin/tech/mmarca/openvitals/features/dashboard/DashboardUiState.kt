@@ -3,7 +3,6 @@ package tech.mmarca.openvitals.features.dashboard
 import androidx.compose.runtime.Immutable
 import java.time.LocalDate
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.domain.model.BleConnectionStatus
 import tech.mmarca.openvitals.domain.model.DashboardData
@@ -19,7 +18,6 @@ data class DashboardUiState(
     val isRefreshing: Boolean = false,
     val error: ScreenError? = null,
     val unacknowledgedWidgetPermissions: Set<String> = emptySet(),
-    val sleepWindow: SleepWindow = SleepWindow.Default,
     val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     val showOpenVitalsCalculatedCalories: Boolean = false,
     val dashboardWidgets: List<DashboardWidgetId> = DefaultDashboardWidgetIds,

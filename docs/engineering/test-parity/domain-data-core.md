@@ -383,7 +383,7 @@ Kotlin counterpart: health-calculations/src/test/kotlin/tech/mmarca/healthcalcul
 | custom window hours move the night boundary | PORTED | SleepDayAttributionTest.kt: `custom window hours move the night boundary` | — |
 
 ## test/domain/model/sleep_night_split_test.dart
-Kotlin counterpart: health-calculations/src/test/kotlin/tech/mmarca/healthcalculations/model/SleepNightSplitTest.kt (+ features/sleep/SleepDailySummaryTest.kt for the presentation-level summary)
+Kotlin counterpart: health-calculations/src/test/kotlin/tech/mmarca/healthcalculations/model/SleepNightSplitTest.kt (+ domain/daily/SleepDaysTest.kt for the night of each day)
 | Flutter case | Status | Kotlin test | Note |
 |---|---|---|---|
 | splitNightAndNaps > keeps a night broken by a short early-morning wake together | PORTED | SleepNightSplitTest.kt: `splitNightAndNaps keeps a night broken by a short early-morning wake together` | — |
@@ -588,8 +588,8 @@ Kotlin counterpart: app/src/test/kotlin/tech/mmarca/openvitals/data/repository/P
 | the unit-system default is a function of the locale, not the host > a locale with no country is metric, not a crash | PORTED | PreferencesRepositoryTest.kt: `a locale with no country is metric, not a crash` | — |
 | the unit-system default is a function of the locale, not the host > a stored choice wins over the locale | PORTED | PreferencesRepositoryTest.kt: `a stored choice wins over the locale` | — |
 | enum-backed reactive values > unitSystem set/read and notifies the listenable | PORTED | PreferencesRepositoryTest.kt: `unitSystem set and read notifies the flow` | Kotlin analog of the Dart ValueListenable is a StateFlow |
-| enum-backed reactive values > appThemeMode / sleep window round-trip via a fresh instance | PORTED | PreferencesRepositoryTest.kt: `appThemeMode and sleep window round-trip via a fresh instance` | — |
-| enum-backed reactive values > sleep window defaults to 18:00-10:00 and clamps out-of-range hours | PORTED | PreferencesRepositoryTest.kt: `sleep window defaults to 18 to 10 and clamps out-of-range hours` | — |
+| enum-backed reactive values > appThemeMode / sleep window round-trip via a fresh instance | PORTED | PreferencesRepositoryTest.kt: `appThemeMode round-trips via a fresh instance` | The fork has no sleep window |
+| enum-backed reactive values > sleep window defaults to 18:00-10:00 and clamps out-of-range hours | N/A | This fork has no sleep window: `SleepDaysTest.kt` covers the rule that replaced it | — |
 | time ranges and daily goals > timeRangeFor default then override | PORTED | PreferencesRepositoryTest.kt: `timeRangeFor default then override` | — |
 | time ranges and daily goals > dailyGoalFor default then normalized override | PORTED | PreferencesRepositoryTest.kt: `dailyGoalFor default then normalized override` | — |
 | structured configs > bodyProfile round-trips and normalizes | PORTED | PreferencesRepositoryTest.kt: `bodyProfile round-trips and normalizes` | — |

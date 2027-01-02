@@ -1,5 +1,8 @@
 package tech.mmarca.openvitals.sharing.source
 
+import tech.mmarca.openvitals.domain.daily.nightStart
+import tech.mmarca.openvitals.domain.daily.nightScore
+import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -19,22 +22,16 @@ import tech.mmarca.healthcalculations.insights.SleepScoreConfidence
 import tech.mmarca.healthcalculations.insights.adjustedFatFreeMassIndex
 import tech.mmarca.healthcalculations.insights.basalMetabolicRateKcal
 import tech.mmarca.healthcalculations.insights.bodyMassIndex
-import tech.mmarca.healthcalculations.insights.calculateSleepScoreForDate
 import tech.mmarca.healthcalculations.insights.overnightHrvInput
 import tech.mmarca.healthcalculations.insights.dailyMaxHeartRate
 import tech.mmarca.healthcalculations.model.BasalBodyTemperatureEntry
 import tech.mmarca.healthcalculations.model.CaffeineEntry
 import tech.mmarca.healthcalculations.model.CycleJournalEntry
 import tech.mmarca.healthcalculations.model.DailyHrv
-import tech.mmarca.healthcalculations.model.HeartRateSummary
 import tech.mmarca.healthcalculations.model.HrvSample
 import tech.mmarca.healthcalculations.model.SleepData
-import tech.mmarca.healthcalculations.model.sleepRangeStartFor
-import tech.mmarca.healthcalculations.model.sleepSessionsForRange
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
-import tech.mmarca.healthcalculations.preferences.SleepWindow
-import tech.mmarca.openvitals.sharing.contract.DataSharingGroup
 import tech.mmarca.openvitals.sharing.contract.DataSharingOrigin
 
 /*
@@ -51,7 +48,7 @@ private fun days(start: LocalDate, end: LocalDate): Sequence<LocalDate> =
 
 /**
  * Each day's sleep score as the dashboard shows it: the nights of the week
- * before, the time-weighted HRV from the night window's start to the day's
+ * before, the time-weighted HRV from the night's start to the day's
  * end, and the median daily HRV of the 28 days before as the baseline.
  */
 internal fun sleepScoreRows(
@@ -60,33 +57,29 @@ internal fun sleepScoreRows(
     dailyHrv: List<DailyHrv>,
     start: LocalDate,
     end: LocalDate,
-    sleepWindow: SleepWindow,
     zone: ZoneId,
     ageFor: (LocalDate) -> Int?,
     now: Instant,
 ): List<DailyRow> {
     val hrvByDay = dailyHrv.filter { it.rmssdMs > 0.0 }.associate { it.date to it.rmssdMs }
     val sortedHrv = hrvSamples.sortedBy { it.time }
+    val nights = mainSleepPerNight(sessions, zone)
     return days(start, end).flatMap { day ->
-        val nightStart = sleepRangeStartFor(day, sleepWindow).atZone(zone).toInstant()
+        val nightStart = nightStart(day, nights[day], zone)
         val nightEnd = minOf(day.plusDays(1).atStartOfDay(zone).toInstant(), now)
         val nightHrv = sortedHrv.between(nightStart, nightEnd) { it.time }
             .timeBucketedAverageOrNull(time = { it.time }, value = { it.rmssdMs })
         val baseline = (1L..BaselineDays).mapNotNull { hrvByDay[day.minusDays(it)] }.medianOrNull()
-        val score = calculateSleepScoreForDate(
-            selectedDate = day,
-            sessions = sessions,
-            sleepWindow = sleepWindow,
+        val score = nightScore(
+            date = day,
+            nights = nights,
             zone = zone,
             ageYears = ageFor(day),
             overnightHrv = overnightHrvInput(nightHrv, baseline),
         )
         if (score.confidence == SleepScoreConfidence.NO_DATA) return@flatMap emptySequence()
-        val night = sleepSessionsForRange(sessions, day, sleepWindow, zone)
-        val midpoint = night.takeIf { it.isNotEmpty() }?.let { sessionsOfNight ->
-            val inBed = sessionsOfNight.minOf { it.startTime }
-            val outOfBed = sessionsOfNight.maxOf { it.endTime }
-            val local = inBed.plus(Duration.between(inBed, outOfBed).dividedBy(2)).atZone(zone)
+        val midpoint = nights[day]?.let { night ->
+            val local = night.startTime.plus(Duration.between(night.startTime, night.endTime).dividedBy(2)).atZone(zone)
             (local.hour * 60 + local.minute).toDouble()
         }
         sequenceOf(

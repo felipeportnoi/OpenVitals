@@ -65,26 +65,6 @@ private fun LazyListScope.recoverySettingsCards(
 ) {
     item { SectionHeader(stringResource(SettingsSection.RECOVERY.titleRes)) }
     item {
-        SleepHourStepperCard(
-            title = stringResource(R.string.settings_sleep_night_start_title),
-            body = stringResource(R.string.settings_sleep_night_start_body),
-            hour = state.nightStartHour,
-            onHourChange = viewModel::setNightStartHour,
-            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
-        )
-    }
-    item { SettingsCardSpacer() }
-    item {
-        SleepHourStepperCard(
-            title = stringResource(R.string.settings_sleep_night_end_title),
-            body = stringResource(R.string.settings_sleep_night_end_body),
-            hour = state.nightEndHour,
-            onHourChange = viewModel::setNightEndHour,
-            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
-        )
-    }
-    item { SettingsCardSpacer() }
-    item {
         HeartRateThresholdCard(
             titleRes = R.string.settings_high_heart_rate_alert_title,
             bodyRes = R.string.settings_high_heart_rate_alert_body,

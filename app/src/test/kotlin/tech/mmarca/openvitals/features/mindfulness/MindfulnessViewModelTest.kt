@@ -61,7 +61,6 @@ class MindfulnessViewModelTest {
         sleepRepository = sleepRepo(),
         periodPreferences = preferences,
         dailyGoalPreferences = preferences,
-        sleepWindowPreferences = preferences,
         reminders = reminders,
         dispatchers = mainDispatcherRule.dispatcherProvider,
         savedStateHandle = SavedStateHandle(),

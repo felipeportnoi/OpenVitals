@@ -106,19 +106,7 @@ internal fun LazyListScope.renderSleepDayOrderedContent(
                     onSave = { text -> onSaveNote(summary, text) },
                     modifier = metricModifier(),
                 )
-                if (display.dayNaps.isNotEmpty()) {
-                    SectionHeader(stringResource(R.string.sleep_naps))
-                    display.dayNaps.forEach { nap ->
-                        SleepSessionItem(
-                            session = nap,
-                            note = state.noteTexts[nap.id],
-                            unitFormatter = unitFormatter,
-                            dateTimeFormatterProvider = dateTimeFormatterProvider,
-                            onClick = { onOpenSleepSession(nap.id) },
-                            modifier = metricModifier(),
-                        )
-                    }
-                }
+                SleepNaps(display.dayNaps, state.noteTexts, unitFormatter, dateTimeFormatterProvider, onOpenSleepSession)
             }
         }
         section(
@@ -203,7 +191,7 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
     val scheduleAxis = SleepScheduleAxis.range(
         days = scheduleDays,
         zone = ZoneId.systemDefault(),
-        anchorMinute = SleepScheduleAxis.anchorMinute(state.sleepWindow),
+        anchorMinute = SleepScheduleAxis.anchorMinute(scheduleDays, ZoneId.systemDefault()),
     )
     val useScheduleChart = useSleepScheduleChart(state.selectedRange, scheduleDays, scheduleAxis)
 
@@ -233,7 +221,6 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
                         title = stringResource(R.string.metric_sleep),
                         summaryText = "${localizedPeriodTitle(state.selectedRange, period)} · $summaryValue",
                         days = scheduleDays,
-                        sleepWindow = state.sleepWindow,
                         selectedRange = state.selectedRange,
                         period = period,
                         dateTimeFormatterProvider = dateTimeFormatterProvider,
@@ -271,7 +258,7 @@ internal fun LazyListScope.renderSleepPeriodOrderedContent(
             selectedDate?.let { date ->
                 val daySessions = display.overviewDays
                     .firstOrNull { it.date == date }
-                    ?.sessions
+                    ?.let { it.sessions + it.naps }
                     .orEmpty()
                 PaginatedEntryList(
                     title = entryListTitle(date, dateTimeFormatterProvider),
@@ -573,4 +560,29 @@ private fun SleepDataConfidenceSectionContent(
         accentColor = SleepColor,
         modifier = metricModifier(),
     )
+}
+
+/** The sleep that was too short, or too far from the night, to be part of it. */
+@Composable
+internal fun SleepNaps(
+    naps: List<SleepData>,
+    noteTexts: Map<String, String>,
+    unitFormatter: UnitFormatter,
+    dateTimeFormatterProvider: DateTimeFormatterProvider,
+    onOpenSleepSession: (String) -> Unit,
+) {
+    if (naps.isEmpty()) return
+    Column {
+        SectionHeader(stringResource(R.string.sleep_naps))
+        naps.forEach { nap ->
+            SleepSessionItem(
+                session = nap,
+                note = noteTexts[nap.id],
+                unitFormatter = unitFormatter,
+                dateTimeFormatterProvider = dateTimeFormatterProvider,
+                onClick = { onOpenSleepSession(nap.id) },
+                modifier = metricModifier(),
+            )
+        }
+    }
 }

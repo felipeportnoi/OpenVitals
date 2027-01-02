@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.recovery
 
+import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -152,16 +153,16 @@ private fun List<SleepData>.toRecoveryDays(
     hrvSamples: List<HrvSample>,
 ): List<RecoveryDay> {
     val zone = ZoneId.systemDefault()
-    val sessionsByDate = groupBy { it.endTime.atZone(zone).toLocalDate() }
+    val nights = mainSleepPerNight(this, zone)
     val overnightHrvByDate = overnightHrvInputsByDate(
-        sessions = this,
+        sessions = nights.values.toList(),
         hrvSamples = hrvSamples,
         start = start,
         end = end,
         zone = zone,
     )
     val sleepScores = calculateSleepScoresByDate(
-        sessions = this,
+        sessions = nights.values.toList(),
         start = start,
         end = end,
         zone = zone,
@@ -173,7 +174,7 @@ private fun List<SleepData>.toRecoveryDays(
     }.map { date ->
         RecoveryDay(
             date = date,
-            sessions = sessionsByDate[date].orEmpty(),
+            sessions = listOfNotNull(nights[date]),
             sleepScore = sleepScores[date] ?: SleepScoreEstimate.NoData,
         )
     }.toList()

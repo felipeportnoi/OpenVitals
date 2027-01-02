@@ -49,7 +49,6 @@ import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.openvitals.domain.preferences.ChartAggregationMode
 import tech.mmarca.openvitals.domain.preferences.HomeWidgetRefreshInterval
 import tech.mmarca.openvitals.domain.preferences.NutritionAverageBasis
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 import tech.mmarca.openvitals.domain.preferences.UnitSystemPreference
 import tech.mmarca.openvitals.features.activity.elevation.ElevationTileLibraryState
@@ -524,8 +523,6 @@ class RouteBulkImportTest {
             every { prefs.stepDistanceBackfillEnabled } returns false
             every { prefs.elevationCorrectionEnabled } returns true
             every { prefs.strideLengthMeters } returns 0.7
-            every { prefs.nightStartHour } returns SleepWindow.Default.startHour
-            every { prefs.nightEndHour } returns SleepWindow.Default.endHour
             every { prefs.activityWeekMode } returns ActivityWeekMode.MONDAY_TO_SUNDAY
             every { prefs.activitySplitDistanceMeters } returns 1000.0
             every { prefs.activityRecordingPreferences() } returns ActivityRecordingPreferences()

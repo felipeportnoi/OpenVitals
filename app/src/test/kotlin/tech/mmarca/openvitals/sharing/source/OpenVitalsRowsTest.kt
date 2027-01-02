@@ -15,7 +15,6 @@ import tech.mmarca.healthcalculations.model.HcgTestResult
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.healthcalculations.cycle.CycleSymptom
 import tech.mmarca.openvitals.sharing.contract.DataSharingOrigin
 
@@ -138,7 +137,6 @@ class OpenVitalsRowsTest {
             dailyHrv = emptyList(),
             start = day,
             end = day,
-            sleepWindow = SleepWindow.Default,
             zone = zone,
             ageFor = { null },
             now = Instant.parse("2026-10-02T00:00:00Z"),

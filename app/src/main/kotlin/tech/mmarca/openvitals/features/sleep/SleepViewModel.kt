@@ -18,14 +18,12 @@ import tech.mmarca.openvitals.core.period.PeriodSelectionDriver
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.healthcalculations.model.DailyHrv
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepNoteRepository
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.domain.model.noteTextFor
 import tech.mmarca.openvitals.domain.usecase.LoadSleepPeriodUseCase
 import java.time.Instant
@@ -47,7 +45,6 @@ data class SleepUiState(
     val selectedRange: TimeRange = TimeRange.WEEK,
     val selectedDate: LocalDate = LocalDate.now(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
-    val sleepWindow: SleepWindow = SleepWindow.Default,
     val dailyGoalHours: Double = MetricDailyGoalKey.SLEEP_HOURS.defaultValue,
     val sessions: List<SleepData> = emptyList(),
     val previousSessions: List<SleepData> = emptyList(),
@@ -65,7 +62,6 @@ class SleepViewModel @Inject constructor(
     private val loadSleepPeriodUseCase: LoadSleepPeriodUseCase,
     private val periodPreferences: PeriodPreferences,
     private val dailyGoalPreferences: DailyGoalPreferences,
-    private val sleepWindowPreferences: SleepWindowPreferences,
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val sleepNotes: SleepNoteRepository,
     private val mirrorSync: MirrorSync? = null,
@@ -88,7 +84,6 @@ class SleepViewModel @Inject constructor(
         SleepUiState(
             selectedRange = initialRange,
             weekPeriodMode = initialWeekPeriodMode,
-            sleepWindow = sleepWindowPreferences.sleepWindow,
             dailyGoalHours = goalKey.normalize(dailyGoalPreferences.dailyGoalFor(goalKey)),
         )
     )
@@ -105,15 +100,6 @@ class SleepViewModel @Inject constructor(
                     if (_uiState.value.selectedRange == TimeRange.WEEK) {
                         load()
                     }
-                }
-            }
-            .launchIn(viewModelScope)
-        sleepWindowPreferences.sleepWindowFlow
-            .distinctUntilChanged()
-            .onEach { window ->
-                if (_uiState.value.sleepWindow != window) {
-                    _uiState.value = _uiState.value.copy(sleepWindow = window)
-                    load()
                 }
             }
             .launchIn(viewModelScope)
@@ -183,17 +169,15 @@ class SleepViewModel @Inject constructor(
                 weekPeriodMode = _uiState.value.weekPeriodMode,
             )
             val date = query.selectedDate
-            val sleepWindow = _uiState.value.sleepWindow
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             runCatching {
-                loadSleepPeriodUseCase(query, sleepWindow)
+                loadSleepPeriodUseCase(query)
             }
                 .onSuccess { result ->
                     if (!isCurrent) return@load
                     val display = withContext(dispatchers.default) {
                         SleepPresentationMapper.build(
                             query = query,
-                            sleepWindow = sleepWindow,
                             sessions = result.sessions,
                             previousSessions = result.previousSessions,
                             baselineSessions = result.baselineSessions,
@@ -210,7 +194,6 @@ class SleepViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         selectedDate = date,
-                        sleepWindow = sleepWindow,
                         noteTexts = noteTexts,
                         sessions = result.sessions,
                         previousSessions = result.previousSessions,
@@ -224,7 +207,6 @@ class SleepViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         selectedDate = date,
-                        sleepWindow = sleepWindow,
                         error = it.toScreenError(),
                     )
                 }

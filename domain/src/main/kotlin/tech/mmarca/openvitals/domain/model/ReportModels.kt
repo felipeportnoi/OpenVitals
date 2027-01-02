@@ -4,7 +4,6 @@ import java.time.Instant
 import java.time.LocalDate
 import tech.mmarca.healthcalculations.model.BpMealContext
 import tech.mmarca.healthcalculations.model.BpRecordValues
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.medication.MedicationPlan
 import tech.mmarca.openvitals.domain.medication.PeriodCounts
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
@@ -144,7 +143,6 @@ data class ReportRequest(
     val granularity: ReportGranularity,
     val start: LocalDate,
     val end: LocalDate,
-    val sleepWindow: SleepWindow = SleepWindow.Default,
     val weekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     val includeMedicalRecords: Boolean = false,
     val includeMedications: Boolean = false,

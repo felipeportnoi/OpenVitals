@@ -118,7 +118,9 @@ class RecoveryViewModelTest {
         val vm = viewModel(
             sessions = listOf(
                 sleepSession(today, id = "overnight", durationHours = 8),
-                sleepSession(today, id = "nap", durationHours = 1),
+                sleepSession(today, id = "nap", durationHours = 1).let {
+                    it.copy(startTime = it.startTime.plusSeconds(6 * 3_600L), endTime = it.endTime.plusSeconds(6 * 3_600L))
+                },
             ),
         )
 

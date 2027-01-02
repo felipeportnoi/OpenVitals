@@ -56,7 +56,9 @@ data class DayActivity(
     /** The workout's own strain; null for the night, or with no heart rate in it. */
     val strain: Double?,
     val duration: Duration,
-)
+) {
+    val isSleep: Boolean get() = workoutId == null
+}
 
 /** A day of the journal's week strip. */
 @Immutable

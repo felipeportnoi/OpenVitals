@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.PeriodChartXAxis
 import tech.mmarca.openvitals.ui.theme.SleepColor
@@ -52,7 +51,6 @@ internal fun SleepScheduleStageChart(
     title: String,
     summaryText: String,
     days: List<SleepScheduleDay>,
-    sleepWindow: SleepWindow,
     selectedRange: TimeRange,
     period: DatePeriod,
     dateTimeFormatterProvider: DateTimeFormatterProvider,
@@ -62,7 +60,7 @@ internal fun SleepScheduleStageChart(
     onDateSelected: ((LocalDate) -> Unit)? = null,
 ) {
     val zone = remember { ZoneId.systemDefault() }
-    val anchorMinute = SleepScheduleAxis.anchorMinute(sleepWindow)
+    val anchorMinute = remember(days) { SleepScheduleAxis.anchorMinute(days, zone) }
     val axis = remember(days, anchorMinute) {
         SleepScheduleAxis.range(days, zone, anchorMinute)
     } ?: return

@@ -362,7 +362,7 @@ class ReportDataLoader @Inject constructor(
 
         if (ReportMetric.SLEEP in readable) {
             groups += ReadGroup(listOf(ReportMetric.SLEEP)) {
-                val daily = sleepRepository.loadDailySleepDurations(start, end, request.sleepWindow)
+                val daily = sleepRepository.loadDailySleepDurations(start, end)
                     .filter { it.durationMs > 0 }
                     .map { ReportDailyValue(it.date, it.durationMs / 60_000.0) }
                 val sessions = sleepRepository.loadSleepSessions(start, end)

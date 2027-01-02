@@ -44,7 +44,6 @@ import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
 import tech.mmarca.openvitals.data.repository.contract.FoodGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.VisualThemePreferences
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.WatchDrinkSizesPreferences
 
 /**
@@ -70,9 +69,6 @@ abstract class PreferencesModule {
     abstract fun bindCalorieDisplayPreferences(
         impl: PreferencesRepository,
     ): CalorieDisplayPreferences
-
-    @Binds
-    abstract fun bindSleepWindowPreferences(impl: PreferencesRepository): SleepWindowPreferences
 
     @Binds
     abstract fun bindNutritionDisplayPreferences(impl: PreferencesRepository): NutritionDisplayPreferences

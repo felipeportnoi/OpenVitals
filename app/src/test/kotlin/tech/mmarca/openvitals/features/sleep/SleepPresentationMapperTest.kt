@@ -13,7 +13,6 @@ import tech.mmarca.healthcalculations.model.DailySleepDuration
 import tech.mmarca.openvitals.domain.model.RecordingMethod
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.SleepStage
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -38,7 +37,6 @@ class SleepPresentationMapperTest {
 
         val display = SleepPresentationMapper.build(
             query = weekQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = sessions,
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -55,7 +53,6 @@ class SleepPresentationMapperTest {
 
         val display = SleepPresentationMapper.build(
             query = dayQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = sessions,
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -77,7 +74,6 @@ class SleepPresentationMapperTest {
 
         val display = SleepPresentationMapper.build(
             query = dayQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = sessions,
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -110,7 +106,6 @@ class SleepPresentationMapperTest {
 
         val display = SleepPresentationMapper.build(
             query = dayQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = listOf(session),
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -129,7 +124,6 @@ class SleepPresentationMapperTest {
 
         val display = SleepPresentationMapper.build(
             query = dayQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = listOf(session),
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -144,7 +138,6 @@ class SleepPresentationMapperTest {
 
         val display = SleepPresentationMapper.build(
             query = dayQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = emptyList(),
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -158,7 +151,6 @@ class SleepPresentationMapperTest {
     @Test fun `an empty period derives zeroes not nulls`() {
         val display = SleepPresentationMapper.build(
             query = weekQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = emptyList(),
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -189,7 +181,6 @@ class SleepPresentationMapperTest {
     @Test fun `only the nights that recorded sleep count as nights`() {
         val display = SleepPresentationMapper.build(
             query = weekQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = listOf(
                 localNight(anchorDate, hours = 8.0),
                 localNight(anchorDate.minusDays(1), hours = 6.0),
@@ -219,7 +210,6 @@ class SleepPresentationMapperTest {
 
         val display = SleepPresentationMapper.build(
             query = dayQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = listOf(sleepSession(anchorDate), nap),
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -234,7 +224,6 @@ class SleepPresentationMapperTest {
         val sessions = listOf(sleepSession(anchorDate))
         val display = SleepPresentationMapper.build(
             query = weekQuery,
-            sleepWindow = SleepWindow.Default,
             sessions = sessions,
             previousSessions = emptyList(),
             baselineSessions = emptyList(),

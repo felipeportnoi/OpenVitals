@@ -1,6 +1,7 @@
 package tech.mmarca.openvitals.features.sleep
 
-import tech.mmarca.healthcalculations.preferences.SleepWindow
+import tech.mmarca.healthcalculations.stats.circularMeanMinutes
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -11,24 +12,29 @@ import kotlin.math.floor
  * Clock-axis math for the sleep schedule chart, in minutes since an anchor
  * clock time, so a night stays contiguous across midnight. The anchor is
  * [anchorMinute]: the middle of the waking day, the clock time furthest from
- * both ends of the sleep window.
+ * the nights shown.
  */
 internal object SleepScheduleAxis {
 
     const val MINUTES_PER_DAY = 24 * 60
 
+    private const val MINUTES_PER_HOUR = 60
+
+    /** Where the axis wraps with no night to go by. */
+    private const val EMPTY_ANCHOR = 14 * MINUTES_PER_HOUR
+
     /**
-     * Minute of the day the axis wraps at for [sleepWindow]: the whole hour
-     * halfway through the waking stretch between the window's end and its
-     * start. Anchoring at the window start itself put a bedtime shortly
-     * before it (22:04 on a 23:00 window) a full day down the axis, below
-     * the other nights, and stretched the axis to 36 hours.
+     * Minute of the day the axis wraps at for [days]: the whole hour opposite the middle of their nights, whatever
+     * the hours slept, so that no night is cut and a bedtime a little earlier than the others stays above them.
      */
-    fun anchorMinute(sleepWindow: SleepWindow): Int {
-        val startHour = sleepWindow.startHour.coerceIn(0, 23)
-        val endHour = sleepWindow.endHour.coerceIn(0, 23)
-        val wakingHours = (startHour - endHour).mod(24).let { if (it == 0) 24 else it }
-        return (startHour - wakingHours / 2).mod(24) * 60
+    fun anchorMinute(days: List<SleepScheduleDay>, zone: ZoneId): Int {
+        val middles = days.mapNotNull { day ->
+            val start = day.inBedStart ?: return@mapNotNull null
+            val end = day.inBedEnd ?: return@mapNotNull null
+            start.plus(Duration.between(start, end).dividedBy(2)).atZone(zone).toLocalTime().let { it.hour * MINUTES_PER_HOUR + it.minute }
+        }
+        val middle = circularMeanMinutes(middles) ?: return EMPTY_ANCHOR
+        return ((middle + MINUTES_PER_DAY / 2 + MINUTES_PER_HOUR / 2) / MINUTES_PER_HOUR * MINUTES_PER_HOUR) % MINUTES_PER_DAY
     }
 
     /** Nights at or beyond this in-bed span are implausible and excluded from the axis range. */

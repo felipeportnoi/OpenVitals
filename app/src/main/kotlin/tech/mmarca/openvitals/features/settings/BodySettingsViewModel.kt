@@ -33,7 +33,6 @@ import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.preferences.CaffeinePreferences
 import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.preferences.UnitQuantity
 import tech.mmarca.openvitals.domain.preferences.UnitSystem
 
@@ -47,8 +46,6 @@ data class BodySettingsUiState(
     /** What body weight displays in: the WEIGHT override, else the base unit. */
     val weightUnitSystem: UnitSystem = UnitSystem.METRIC,
     val caffeinePreferences: CaffeinePreferences = CaffeinePreferences(),
-    val nightStartHour: Int = SleepWindow.Default.startHour,
-    val nightEndHour: Int = SleepWindow.Default.endHour,
     val highHeartRateThresholdBpm: Int = HeartRateThresholds.DEFAULT_HIGH_BPM,
     val lowHeartRateThresholdBpm: Int = HeartRateThresholds.DEFAULT_LOW_BPM,
     val bodyEnergyCalibration: BodyEnergyCalibration = BodyEnergyCalibration.Automatic,
@@ -142,8 +139,6 @@ class BodySettingsViewModel @Inject constructor(
             weightUnitSystem = preferencesRepository.unitOverride(UnitQuantity.WEIGHT)
                 ?: preferencesRepository.unitSystem,
             caffeinePreferences = preferencesRepository.caffeinePreferences(),
-            nightStartHour = preferencesRepository.nightStartHour,
-            nightEndHour = preferencesRepository.nightEndHour,
             highHeartRateThresholdBpm = preferencesRepository.highHeartRateThresholdBpm,
             lowHeartRateThresholdBpm = preferencesRepository.lowHeartRateThresholdBpm,
             bodyEnergyCalibration = preferencesRepository.bodyEnergyCalibration(),
@@ -232,18 +227,6 @@ class BodySettingsViewModel @Inject constructor(
     fun updateCaffeinePreferences(preferences: CaffeinePreferences) {
         preferencesRepository.setCaffeinePreferences(preferences)
         _uiState.value = _uiState.value.copy(caffeinePreferences = preferencesRepository.caffeinePreferences())
-    }
-
-    fun setNightStartHour(value: Int) {
-        val hour = Math.floorMod(value, 24)
-        preferencesRepository.nightStartHour = hour
-        _uiState.value = _uiState.value.copy(nightStartHour = hour)
-    }
-
-    fun setNightEndHour(value: Int) {
-        val hour = Math.floorMod(value, 24)
-        preferencesRepository.nightEndHour = hour
-        _uiState.value = _uiState.value.copy(nightEndHour = hour)
     }
 
     fun setHighHeartRateThresholdBpm(value: Int) {

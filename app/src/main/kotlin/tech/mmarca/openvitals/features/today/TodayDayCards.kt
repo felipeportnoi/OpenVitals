@@ -86,9 +86,9 @@ internal fun ActivitiesSection(
                 stringResource(R.string.today_activities),
                 Modifier.padding(start = Spacing.lg, top = Spacing.lg, end = Spacing.lg, bottom = Spacing.sm),
             )
-            if (activities.isEmpty()) {
+            if (activities.none { it.isSleep }) {
                 Text(
-                    text = stringResource(R.string.today_activities_empty),
+                    text = stringResource(R.string.ring_no_night),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
@@ -148,7 +148,6 @@ private fun ActivityRow(
     timeFormatter: DateTimeFormatter,
     onClick: () -> Unit,
 ) {
-    val isSleep = activity.workoutId == null
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -162,7 +161,7 @@ private fun ActivityRow(
                 .widthIn(min = ValuePillWidth)
                 .height(ValuePillHeight)
                 .clip(ValuePillShape)
-                .background(if (isSleep) BrandColors.Sleep else BrandColors.Strain)
+                .background(if (activity.isSleep) BrandColors.Sleep else BrandColors.Strain)
                 .padding(horizontal = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -185,7 +184,7 @@ private fun ActivityRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = when {
-                    isSleep -> stringResource(R.string.today_activity_sleep)
+                    activity.isSleep -> stringResource(R.string.today_activity_sleep)
                     else -> activity.title ?: exerciseTypeLabel(activity.exerciseType ?: 0)
                 }.uppercaseLabel(),
                 style = microLabelStyle(12.sp),

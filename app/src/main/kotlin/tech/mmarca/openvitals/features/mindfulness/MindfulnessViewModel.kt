@@ -19,12 +19,10 @@ import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.domain.model.MindfulnessSession
 import tech.mmarca.openvitals.data.repository.contract.MindfulnessRepository
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.model.MindfulnessReminderConfig
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
-import tech.mmarca.openvitals.data.repository.contract.SleepWindowPreferences
 import tech.mmarca.openvitals.data.repository.contract.SleepRepository
 import tech.mmarca.openvitals.features.mindfulness.reminders.MindfulnessReminderSettings
 import java.time.LocalDate
@@ -44,7 +42,6 @@ data class MindfulnessUiState(
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val dailyGoalMinutes: Double = MetricDailyGoalKey.MINDFULNESS_MINUTES.defaultValue,
     val reminderConfig: MindfulnessReminderConfig = MindfulnessReminderConfig(),
-    val sleepWindow: SleepWindow = SleepWindow.Default,
     val sessions: List<MindfulnessSession> = emptyList(),
     val previousSessions: List<MindfulnessSession> = emptyList(),
     val baselineSessions: List<MindfulnessSession> = emptyList(),
@@ -59,7 +56,6 @@ class MindfulnessViewModel @Inject constructor(
     private val sleepRepository: SleepRepository,
     private val periodPreferences: PeriodPreferences,
     private val dailyGoalPreferences: DailyGoalPreferences,
-    private val sleepWindowPreferences: SleepWindowPreferences,
     private val reminders: MindfulnessReminderSettings,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     savedStateHandle: androidx.lifecycle.SavedStateHandle,
@@ -80,7 +76,6 @@ class MindfulnessViewModel @Inject constructor(
         MindfulnessUiState(
             selectedRange = initialRange,
             weekPeriodMode = initialWeekPeriodMode,
-            sleepWindow = sleepWindowPreferences.sleepWindow,
             dailyGoalMinutes = goalKey.normalize(dailyGoalPreferences.dailyGoalFor(goalKey)),
             reminderConfig = reminders.config().normalized(),
         )
@@ -189,7 +184,6 @@ class MindfulnessViewModel @Inject constructor(
             )
             val period = query.windows.current
             val date = query.selectedDate
-            val sleepWindow = _uiState.value.sleepWindow
             val sleepQueryStart = period.start.minusDays(1)
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             runCatching {
@@ -207,7 +201,6 @@ class MindfulnessViewModel @Inject constructor(
                         MindfulnessPresentationMapper.build(
                             query = query,
                             dailyGoalMinutes = _uiState.value.dailyGoalMinutes,
-                            sleepWindow = sleepWindow,
                             sessions = result.sessions,
                             previousSessions = result.previousSessions,
                             baselineSessions = result.baselineSessions,
@@ -261,7 +254,6 @@ private fun MindfulnessUiState.withDisplay(): MindfulnessUiState {
         display = MindfulnessPresentationMapper.build(
             query = query,
             dailyGoalMinutes = dailyGoalMinutes,
-            sleepWindow = sleepWindow,
             sessions = sessions,
             previousSessions = previousSessions,
             baselineSessions = baselineSessions,

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.mindfulness
 
+import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.displayPeriodFor
 import tech.mmarca.healthcalculations.insights.BaselineValue
@@ -13,8 +14,6 @@ import tech.mmarca.healthcalculations.insights.personalBaselineInsight
 import tech.mmarca.openvitals.domain.model.MindfulnessSession
 import tech.mmarca.openvitals.domain.model.minutesByStartDate
 import tech.mmarca.healthcalculations.model.SleepData
-import tech.mmarca.healthcalculations.model.dailySleepSummary
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import java.time.ZoneId
 
 object MindfulnessPresentationMapper {
@@ -24,7 +23,6 @@ object MindfulnessPresentationMapper {
     fun build(
         query: PeriodLoadQuery,
         dailyGoalMinutes: Double,
-        sleepWindow: SleepWindow,
         sessions: List<MindfulnessSession>,
         previousSessions: List<MindfulnessSession>,
         baselineSessions: List<MindfulnessSession>,
@@ -71,7 +69,6 @@ object MindfulnessPresentationMapper {
                 secondaryValues = sleepDurationValues(
                     sessions = crossSleepSessions,
                     period = selectedPeriod,
-                    sleepWindow = sleepWindow,
                 ),
             ),
             trackedDates = trackedDates,
@@ -100,20 +97,15 @@ private fun mindfulnessDailyMinutes(sessions: List<MindfulnessSession>): List<Mi
 private fun sleepDurationValues(
     sessions: List<SleepData>,
     period: tech.mmarca.healthcalculations.model.DatePeriod,
-    sleepWindow: SleepWindow,
 ): List<CrossMetricValue> {
     val zone = ZoneId.systemDefault()
+    val nights = mainSleepPerNight(sessions, zone)
     return generateSequence(period.start) { current ->
         current.plusDays(1).takeUnless { it.isAfter(period.end) }
     }.map { date ->
         CrossMetricValue(
             date = date,
-            value = dailySleepSummary(
-                sessions = sessions,
-                selectedDate = date,
-                sleepWindow = sleepWindow,
-                zone = zone,
-            )?.durationHours ?: 0.0,
+            value = nights[date]?.durationHours ?: 0.0,
         )
     }.toList()
 }

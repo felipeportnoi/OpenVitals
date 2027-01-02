@@ -1462,57 +1462,6 @@ private fun ActivityRecordingNullableChoice(
 }
 
 @Composable
-internal fun SleepHourStepperCard(
-    title: String,
-    body: String,
-    hour: Int,
-    onHourChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OpenVitalsCard(
-        modifier = modifier.fillMaxWidth(),
-
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, style = MaterialTheme.typography.titleSmall)
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = { onHourChange(hour - 1) }) {
-                Icon(
-                    imageVector = Icons.Outlined.RemoveCircleOutline,
-                    contentDescription = stringResource(R.string.cd_decrease_setting, title),
-                )
-            }
-            Box(
-                modifier = Modifier.width(88.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "%02d:00".format(hour),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            IconButton(onClick = { onHourChange(hour + 1) }) {
-                Icon(
-                    imageVector = Icons.Outlined.AddCircleOutline,
-                    contentDescription = stringResource(R.string.cd_increase_setting, title),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 internal fun SettingsStepperCard(
     title: String,
     body: String,

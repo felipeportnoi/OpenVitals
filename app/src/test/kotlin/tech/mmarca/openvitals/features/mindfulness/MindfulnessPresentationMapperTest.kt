@@ -4,7 +4,6 @@ import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.core.period.WeekPeriodMode
 import tech.mmarca.openvitals.domain.model.MindfulnessSession
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -33,7 +32,6 @@ class MindfulnessPresentationMapperTest {
         val display = MindfulnessPresentationMapper.build(
             query = weekQuery,
             dailyGoalMinutes = 15.0,
-            sleepWindow = SleepWindow.Default,
             sessions = sessions,
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -53,7 +51,6 @@ class MindfulnessPresentationMapperTest {
         val display = MindfulnessPresentationMapper.build(
             query = weekQuery,
             dailyGoalMinutes = 15.0,
-            sleepWindow = SleepWindow.Default,
             sessions = emptyList(),
             previousSessions = emptyList(),
             baselineSessions = emptyList(),
@@ -81,7 +78,6 @@ class MindfulnessPresentationMapperTest {
         val display = MindfulnessPresentationMapper.build(
             query = weekQuery,
             dailyGoalMinutes = 15.0,
-            sleepWindow = SleepWindow.Default,
             sessions = sessions,
             previousSessions = previous,
             baselineSessions = emptyList(),
@@ -106,7 +102,6 @@ class MindfulnessPresentationMapperTest {
         val display = MindfulnessPresentationMapper.build(
             query = weekQuery,
             dailyGoalMinutes = 15.0,
-            sleepWindow = SleepWindow.Default,
             sessions = sessions,
             previousSessions = emptyList(),
             baselineSessions = emptyList(),

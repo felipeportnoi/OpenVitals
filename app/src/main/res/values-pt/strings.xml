@@ -1929,10 +1929,6 @@
     <string name="settings_nutrition_average_body">As médias de nutrição dividem pelos dias em que registrou comida. Desative para dividir por todos os dias da semana, do mês ou do ano.</string>
     <string name="settings_caffeine_title">Modelo de cafeína</string>
     <string name="settings_caffeine_body">Estes valores personalizam o nível de cafeína, a previsão da hora de deitar e as informações de sono seguro. As entradas permanecem no Health Connect.</string>
-    <string name="settings_sleep_night_start_title">A noite começa às</string>
-    <string name="settings_sleep_night_start_body">Hora do fim do dia em que uma noite começa. O sono a partir daqui até à hora da manhã é uma noite; sessões anteriores são cochilos durante o dia.</string>
-    <string name="settings_sleep_night_end_title">A noite termina às</string>
-    <string name="settings_sleep_night_end_body">Hora da manhã em que uma noite termina. O sono depois desta hora, até ao início da noite, conta como soneca diurna.</string>
     <string name="settings_high_heart_rate_alert_title">Alerta de frequência cardíaca alta</string>
     <string name="settings_high_heart_rate_alert_body">Limiar para um aviso de frequência cardíaca em repouso alta.</string>
     <string name="settings_low_heart_rate_alert_title">Alerta de frequência cardíaca baixa</string>
@@ -4667,7 +4663,6 @@
     <string name="today_cd_add">Adicionar registro</string>
     <string name="today_activities">Atividades</string>
     <string name="today_activity_sleep">Sono</string>
-    <string name="today_activities_empty">Nada registrado neste dia ainda.</string>
     <string name="today_start_cardio">Cardio</string>
     <string name="today_add_activity">Adicionar</string>
     <string name="today_tonight_title">Sono desta noite</string>
@@ -4806,7 +4801,7 @@
     <string name="ring_stress_night">Estresse durante a noite</string>
     <string name="ring_weekly_trends">Tendências semanais</string>
     <string name="ring_chart_description">%1$s no período, média %2$s</string>
-    <string name="ring_no_night">Nenhum sono registrado nesta noite.</string>
+    <string name="ring_no_night">Sem dados suficientes do sono desta noite.</string>
     <string name="ring_insight_sleep_ideal">Seu sono foi ótimo: horas suficientes e uma noite tranquila. Mantenha esses horários.</string>
     <string name="ring_insight_sleep_fair">Sono suficiente, mas dá para melhorar. Deitar mais perto do mesmo horário todos os dias é o ganho mais fácil.</string>
     <string name="ring_insight_sleep_poor">Seu corpo não teve o sono de que precisava: faltaram %1$s. Deite mais cedo hoje.</string>

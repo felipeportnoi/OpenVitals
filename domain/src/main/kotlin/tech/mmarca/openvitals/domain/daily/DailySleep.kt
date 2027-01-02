@@ -160,16 +160,6 @@ fun sleepConsistency(nights: List<SleepData>, zone: ZoneId): Int? {
     return (100.0 - drift).roundToInt().coerceIn(0, 100)
 }
 
-/**
- * The main session of each night, newest first, keyed by the day it ended on:
- * the longest session ending that day, so a nap does not stand in for a night.
- */
-fun mainSleepPerNight(sessions: List<SleepData>, zone: ZoneId): Map<LocalDate, SleepData> =
-    sessions
-        .groupBy { it.endTime.atZone(it.endZoneOffset ?: zone).toLocalDate() }
-        .mapValues { (_, daySessions) -> daySessions.maxBy { it.asleepDurationMs() } }
-        .toSortedMap(compareByDescending { it })
-
 /** Minutes after the local noon before, so 23:30 and 00:30 sit an hour apart, not 23. */
 private fun minutesFromNoon(time: Instant, offset: ZoneOffset?, zone: ZoneId): Double {
     val local = time.atZone(offset ?: zone).toLocalTime()

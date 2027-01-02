@@ -35,7 +35,9 @@ data class SleepDurationPoint(
 @Immutable
 data class SleepOverviewDay(
     val date: LocalDate,
+    /** The night, in the parts it was slept in. */
     val sessions: List<SleepData> = emptyList(),
+    val naps: List<SleepData> = emptyList(),
     val aggregateDurationMs: Long? = null,
     val sleepScore: SleepScoreEstimate = SleepScoreEstimate.NoData,
 )

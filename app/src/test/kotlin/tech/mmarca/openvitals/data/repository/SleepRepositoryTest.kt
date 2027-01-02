@@ -26,7 +26,6 @@ import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.SleepReadData
 import tech.mmarca.healthcalculations.model.mergeSleepSessions
 import tech.mmarca.healthcalculations.model.mergedSleepSessionComponentIds
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.TimeRange
 import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
@@ -86,7 +85,7 @@ class SleepRepositoryTest {
         val day = LocalDate.of(2026, 5, 6)
         val aggregateDurationMs = Duration.ofHours(8).toMillis()
         val hc = hc(grantedPermissions = setOf(sleepPermission))
-        coEvery { hc.readSleepData(any(), any(), any()) } returns SleepReadData(
+        coEvery { hc.readSleepData(any(), any()) } returns SleepReadData(
             dailyAggregateDurations = listOf(
                 DailySleepDuration(
                     date = day,
@@ -98,7 +97,6 @@ class SleepRepositoryTest {
 
         val periodData = repository.loadSleepPeriod(
             query = PeriodLoadQuery(range = TimeRange.DAY, anchorDate = day),
-            sleepWindow = SleepWindow.Default,
         )
 
         assertEquals(aggregateDurationMs, periodData.dailyDurations.single().durationMs)
@@ -108,14 +106,14 @@ class SleepRepositoryTest {
         val day = LocalDate.of(2026, 5, 6)
         val durations = listOf(DailySleepDuration(date = day, durationMs = Duration.ofHours(7).toMillis()))
         val hc = hc(grantedPermissions = setOf(sleepPermission))
-        coEvery { hc.readDailySleepDurations(any(), any(), any()) } returns durations
+        coEvery { hc.readDailySleepDurations(any(), any()) } returns durations
         val repository = SleepRepositoryImpl(hc)
 
-        val result = repository.loadDailySleepDurations(day.minusDays(30), day, SleepWindow.Default)
+        val result = repository.loadDailySleepDurations(day.minusDays(30), day)
 
         assertEquals(durations, result)
-        coVerify(exactly = 1) { hc.readDailySleepDurations(day.minusDays(30), day, SleepWindow.Default) }
-        coVerify(exactly = 0) { hc.readSleepData(any(), any(), any()) }
+        coVerify(exactly = 1) { hc.readDailySleepDurations(day.minusDays(30), day) }
+        coVerify(exactly = 0) { hc.readSleepData(any(), any()) }
         coVerify(exactly = 0) { hc.readSleepSessions(any(), any()) }
     }
 
@@ -126,11 +124,10 @@ class SleepRepositoryTest {
         val result = repository.loadDailySleepDurations(
             LocalDate.of(2026, 5, 1),
             LocalDate.of(2026, 5, 6),
-            SleepWindow.Default,
         )
 
         assertEquals(emptyList<DailySleepDuration>(), result)
-        coVerify(exactly = 0) { hc.readDailySleepDurations(any(), any(), any()) }
+        coVerify(exactly = 0) { hc.readDailySleepDurations(any(), any()) }
     }
 
     private fun hc(

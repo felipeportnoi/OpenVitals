@@ -10,7 +10,6 @@ import tech.mmarca.openvitals.domain.model.HealthConnectAvailability
 import tech.mmarca.openvitals.domain.model.SleepWriteRequest
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.healthcalculations.model.mergeSleepSessions
-import tech.mmarca.healthcalculations.preferences.SleepWindow
 import tech.mmarca.openvitals.domain.query.SleepPeriodData
 import tech.mmarca.openvitals.healthconnect.HealthConnectManager
 import java.time.LocalDate
@@ -36,7 +35,6 @@ class SleepRepositoryImpl @Inject constructor(
 
     override suspend fun loadSleepPeriod(
         query: PeriodLoadQuery,
-        sleepWindow: SleepWindow,
     ): SleepPeriodData {
         val windows = query.windows
         val granted = grantedPermissionsIfAvailable()
@@ -46,13 +44,13 @@ class SleepRepositoryImpl @Inject constructor(
         }
         return coroutineScope {
             val current = async {
-                hc.readSleepData(windows.current.start, windows.current.end, sleepWindow)
+                hc.readSleepData(windows.current.start, windows.current.end)
             }
             val previous = async {
-                hc.readSleepData(windows.previous.start, windows.previous.end, sleepWindow)
+                hc.readSleepData(windows.previous.start, windows.previous.end)
             }
             val baseline = async {
-                hc.readSleepData(windows.baseline.start, windows.baseline.end, sleepWindow)
+                hc.readSleepData(windows.baseline.start, windows.baseline.end)
             }
             val currentData = current.await()
             val previousData = previous.await()
@@ -71,13 +69,12 @@ class SleepRepositoryImpl @Inject constructor(
     override suspend fun loadDailySleepDurations(
         start: LocalDate,
         end: LocalDate,
-        sleepWindow: SleepWindow,
     ): List<DailySleepDuration> {
         if (readSleepPermission !in grantedPermissionsIfAvailable()) {
             Log.w(TAG, "Skipping loadDailySleepDurations missingCount=1")
             return emptyList()
         }
-        return hc.readDailySleepDurations(start, end, sleepWindow)
+        return hc.readDailySleepDurations(start, end)
     }
 
     override suspend fun loadSleepSessions(start: LocalDate, end: LocalDate): List<SleepData> {
