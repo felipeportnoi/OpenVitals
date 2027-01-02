@@ -69,3 +69,6 @@ fun summarizeTrend(days: List<TrendDay>): TrendsSummary = TrendsSummary(
     yellowDays = days.count { it.band == RecoveryBand.YELLOW },
     redDays = days.count { it.band == RecoveryBand.RED },
 )
+
+/** Hours on the sleep chart, with the decimal mark of the user's language. */
+internal fun formatChartHours(hours: Double): String = "%.1f".format(java.util.Locale.getDefault(), hours)

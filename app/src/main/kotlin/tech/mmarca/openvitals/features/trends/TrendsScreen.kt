@@ -138,7 +138,7 @@ private fun LazyListScope.trendsContent(
             value = { it.sleepHours!! },
             modifier = cardModifier,
             goal = display.sleepGoalHours,
-            valueFormatter = { String.format(java.util.Locale.ROOT, "%.1f", it) },
+            valueFormatter = ::formatChartHours,
         )
     }
 }
