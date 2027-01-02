@@ -8,6 +8,8 @@ import io.mockk.mockk
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -129,9 +131,13 @@ class FoodDayViewModelTest {
     }
 
     @Test fun `coming back after the day turned shows the new day, unless a past one was chosen`() = runTest {
-        val zone = ZoneId.systemDefault()
-        // Until the turn it is still yesterday.
-        PersonalDays.update(PersonalDays(mapOf(today to Instant.now().plusSeconds(600))))
+        // Two in the morning wherever this runs, so that the day can still turn.
+        val hoursToTwo = (2 - Instant.now().atZone(ZoneOffset.UTC).hour).let { if (it < -12) it + 24 else it }
+        val zone = ZoneOffset.ofHours(hoursToTwo)
+        val zoneBefore = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone(zone))
+        val today = LocalDate.now()
+        PersonalDays.update(PersonalDays(mapOf(today to today.atTime(5, 0).toInstant(zone))))
         try {
             val vm = viewModel()
             vm.resume()
@@ -147,6 +153,7 @@ class FoodDayViewModelTest {
             assertThat(vm.settled().selectedDate).isEqualTo(today.minusDays(1))
         } finally {
             PersonalDays.update(PersonalDays())
+            TimeZone.setDefault(zoneBefore)
         }
     }
 
