@@ -4559,12 +4559,14 @@
     <string name="bottom_nav_stats">Estatísticas</string>
     <string name="stats_title">Estatísticas</string>
     <string name="stats_summary_title">Resumo do dia</string>
-    <string name="stats_group_sleep_recovery">Sono e recuperação</string>
-    <string name="stats_group_activity">Atividade e treino</string>
-    <string name="stats_group_heart_vitals">Coração e sinais vitais</string>
-    <string name="stats_group_body">Corpo</string>
-    <string name="stats_group_nutrition">Nutrição e hidratação</string>
-    <string name="stats_group_mind_health">Mente e saúde</string>
+    <string name="stats_customize_title">Personalizar estatísticas</string>
+    <string name="stats_customize_body">Ligue o que quer ver, toque na estrela para pôr em destaque e arraste para mudar a ordem.</string>
+    <string name="stats_customize_feature">Pôr %1$s em destaque</string>
+    <string name="stats_customize_unfeature">Tirar %1$s do destaque</string>
+    <string name="stats_customize_reset">Voltar ao padrão</string>
+    <string name="stats_customize_reset_body">Sua escolha e sua ordem serão trocadas pelas do app. Nenhum dado é apagado.</string>
+    <string name="stats_customize_reset_confirm">Voltar</string>
+    <string name="stats_all_off">Todas as estatísticas estão desligadas. Toque em Personalizar para ligar.</string>
     <string name="stats_highlights">Em destaque</string>
     <string name="stats_empty">Sem dados (%1$d)</string>
     <string name="stats_no_comparison">Ainda sem comparação</string>
@@ -4682,7 +4684,6 @@
     <string name="today_journal_open">%1$s: sem resposta</string>
     <string name="today_plan_unknown">Sem dados</string>
     <string name="today_panel_customize">Personalizar</string>
-    <string name="today_panel_customize_body">Escolha os números que aparecem primeiro.</string>
     <string name="today_panel_average">Média %1$s</string>
     <string name="today_verdict_excellent">Excelente</string>
     <string name="today_verdict_normal">Normal</string>
@@ -4860,8 +4861,6 @@
     <string name="ring_insight_sleep_fair_short">Noite razoável, mas faltaram %1$s para a sua necessidade. Deitar mais cedo é o ganho mais fácil.</string>
     <string name="food_day_title">Comida</string>
     <string name="more_title">Mais</string>
-    <string name="health_tab_day">O dia em detalhe</string>
-    <string name="health_tab_areas">Por área</string>
     <string name="food_day_log">Registrar refeição</string>
     <string name="food_day_energy">Calorias</string>
     <string name="food_day_eaten">Consumido</string>

@@ -17,7 +17,7 @@ import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 class StatsTilesTest {
 
     private val units = UnitFormatter(unitSystemProvider = { UnitSystem.METRIC })
-    private val tiles = StatsGroups.flatMap { it.entries }.filterIsInstance<StatEntry.Tile>().map { it.widget }
+    private val tiles = AllStats.filterIsInstance<StatEntry.Tile>().map { it.widget }
 
     private fun values(data: DashboardData): Map<DashboardWidgetId, String> {
         val models = DashboardPresentationMapper.build(data, DashboardDailyGoals(), units, DateTimeFormatterProvider()).widgets

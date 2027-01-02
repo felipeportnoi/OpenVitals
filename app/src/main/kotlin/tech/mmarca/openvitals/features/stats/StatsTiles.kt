@@ -12,9 +12,8 @@ import tech.mmarca.openvitals.features.dashboard.DashboardWidgetDisplayModel
 import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 import tech.mmarca.openvitals.features.dashboard.toDashboardMetricOrNull
 
-/** What the day summary has to read for the tab's tiles. */
-internal val StatsTileMetrics: Set<DashboardMetric> = StatsGroups
-    .flatMap { it.entries }
+/** What the day summary has to read for the tiles among [entries]. */
+internal fun tileMetrics(entries: List<StatEntry>): Set<DashboardMetric> = entries
     .filterIsInstance<StatEntry.Tile>()
     .mapNotNullTo(mutableSetOf()) { it.widget.toDashboardMetricOrNull() }
 

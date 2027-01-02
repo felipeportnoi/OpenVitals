@@ -4580,12 +4580,14 @@
     <string name="bottom_nav_stats">Stats</string>
     <string name="stats_title">Statistics</string>
     <string name="stats_summary_title">Day summary</string>
-    <string name="stats_group_sleep_recovery">Sleep and recovery</string>
-    <string name="stats_group_activity">Activity and training</string>
-    <string name="stats_group_heart_vitals">Heart and vitals</string>
-    <string name="stats_group_body">Body</string>
-    <string name="stats_group_nutrition">Nutrition and hydration</string>
-    <string name="stats_group_mind_health">Mind and health</string>
+    <string name="stats_customize_title">Customize statistics</string>
+    <string name="stats_customize_body">Turn on what you want to see, tap the star to highlight it and drag to change the order.</string>
+    <string name="stats_customize_feature">Highlight %1$s</string>
+    <string name="stats_customize_unfeature">Remove %1$s from highlights</string>
+    <string name="stats_customize_reset">Back to default</string>
+    <string name="stats_customize_reset_body">Your choice and order will be replaced by the app\'s own. No data is deleted.</string>
+    <string name="stats_customize_reset_confirm">Reset</string>
+    <string name="stats_all_off">Every statistic is off. Tap Customize to turn some on.</string>
     <string name="stats_highlights">Highlights</string>
     <string name="stats_empty">No data (%1$d)</string>
     <string name="stats_no_comparison">No comparison yet</string>
@@ -4703,7 +4705,6 @@
     <string name="today_journal_open">%1$s: not answered</string>
     <string name="today_plan_unknown">No data</string>
     <string name="today_panel_customize">Customize</string>
-    <string name="today_panel_customize_body">Choose the figures shown first.</string>
     <string name="today_panel_average">Avg. %1$s</string>
     <string name="today_verdict_excellent">Excellent</string>
     <string name="today_verdict_normal">Normal</string>
@@ -4881,8 +4882,6 @@
     <string name="ring_insight_sleep_fair_short">A fair night, but %1$s short of what you needed. Going to bed earlier is the easiest gain.</string>
     <string name="food_day_title">Food</string>
     <string name="more_title">More</string>
-    <string name="health_tab_day">The day in detail</string>
-    <string name="health_tab_areas">By area</string>
     <string name="food_day_log">Log meal</string>
     <string name="food_day_energy">Calories</string>
     <string name="food_day_eaten">Eaten</string>

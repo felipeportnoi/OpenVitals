@@ -14,7 +14,7 @@ import tech.mmarca.openvitals.data.repository.MedicalRecordsPreferencesRepositor
 import tech.mmarca.openvitals.data.repository.MedicationPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.data.repository.ScreenshotPreferencesStore
-import tech.mmarca.openvitals.data.repository.TodayPanelPreferencesStore
+import tech.mmarca.openvitals.data.repository.StatsLayoutPreferencesStore
 import tech.mmarca.openvitals.data.repository.FoodGoalPreferencesStore
 import tech.mmarca.openvitals.data.repository.VisualThemePreferencesStore
 import tech.mmarca.openvitals.data.repository.SessionDistancePreferencesRepository
@@ -43,7 +43,7 @@ import tech.mmarca.openvitals.data.repository.contract.MindfulnessTimerPreferenc
 import tech.mmarca.openvitals.data.repository.contract.NutritionDisplayPreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.ScreenshotPreferences
-import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
+import tech.mmarca.openvitals.data.repository.contract.StatsLayoutPreferences
 import tech.mmarca.openvitals.data.repository.contract.FoodGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.VisualThemePreferences
 import tech.mmarca.openvitals.data.repository.contract.SessionDistancePreferences
@@ -137,7 +137,7 @@ abstract class PreferencesModule {
     abstract fun bindScreenshotPreferences(impl: ScreenshotPreferencesStore): ScreenshotPreferences
 
     @Binds
-    abstract fun bindTodayPanelPreferences(impl: TodayPanelPreferencesStore): TodayPanelPreferences
+    abstract fun bindStatsLayoutPreferences(impl: StatsLayoutPreferencesStore): StatsLayoutPreferences
 
     @Binds
     abstract fun bindDayTurnPreferences(impl: DayTurnPreferencesStore): DayTurnPreferences

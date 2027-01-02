@@ -5,115 +5,111 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 
-/** One statistic of the tab. */
+/** One statistic of the tab. [id] is what the user's layout is stored by, so it must not change. */
 sealed interface StatEntry {
+    val id: String
 
     /** A figure of the day that is held against the user's own days. */
-    data class Daily(val metric: DailyMetric) : StatEntry
+    data class Daily(val metric: DailyMetric) : StatEntry {
+        override val id get() = metric.name
+    }
 
     /** A figure only the day summary has; rated where a published reference fits. */
-    data class Tile(val widget: DashboardWidgetId) : StatEntry
+    data class Tile(val widget: DashboardWidgetId) : StatEntry {
+        override val id get() = "tile:${widget.name}"
+    }
 
-    data object Stress : StatEntry
+    /** A screen with no single figure of the day to show. */
+    data class Link(val widget: DashboardWidgetId) : StatEntry {
+        override val id get() = "tile:${widget.name}"
+    }
+
+    data object Stress : StatEntry {
+        override val id get() = "STRESS"
+    }
 }
 
-/** One group of the statistics tab. [links] are the screens with no single figure of the day to show. */
-data class StatsGroup(
-    @param:StringRes val titleRes: Int,
-    val entries: List<StatEntry>,
-    val links: List<DashboardWidgetId> = emptyList(),
-)
+/** The sections of the tab, named as the area screens their headings open. */
+enum class StatsSection(@param:StringRes val titleRes: Int) {
+    SLEEP(R.string.area_sleep_title),
+    HEART(R.string.area_heart_title),
+    ACTIVITY(R.string.area_activity_title),
+    BODY(R.string.area_body_title),
+}
 
 private fun daily(vararg metrics: DailyMetric) = metrics.map(StatEntry::Daily)
 private fun tiles(vararg widgets: DashboardWidgetId) = widgets.map(StatEntry::Tile)
+private fun links(vararg widgets: DashboardWidgetId) = widgets.map(StatEntry::Link)
 
 /**
- * Every metric the app shows, grouped. Each [DailyMetric] is in one group, and each dashboard tile too,
- * as an entry, a link or the [detailWidget] of a daily figure, but for [StatsExcludedWidgets].
+ * Every metric the app shows, by section and in the order it starts with. Each [DailyMetric] is in one
+ * section, and each dashboard tile too, as an entry or the [detailWidget] of a daily figure, but for
+ * [StatsExcludedWidgets].
  */
-val StatsGroups: List<StatsGroup> = listOf(
-    StatsGroup(
-        R.string.stats_group_sleep_recovery,
-        daily(
-            DailyMetric.SLEEP_SCORE,
-            DailyMetric.SLEEP_TIME,
-            DailyMetric.SLEEP_VS_NEED,
-            DailyMetric.SLEEP_CONSISTENCY,
-            DailyMetric.SLEEP_EFFICIENCY,
-            DailyMetric.RESTORATIVE_SLEEP,
-            DailyMetric.SLEEP_STRESS,
-            DailyMetric.RECOVERY,
-            DailyMetric.HRV,
-            DailyMetric.RESTING_HEART_RATE,
-        ) + StatEntry.Stress,
-        links = listOf(DashboardWidgetId.BODY_ENERGY),
+val StatsCatalog: Map<StatsSection, List<StatEntry>> = mapOf(
+    StatsSection.SLEEP to daily(
+        DailyMetric.SLEEP_SCORE,
+        DailyMetric.SLEEP_TIME,
+        DailyMetric.RESTORATIVE_SLEEP,
+        DailyMetric.SLEEP_CONSISTENCY,
+        DailyMetric.SLEEP_VS_NEED,
+        DailyMetric.SLEEP_EFFICIENCY,
+        DailyMetric.SLEEP_STRESS,
     ),
-    StatsGroup(
-        R.string.stats_group_activity,
-        daily(
-            DailyMetric.STRAIN,
-            DailyMetric.STEPS,
-            DailyMetric.CALORIES,
-            DailyMetric.MODERATE_ZONES,
-            DailyMetric.HIGH_ZONES,
-            DailyMetric.STRENGTH_TIME,
-        ) + tiles(
-            DashboardWidgetId.WORKOUT,
-            DashboardWidgetId.WEEKLY_CARDIO_LOAD,
-            DashboardWidgetId.DISTANCE,
-            DashboardWidgetId.ACTIVE_CALORIES,
-            DashboardWidgetId.FLOORS,
-            DashboardWidgetId.ELEVATION,
-            DashboardWidgetId.WHEELCHAIR_PUSHES,
-        ),
+    StatsSection.HEART to daily(
+        DailyMetric.RECOVERY,
+        DailyMetric.HRV,
+        DailyMetric.RESTING_HEART_RATE,
+    ) + StatEntry.Stress + daily(
+        DailyMetric.OXYGEN_SATURATION,
+        DailyMetric.RESPIRATORY_RATE,
+        DailyMetric.SKIN_TEMPERATURE,
+    ) + tiles(
+        DashboardWidgetId.VO2_MAX,
+        DashboardWidgetId.AVG_HEART_RATE,
+        DashboardWidgetId.BODY_TEMPERATURE,
+        DashboardWidgetId.BLOOD_PRESSURE,
+        DashboardWidgetId.BLOOD_GLUCOSE,
+        DashboardWidgetId.MINDFULNESS,
+    ) + links(DashboardWidgetId.BODY_ENERGY),
+    StatsSection.ACTIVITY to daily(
+        DailyMetric.STRAIN,
+        DailyMetric.STEPS,
+        DailyMetric.CALORIES,
+    ) + tiles(
+        DashboardWidgetId.WORKOUT,
+        DashboardWidgetId.WEEKLY_CARDIO_LOAD,
+        DashboardWidgetId.DISTANCE,
+        DashboardWidgetId.ACTIVE_CALORIES,
+    ) + daily(
+        DailyMetric.MODERATE_ZONES,
+        DailyMetric.HIGH_ZONES,
+        DailyMetric.STRENGTH_TIME,
+    ) + tiles(
+        DashboardWidgetId.FLOORS,
+        DashboardWidgetId.ELEVATION,
+        DashboardWidgetId.WHEELCHAIR_PUSHES,
     ),
-    StatsGroup(
-        R.string.stats_group_heart_vitals,
-        daily(
-            DailyMetric.RESPIRATORY_RATE,
-            DailyMetric.OXYGEN_SATURATION,
-            DailyMetric.SKIN_TEMPERATURE,
-        ) + tiles(
-            DashboardWidgetId.AVG_HEART_RATE,
-            DashboardWidgetId.VO2_MAX,
-            DashboardWidgetId.BODY_TEMPERATURE,
-            DashboardWidgetId.BLOOD_PRESSURE,
-            DashboardWidgetId.BLOOD_GLUCOSE,
-        ),
-    ),
-    StatsGroup(
-        R.string.stats_group_body,
-        tiles(
-            DashboardWidgetId.WEIGHT,
-            DashboardWidgetId.BODY_FAT,
-            DashboardWidgetId.LEAN_MASS,
-            DashboardWidgetId.BMI,
-            DashboardWidgetId.FFMI,
-            DashboardWidgetId.BMR,
-            DashboardWidgetId.BONE_MASS,
-            DashboardWidgetId.BODY_WATER_MASS,
-            DashboardWidgetId.HEIGHT,
-        ),
-    ),
-    StatsGroup(
-        R.string.stats_group_nutrition,
-        tiles(
-            DashboardWidgetId.CALORIES_IN,
-            DashboardWidgetId.PROTEIN,
-            DashboardWidgetId.CARBS,
-            DashboardWidgetId.FAT,
-            DashboardWidgetId.HYDRATION,
-            DashboardWidgetId.CAFFEINE,
-        ),
-    ),
-    StatsGroup(
-        R.string.stats_group_mind_health,
-        tiles(DashboardWidgetId.MINDFULNESS),
-        links = listOf(DashboardWidgetId.CYCLE, DashboardWidgetId.MEDICATIONS, DashboardWidgetId.MEDICAL_RECORDS),
-    ),
+    StatsSection.BODY to tiles(
+        DashboardWidgetId.WEIGHT,
+        DashboardWidgetId.BODY_FAT,
+        DashboardWidgetId.CALORIES_IN,
+        DashboardWidgetId.PROTEIN,
+        DashboardWidgetId.HYDRATION,
+        DashboardWidgetId.CARBS,
+        DashboardWidgetId.FAT,
+        DashboardWidgetId.CAFFEINE,
+        DashboardWidgetId.BMI,
+        DashboardWidgetId.LEAN_MASS,
+        DashboardWidgetId.FFMI,
+        DashboardWidgetId.BMR,
+        DashboardWidgetId.BONE_MASS,
+        DashboardWidgetId.BODY_WATER_MASS,
+        DashboardWidgetId.HEIGHT,
+    ) + links(DashboardWidgetId.CYCLE, DashboardWidgetId.MEDICATIONS, DashboardWidgetId.MEDICAL_RECORDS),
 )
 
-/** The tiles left out of [StatsGroups] on purpose: device state, and a second way into the cardio load. */
+/** The tiles left out of [StatsCatalog] on purpose: device state, and a second way into the cardio load. */
 val StatsExcludedWidgets: Set<DashboardWidgetId> = setOf(DashboardWidgetId.OPENWATCH, DashboardWidgetId.CARDIO_LOAD)
 
 /** The tile whose full screen, with every record, a daily figure opens. Null opens the figure's trend. */
@@ -129,9 +125,3 @@ internal val DailyMetric.detailWidget: DashboardWidgetId?
         DailyMetric.CALORIES -> DashboardWidgetId.CALORIES_OUT
         else -> null
     }
-
-/** The user's own pick, then every group without what the pick already shows. */
-internal fun statsSections(highlights: Set<DailyMetric>): Pair<List<StatEntry>, List<StatsGroup>> {
-    val picked = DailyMetric.entries.filter { it in highlights }.map(StatEntry::Daily)
-    return picked to StatsGroups.map { it.copy(entries = it.entries - picked.toSet()) }
-}

@@ -111,6 +111,9 @@ sealed class Screen(
     /** The statistics tab: every metric with how it stands, and the way to every screen about the body. Keeps the route it had as the health tab. */
     data object Stats : Screen("health", R.string.stats_title)
 
+    /** Which statistics the tab shows, and in what order. */
+    data object StatsCustomize : Screen("health/customize", R.string.stats_customize_title)
+
     /** The last tab: what the others do not hold. */
     data object More : Screen("more", R.string.more_title)
 
@@ -380,6 +383,7 @@ sealed class Screen(
                 MonitorStress,
                 MetricTrend,
                 Stats,
+                StatsCustomize,
                 AreaSleep,
                 AreaHeart,
                 AreaActivity,

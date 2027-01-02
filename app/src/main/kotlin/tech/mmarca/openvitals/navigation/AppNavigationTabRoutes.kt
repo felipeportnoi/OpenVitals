@@ -14,8 +14,10 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.features.food.FoodDayScreen
 import tech.mmarca.openvitals.features.more.MoreNavigation
 import tech.mmarca.openvitals.features.more.MoreScreen
+import tech.mmarca.openvitals.features.stats.StatsCustomizeScreen
 import tech.mmarca.openvitals.features.stats.StatsNavigation
 import tech.mmarca.openvitals.features.stats.StatsScreen
+import tech.mmarca.openvitals.features.stats.StatsSection
 import tech.mmarca.openvitals.features.today.TodayScreen
 import tech.mmarca.openvitals.ui.components.OpenVitalsNavigationDestination
 
@@ -39,11 +41,18 @@ internal fun NavGraphBuilder.tabRoutes(navController: NavController, unitFormatt
         onOpenRecovery = today.onOpenRecovery,
         onOpenStrain = today.onOpenStrain,
         onOpenStress = today.onOpenStress,
-        onOpenAreaSleep = { open(Screen.AreaSleep) },
-        onOpenAreaHeart = { open(Screen.AreaHeart) },
-        onOpenAreaActivity = { open(Screen.AreaActivity) },
-        onOpenAreaBody = { open(Screen.AreaBody) },
+        onOpenArea = { section ->
+            open(
+                when (section) {
+                    StatsSection.SLEEP -> Screen.AreaSleep
+                    StatsSection.HEART -> Screen.AreaHeart
+                    StatsSection.ACTIVITY -> Screen.AreaActivity
+                    StatsSection.BODY -> Screen.AreaBody
+                },
+            )
+        },
         onOpenSummary = { open(Screen.Dashboard) },
+        onCustomize = { open(Screen.StatsCustomize) },
     )
     val more = MoreNavigation(
         onAddRecord = { open(Screen.ManualEntry) },
@@ -56,5 +65,6 @@ internal fun NavGraphBuilder.tabRoutes(navController: NavController, unitFormatt
     composable(Screen.Today.route) { TodayScreen(hiltViewModel(), unitFormatter, today) }
     composable(Screen.Food.route) { FoodDayScreen(hiltViewModel(), unitFormatter) { open(Screen.FoodEntry) } }
     composable(Screen.Stats.route) { StatsScreen(hiltViewModel(), hiltViewModel(), unitFormatter, stats) }
+    composable(Screen.StatsCustomize.route) { StatsCustomizeScreen(hiltViewModel()) }
     composable(Screen.More.route) { MoreScreen(hiltViewModel(), more) }
 }
