@@ -16,6 +16,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.protocol.ChannelSession
 import org.openstrap.protocol.ProtocolException
@@ -42,11 +45,13 @@ import org.openstrap.protocol.history.HistoryDataType
 import org.openstrap.protocol.services.BatteryInfo
 import org.openstrap.protocol.services.ConnectCodec
 import org.openstrap.protocol.services.Endpoints
+import org.openstrap.protocol.services.StepTotals
 import org.openstrap.protocol.u16
 import org.openstrap.protocol.u8
 import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.domain.strap.StrapHistoryReader
 import tech.mmarca.openvitals.domain.strap.StrapLiveHeartRate
+import tech.mmarca.openvitals.domain.strap.StrapLiveSteps
 import tech.mmarca.openvitals.domain.strap.StrapMessages
 import tech.mmarca.openvitals.domain.strap.StrapReadings
 import tech.mmarca.openvitals.sensors.ble.hasBluetoothConnectPermission
@@ -81,8 +86,11 @@ interface StrapSource {
 
 /** The heart rate straight from the strap, for as long as it is collected. Fails with [StrapException] alone. */
 fun interface StrapLiveSource {
-    /** [onBattery] hears of the battery when the strap says so by itself; it is not asked. */
-    fun bpm(key: ByteArray, onBattery: (StrapBattery) -> Unit): Flow<Long?>
+    /**
+     * [onBattery] hears of the battery when the strap says so by itself; it is not asked. [onSteps] hears the
+     * day's steps, distance and calories at each change, for as long as the heart rate is collected.
+     */
+    fun bpm(key: ByteArray, onBattery: (StrapBattery) -> Unit, onSteps: (StepTotals) -> Unit): Flow<Long?>
 }
 
 /**
@@ -107,8 +115,8 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
         }
     }
 
-    override fun bpm(key: ByteArray, onBattery: (StrapBattery) -> Unit): Flow<Long?> = channelFlow {
-        StrapGatt(context, find(sharing = false)).closing { streamHeartRate(key, onBattery) { send(it?.toLong()) } }
+    override fun bpm(key: ByteArray, onBattery: (StrapBattery) -> Unit, onSteps: (StepTotals) -> Unit): Flow<Long?> = channelFlow {
+        StrapGatt(context, find(sharing = false)).closing { streamLive(key, onBattery, onSteps) { send(it?.toLong()) } }
     }.catch {
         // An answer nobody foresaw must not take the home screen down.
         throw it as? StrapException ?: StrapException(StrapFailure.LINK_LOST)
@@ -133,9 +141,14 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
         }
     }
 
-    private suspend fun StrapGatt.streamHeartRate(key: ByteArray, onBattery: (StrapBattery) -> Unit, onBpm: suspend (Int?) -> Unit) = coroutineScope {
+    private suspend fun StrapGatt.streamLive(
+        key: ByteArray,
+        onBattery: (StrapBattery) -> Unit,
+        onSteps: (StepTotals) -> Unit,
+        onBpm: suspend (Int?) -> Unit,
+    ) = coroutineScope {
         connect()
-        val link = GattStrapLink(this@streamHeartRate)
+        val link = GattStrapLink(this@streamLive)
         enableNotifications(MainService, ChannelControl)
         enableNotifications(MainService, ChannelData)
         val session = ChannelSession(link)
@@ -151,7 +164,14 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
             launch {
                 session.messagesFor(Endpoints.BATTERY).collect { push -> BatteryInfo.parseChannel(push)?.toStrapBattery()?.let(onBattery) }
             }
-            StrapLiveHeartRate(SessionMessages(session)).stream(onBpm)
+            val messages = SessionMessages(session)
+            val steps = if (session.services.has(Endpoints.REALTIME_ACTIVITY)) launch { StrapLiveSteps(messages).stream(onSteps) } else null
+            try {
+                StrapLiveHeartRate(messages).stream(onBpm)
+            } finally {
+                // Told to stop before the session ends under it.
+                withContext(NonCancellable) { steps?.cancelAndJoin() }
+            }
         } finally {
             session.stop()
             coroutineContext.cancelChildren()

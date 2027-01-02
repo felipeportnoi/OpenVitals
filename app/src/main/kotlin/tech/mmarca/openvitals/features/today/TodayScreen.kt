@@ -106,6 +106,7 @@ private val HeroLeft = 120.dp
 fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigation: TodayNavigation) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveHeartRate = viewModel.liveHeartRate.collectAsStateWithLifecycle()
+    val movement = viewModel.movement.collectAsStateWithLifecycle()
     val panelMetrics by viewModel.panelMetrics.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showPanelSheet by rememberSaveable { mutableStateOf(false) }
@@ -162,6 +163,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                     },
                     onCustomizePanel = { showPanelSheet = true },
                     liveBpm = { liveHeartRate.value },
+                    movement = if (state.hasStrap && state.selectedDate == LocalDate.now()) ({ movement.value }) else null,
                 )
                 else -> ErrorMessage(stringResource(R.string.message_no_dashboard_data))
             }
@@ -198,6 +200,7 @@ internal fun TodayContent(
     dataTime: @Composable () -> Unit,
     onCustomizePanel: () -> Unit,
     liveBpm: () -> Long? = { null },
+    movement: (() -> MovementNow?)? = null,
 ) {
     val listState = rememberLazyListState()
     val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
@@ -224,6 +227,11 @@ internal fun TodayContent(
             }
             item(key = "heartRate") {
                 HeartRateCard(display.heartRate, liveBpm, unitFormatter, timeFormatter, onClick = { navigation.onOpenHeartRate(date) }, modifier = gutter.fillMaxWidth())
+            }
+            if (movement != null) {
+                item(key = "movement") {
+                    MovementCard(movement, unitFormatter, onClick = { navigation.onOpenMetric(DailyMetric.STEPS, date) }, modifier = gutter.fillMaxWidth())
+                }
             }
             item(key = "monitor") {
                 HealthMonitorCard(display.comparison?.monitor, onClick = { navigation.onOpenHealthMonitor(date) }, modifier = gutter)

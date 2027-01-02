@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.today
 
+import androidx.lifecycle.viewModelScope
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -7,14 +8,19 @@ import io.mockk.every
 import io.mockk.mockk
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
+import org.openstrap.protocol.services.StepTotals
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.mirror.read.LatestRecords
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
@@ -52,6 +58,10 @@ class TodayViewModelTest {
         every { lowBattery(any()) } returns null
     }
 
+    private var hear: (StepTotals?) -> Unit = {}
+
+    private val viewModels = mutableListOf<TodayViewModel>()
+
     private fun viewModel() = TodayViewModel(
         historySource = history,
         journalRepository = FakeJournalRepository(),
@@ -63,8 +73,14 @@ class TodayViewModelTest {
         mirrorSync = mirrorSync,
         strapSync = strapSync,
         strapSettings = strapSettings,
-        liveHeartRateSource = { flowOf(72L) },
-    )
+        liveHeartRateSource = { onSteps ->
+            hear = onSteps
+            flowOf(72L)
+        },
+    ).also { viewModels += it }
+
+    /** A load a test does not wait for would end after the main dispatcher is gone, and fail the next test. */
+    @After fun endLoads() = runBlocking { viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
 
     /** The pass over the samples runs off the main thread, so the page is waited for. */
     private suspend fun TodayViewModel.settled() =
@@ -197,6 +213,28 @@ class TodayViewModelTest {
         vm.refreshStrapIfDue(opened = true)
         assertThat(vm.uiState.first { it.strapFailed }.isLoading).isFalse()
         coVerify(exactly = 1) { history.loadRings(any(), any(), any(), any()) }
+    }
+
+    @Test fun `the band's steps show live, stay when it goes and only on today's page`() = runTest {
+        every { strapSettings.enabled } returns true
+        coEvery { history.loadFigures(any(), any(), any()) } returns HistoryFigures(steps = mapOf(today to 50L))
+        val vm = viewModel()
+        backgroundScope.launch { vm.liveHeartRate.collect {} }
+        backgroundScope.launch { vm.movement.collect {} }
+        vm.settled()
+        assertThat(vm.movement.first { it?.steps != null }).isEqualTo(MovementNow(50, null, null, isLive = false))
+
+        vm.liveHeartRate.first { it == 72L }
+        // Far too many for the distance: counted on from the history.
+        hear(StepTotals(8969, 42, 5))
+        vm.movement.first { it?.distanceMeters == 42 }
+        hear(StepTotals(8979, 50, 6))
+        assertThat(vm.movement.first { it?.distanceMeters == 50 }).isEqualTo(MovementNow(60, 50, 6, isLive = true))
+        hear(null)
+        assertThat(vm.movement.first { it?.isLive == false }).isEqualTo(MovementNow(60, 50, 6, isLive = false))
+
+        vm.previousDay()
+        vm.movement.first { it == null }
     }
 
     @Test fun `a band read a moment ago is left alone`() = runTest {

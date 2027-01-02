@@ -4682,6 +4682,8 @@
     <string name="today_heart_rate_caption">Updated %1$s · %2$s to %3$s in the day</string>
     <string name="today_heart_rate_live">Live now</string>
     <string name="today_heart_rate_live_caption">Live now · %1$s to %2$s in the day</string>
+    <string name="today_movement_calories">%1$s from moving</string>
+    <string name="today_movement_waiting">From what was already read</string>
     <string name="today_heart_rate_line">Heart rate through the day</string>
     <string name="today_my_day">My day</string>
     <string name="today_cd_add">Add a record</string>
@@ -5061,8 +5063,8 @@
     <string name="strap_zepp_one_link">The band talks to one app at a time. Force stop Zepp before a read, in the phone\'s settings.</string>
     <string name="strap_zepp_keep">Do not unpair the band in Zepp: that erases the key.</string>
     <string name="strap_zepp_twice">Nothing counts twice: where Zepp already wrote the same data, Zepp\'s stays.</string>
-    <string name="strap_live">With the home screen open, the app asks the band for your live heart rate, and ends it when you leave. Zepp has to be stopped, but its heart rate broadcast is not needed. The band uses more battery while it lasts.</string>
-    <string name="strap_missing">Calories are not read directly yet. Skin temperature needs three earlier nights, which say what is usual for you. If stress or temperature stay empty, check in Zepp that the band measures them.</string>
+    <string name="strap_live">With the home screen open, the app asks the band for your live heart rate, steps, distance and calories, and ends it when you leave. Zepp has to be stopped, but its heart rate broadcast is not needed. The band uses more battery while it lasts.</string>
+    <string name="strap_missing">Distance and calories show live only and are not stored. Skin temperature needs three earlier nights, which say what is usual for you. If stress or temperature stay empty, check in Zepp that the band measures them.</string>
     <string name="today_data_strap">Band data from %1$s · update</string>
     <string name="today_strap_battery_low">Band battery at %1$d%%: charge it before you sleep</string>
     <string name="today_strap_failed">Could not read the band: see Settings, Helio Strap · try again</string>

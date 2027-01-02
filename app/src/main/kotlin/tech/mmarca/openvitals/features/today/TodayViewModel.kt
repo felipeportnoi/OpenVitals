@@ -8,6 +8,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,13 +18,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.openstrap.protocol.services.StepTotals
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
@@ -44,6 +48,8 @@ import tech.mmarca.openvitals.domain.daily.NightScreenWindow
 import tech.mmarca.openvitals.domain.daily.ScreenStateLookback
 import tech.mmarca.openvitals.domain.daily.StandingDays
 import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
+import tech.mmarca.openvitals.domain.strap.KnownSteps
+import tech.mmarca.openvitals.domain.strap.LiveStepCount
 import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.features.journal.ScreenUseSource
 import tech.mmarca.openvitals.sensors.ble.LiveHeartRateSource
@@ -62,6 +68,10 @@ data class TodayUiState(
     val isReadingStrap: Boolean = false,
     /** The last direct read of the band brought nothing; its settings screen says why. */
     val strapFailed: Boolean = false,
+    /** The band is read directly. */
+    val hasStrap: Boolean = false,
+    /** The steps of the day in the history; null without any. */
+    val stepsHistory: KnownSteps? = null,
     /** The band's battery when it is low, from its last direct read. */
     val strapLowBattery: StrapBattery? = null,
 )
@@ -96,8 +106,16 @@ class TodayViewModel @Inject constructor(
     /** The heart rate right now, on today's page and only while the screen is on: the sensor is connected for it. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val liveHeartRate: StateFlow<Long?> = _uiState.map { it.selectedDate == LocalDate.now() && !it.isReadingStrap }.distinctUntilChanged()
-        .flatMapLatest { isToday -> if (isToday) liveHeartRateSource.bpm() else flowOf(null) }
+        .flatMapLatest { isToday -> if (isToday) liveHeartRateSource.bpm(::hearSteps) else flowOf(null) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    private val strapTotals = MutableStateFlow<StrapTotals?>(null)
+    private val stepCount = LiveStepCount()
+
+    /** Today's steps, distance and calories as the band counts them, heard over the live heart rate's connection. */
+    val movement: StateFlow<MovementNow?> = combine(_uiState, strapTotals) { state, strap ->
+        stepCount.movement(state, strap, Instant.now(), ZoneId.systemDefault())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     private val loadCoordinator = LoadCoordinator()
     private var userPinnedPastDay = false
     private var resumedOnce = false
@@ -116,6 +134,11 @@ class TodayViewModel @Inject constructor(
                 if (loadRunning) changedWhileLoading = true else load(_uiState.value.selectedDate, quietly = true)
             }
         }
+    }
+
+    /** The last count stays on the page when the connection ends. */
+    private fun hearSteps(totals: StepTotals?) {
+        strapTotals.update { last -> if (totals != null) StrapTotals(totals, LocalDate.now(), isLive = true) else last?.copy(isLive = false) }
     }
 
     /** What the user asked for: Health Connect's news first, then the day again. */
@@ -196,11 +219,13 @@ class TodayViewModel @Inject constructor(
                 isLoading = !quietly || _uiState.value.selectedDate != date || _uiState.value.display == null,
                 error = null,
                 display = _uiState.value.display.takeIf { _uiState.value.selectedDate == date },
+                stepsHistory = _uiState.value.stepsHistory.takeIf { _uiState.value.selectedDate == date },
             )
             loadRunning = true
             changedWhileLoading = false
             _uiState.value = _uiState.value.copy(
                 latestRecord = optional(null) { latestRecord() },
+                hasStrap = strapSettings.enabled,
                 strapLowBattery = strapSettings.lowBattery(Instant.now()),
             )
             runCatching {
@@ -235,7 +260,19 @@ class TodayViewModel @Inject constructor(
     /** Each pass over the heart rate walks every sample of its days, so it stays off the main thread. */
     private suspend fun show(inputs: TodayInputs) {
         val display = withContext(Dispatchers.Default) { buildTodayDisplay(inputs) }
-        _uiState.value = _uiState.value.copy(display = display, isLoading = false)
+        _uiState.value = _uiState.value.copy(
+            display = display,
+            isLoading = false,
+            stepsHistory = if (inputs.figures == null) _uiState.value.stepsHistory else knownSteps(inputs.date, inputs.figures),
+        )
+    }
+
+    /** The day's steps and how far they go: no further than the newest record, nor than when they were read. */
+    private fun knownSteps(date: LocalDate, figures: HistoryFigures): KnownSteps? {
+        val count = figures.steps[date] ?: return null
+        val dayStart = date.atStartOfDay(ZoneId.systemDefault()).toInstant()
+        val until = listOfNotNull(_uiState.value.latestRecord?.time, cachedFigures?.readAt).minOrNull() ?: dayStart
+        return KnownSteps(count, until.coerceAtLeast(dayStart))
     }
 
     private suspend fun loadDay(date: LocalDate): TodayInputs = coroutineScope {

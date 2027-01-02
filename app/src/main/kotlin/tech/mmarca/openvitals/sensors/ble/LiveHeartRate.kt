@@ -15,9 +15,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
+import org.openstrap.protocol.services.StepTotals
 import tech.mmarca.openvitals.data.repository.BleDeviceRepository
 import tech.mmarca.openvitals.data.strap.StrapSettings
 import tech.mmarca.openvitals.data.strap.StrapSync
@@ -29,7 +31,8 @@ import tech.mmarca.openvitals.sensors.strap.StrapLiveSource
 
 /** The heart rate as the strap or the saved sensor sends it, for as long as it is collected; null while there is none. */
 fun interface LiveHeartRateSource {
-    fun bpm(): Flow<Long?>
+    /** [onSteps] hears the strap's count of the day too, when it is read directly, and null when that ends. */
+    fun bpm(onSteps: (StepTotals?) -> Unit): Flow<Long?>
 }
 
 /**
@@ -49,17 +52,22 @@ class LiveHeartRate @Inject constructor(
     private val sensors by lazy { BleSensorCoordinator(context, devices) }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun bpm(): Flow<Long?> {
+    override fun bpm(onSteps: (StepTotals?) -> Unit): Flow<Long?> {
         val workout = workoutSensors.metrics.map { it.heartRateBpm }
-        val own = pausedWhile(strapSync.state.map { it is StrapSyncState.Running }, strapOrSensor())
+        val own = pausedWhile(strapSync.state.map { it is StrapSyncState.Running }, strapOrSensor(onSteps))
         return workout.map { it != null }.distinctUntilChanged()
             .flatMapLatest { recorded -> if (recorded) workout else own }
             .distinctUntilChanged()
     }
 
-    private fun strapOrSensor(): Flow<Long?> = flow {
+    private fun strapOrSensor(onSteps: (StepTotals?) -> Unit): Flow<Long?> = flow {
         val key = withContext(Dispatchers.IO) { if (strapSettings.enabled) strapSettings.key() else null }
-        emitAll(if (key == null) sensor() else strapFirst(strap.bpm(key) { strapSettings.battery = it }, sensor()))
+        if (key == null) {
+            emitAll(sensor())
+        } else {
+            val live = strap.bpm(key, onBattery = { strapSettings.battery = it }, onSteps = onSteps).onCompletion { onSteps(null) }
+            emitAll(strapFirst(live, sensor()))
+        }
     }
 
     private fun sensor(): Flow<Long?> = flow {
