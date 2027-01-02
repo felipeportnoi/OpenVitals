@@ -24,27 +24,25 @@ import tech.mmarca.openvitals.ui.theme.numberStyle
 /** What the band last said of a day; [isLive] while it goes on saying it. */
 internal data class StrapTotals(val totals: StepTotals, val date: LocalDate, val isLive: Boolean)
 
-/** How much the user has moved today. What is null is not known. */
+/** Today's steps; null while they are not known. */
 @Immutable
-data class MovementNow(val steps: Long?, val distanceMeters: Int?, val calories: Int?, val isLive: Boolean)
+data class MovementNow(val steps: Long?, val isLive: Boolean)
 
-/** Today's movement for a page that shows today with the band read directly; null on any other. */
+/** Today's steps for a page that shows today with the band read directly; null on any other. */
 internal fun LiveStepCount.movement(state: TodayUiState, strap: StrapTotals?, now: Instant, zone: ZoneId): MovementNow? {
     val today = now.atZone(zone).toLocalDate()
     if (!state.hasStrap || state.selectedDate != today) return null
     val history = state.stepsHistory
     val dayStart = today.atStartOfDay(zone).toInstant()
-    if (strap == null || strap.date != today) return MovementNow(resting(history, dayStart), null, null, isLive = false)
+    if (strap == null || strap.date != today) return MovementNow(resting(history, dayStart), isLive = false)
     return MovementNow(
         // An old total says nothing about a history read since.
         steps = if (strap.isLive) live(strap.totals, history, dayStart, now) else resting(history, dayStart),
-        distanceMeters = strap.totals.distanceMeters,
-        calories = strap.totals.calories,
         isLive = strap.isLive,
     )
 }
 
-/** Today's steps with the distance and calories beside them. [movement] is read here alone: it changes at each step. */
+/** Today's steps. [movement] is read here alone: it changes at each step. */
 @Composable
 internal fun MovementCard(movement: () -> MovementNow?, unitFormatter: UnitFormatter, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val now = movement() ?: return
@@ -55,13 +53,8 @@ internal fun MovementCard(movement: () -> MovementNow?, unitFormatter: UnitForma
                 text = figureText(now.steps?.let { DailyMetric.STEPS.format(it.toDouble(), unitFormatter) } ?: stringResource(R.string.today_value_missing)),
                 style = numberStyle(CardFigureSize),
             )
-            val caption = listOfNotNull(
-                if (now.isLive) stringResource(R.string.today_heart_rate_live) else null,
-                now.distanceMeters?.let { unitFormatter.distance(it.toDouble()).text },
-                now.calories?.let { stringResource(R.string.today_movement_calories, unitFormatter.energy(it.toDouble()).text) },
-            ).joinToString(" · ")
             Text(
-                text = caption.ifEmpty { stringResource(R.string.today_movement_waiting) },
+                text = stringResource(if (now.isLive) R.string.today_heart_rate_live else R.string.today_movement_waiting),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -4663,7 +4663,6 @@
     <string name="today_heart_rate_caption">Atualizado às %1$s · de %2$s a %3$s no dia</string>
     <string name="today_heart_rate_live">Ao vivo</string>
     <string name="today_heart_rate_live_caption">Ao vivo · de %1$s a %2$s no dia</string>
-    <string name="today_movement_calories">%1$s em movimento</string>
     <string name="today_movement_waiting">Do que já foi lido</string>
     <string name="today_heart_rate_line">Frequência cardíaca ao longo do dia</string>
     <string name="today_my_day">Meu dia</string>
@@ -5045,8 +5044,8 @@
     <string name="strap_zepp_one_link">A pulseira fala com um app por vez. Antes de ler, force a parada do Zepp nas configurações do celular.</string>
     <string name="strap_zepp_keep">Não desemparelhe a pulseira no Zepp: isso apaga a chave.</string>
     <string name="strap_zepp_twice">Nada conta em dobro: onde o Zepp já gravou o mesmo dado, fica o do Zepp.</string>
-    <string name="strap_live">Com o Início aberto, o app pede à pulseira os batimentos, os passos, a distância e as calorias ao vivo, e encerra quando você sai. O Zepp precisa estar parado, mas a transmissão de batimentos dele não é necessária. A pulseira gasta mais bateria enquanto isso dura.</string>
-    <string name="strap_missing">Distância e calorias aparecem só ao vivo e não são guardadas. A temperatura da pele precisa de três noites anteriores, que mostram o que é normal para você. Se o estresse ou a temperatura ficarem vazios, veja no Zepp se a pulseira está medindo.</string>
+    <string name="strap_live">Com o Início aberto, o app pede à pulseira os batimentos e os passos ao vivo, e encerra quando você sai. O Zepp precisa estar parado, mas a transmissão de batimentos dele não é necessária. A pulseira gasta mais bateria enquanto isso dura.</string>
+    <string name="strap_missing">Calorias ainda não são lidas direto. A temperatura da pele precisa de três noites anteriores, que mostram o que é normal para você. Se o estresse ou a temperatura ficarem vazios, veja no Zepp se a pulseira está medindo.</string>
     <string name="today_data_strap">Dados da pulseira de %1$s · atualizar</string>
     <string name="today_strap_battery_low">Pulseira com %1$d%% de bateria: carregue antes de dormir</string>
     <string name="today_strap_failed">Não deu para ler a pulseira: veja em Configurações, Helio Strap · tentar de novo</string>

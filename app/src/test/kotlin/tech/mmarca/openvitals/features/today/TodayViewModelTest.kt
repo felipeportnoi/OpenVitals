@@ -222,16 +222,16 @@ class TodayViewModelTest {
         backgroundScope.launch { vm.liveHeartRate.collect {} }
         backgroundScope.launch { vm.movement.collect {} }
         vm.settled()
-        assertThat(vm.movement.first { it?.steps != null }).isEqualTo(MovementNow(50, null, null, isLive = false))
+        assertThat(vm.movement.first { it?.steps != null }).isEqualTo(MovementNow(50, isLive = false))
 
         vm.liveHeartRate.first { it == 72L }
         // Far too many for the distance: counted on from the history.
         hear(StepTotals(8969, 42, 5))
-        vm.movement.first { it?.distanceMeters == 42 }
+        vm.movement.first { it?.isLive == true }
         hear(StepTotals(8979, 50, 6))
-        assertThat(vm.movement.first { it?.distanceMeters == 50 }).isEqualTo(MovementNow(60, 50, 6, isLive = true))
+        assertThat(vm.movement.first { it?.steps == 60L }).isEqualTo(MovementNow(60, isLive = true))
         hear(null)
-        assertThat(vm.movement.first { it?.isLive == false }).isEqualTo(MovementNow(60, 50, 6, isLive = false))
+        assertThat(vm.movement.first { it?.isLive == false }).isEqualTo(MovementNow(60, isLive = false))
 
         vm.previousDay()
         vm.movement.first { it == null }

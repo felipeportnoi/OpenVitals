@@ -112,7 +112,7 @@ class TodayViewModel @Inject constructor(
     private val strapTotals = MutableStateFlow<StrapTotals?>(null)
     private val stepCount = LiveStepCount()
 
-    /** Today's steps, distance and calories as the band counts them, heard over the live heart rate's connection. */
+    /** Today's steps as the band counts them, heard over the live heart rate's connection. */
     val movement: StateFlow<MovementNow?> = combine(_uiState, strapTotals) { state, strap ->
         stepCount.movement(state, strap, Instant.now(), ZoneId.systemDefault())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
