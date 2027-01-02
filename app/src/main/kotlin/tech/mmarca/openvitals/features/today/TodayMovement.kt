@@ -33,9 +33,11 @@ internal fun LiveStepCount.movement(state: TodayUiState, strap: StrapTotals?, no
     val today = now.atZone(zone).toLocalDate()
     if (!state.hasStrap || state.selectedDate != today) return null
     val history = state.stepsHistory
-    if (strap == null || strap.date != today) return MovementNow(history?.count, null, null, isLive = false)
+    val dayStart = today.atStartOfDay(zone).toInstant()
+    if (strap == null || strap.date != today) return MovementNow(resting(history, dayStart), null, null, isLive = false)
     return MovementNow(
-        steps = of(strap.totals, history, today.atStartOfDay(zone).toInstant(), now),
+        // An old total says nothing about a history read since.
+        steps = if (strap.isLive) live(strap.totals, history, dayStart, now) else resting(history, dayStart),
         distanceMeters = strap.totals.distanceMeters,
         calories = strap.totals.calories,
         isLive = strap.isLive,
