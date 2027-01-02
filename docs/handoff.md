@@ -155,7 +155,7 @@ Backlog sugerido. Cada parte vira um push, ou seja, um APK `fork-N`:
    - as zonas são 2–3 e 4–5, porque a zona 1 começa perto do repouso;
    - "Ver todos os dados" leva à tela antiga da métrica, com os registros e as fontes;
    - a respiração guiada é a tela de meditação que o app já tinha.
-3. **Feito: aba Comida por horário** (`features/food/`), com o "Colar do Claude" como única entrada, e as abas do protótipo: Início, Comida, Saúde e Mais. Escolhas que diferem do protótipo:
+3. **Feito: aba Comida por horário** (`features/food/`), com um formulário de título e macros como entrada (o "Colar do Claude" saiu), e as abas do protótipo: Início, Comida, Saúde e Mais. Escolhas que diferem do protótipo:
    - o que foi registrado em até 15 minutos conta como a mesma refeição;
    - as metas são as que o app já tinha; os macros são porcentagens das calorias que somam 100 (começam em 60/20/20), como no Zepp, com a chave "Incluir calorias do exercício" desligada de início;
    - a aba Saúde também leva às telas de Sono, Recuperação, Esforço e estresse e às antigas abas de área (que ainda têm a comparação de 5 níveis);

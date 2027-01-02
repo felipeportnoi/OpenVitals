@@ -33,11 +33,8 @@ import tech.mmarca.openvitals.domain.daily.Macros
 import tech.mmarca.openvitals.domain.daily.buildDailyHistory
 import tech.mmarca.openvitals.domain.daily.dayFood
 import tech.mmarca.openvitals.domain.daily.exerciseEnergy
-import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.NutritionEntry
 import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
-import tech.mmarca.openvitals.features.manualentry.food.newPasteId
-import tech.mmarca.openvitals.features.manualentry.food.pastedItemRequests
 import tech.mmarca.openvitals.features.today.DailyHistorySource
 import tech.mmarca.openvitals.features.today.optional
 import tech.mmarca.openvitals.features.today.toInputs
@@ -65,8 +62,8 @@ data class FoodDayUiState(
 
 /**
  * A day's food: every nutrition record of the day by the time it was eaten,
- * against the goals. A meal is typed in as a title and its macros, or pasted
- * from a chat reply; a goal is the same one the nutrition screens and widgets measure against.
+ * against the goals. A meal is typed in as a title and its macros;
+ * a goal is the same one the nutrition screens and widgets measure against.
  */
 @HiltViewModel
 class FoodDayViewModel @Inject constructor(
@@ -140,19 +137,6 @@ class FoodDayViewModel @Inject constructor(
         }
     }
 
-    /** One record per pasted food, all at [time]; the day shown follows it. */
-    fun logItems(items: List<PastedMealItem>, time: Instant, pasteId: String = newPasteId()) {
-        val at = time.coerceAtMost(Instant.now())
-        val requests = pastedItemRequests(items, at, pasteId)
-        if (requests.isEmpty()) {
-            _uiState.value = _uiState.value.copy(writeError = ScreenError.Text(R.string.food_paste_invalid))
-            return
-        }
-        write(thenShow = at.atZone(ZoneId.systemDefault()).toLocalDate(), savesFood = true) {
-            requests.forEach { nutritionRepository.writeNutritionEntry(it) }
-        }
-    }
-
     fun onSaveCompletedHandled() {
         _uiState.value = _uiState.value.copy(saveCompleted = false)
     }
@@ -187,7 +171,7 @@ class FoodDayViewModel @Inject constructor(
                 saveCompleted = savesFood && failure == null,
                 writeError = failure?.toScreenError(),
             )
-            // Even after a failure: some of the foods may have been written.
+            // Even after a failure: the record may have been written.
             load(thenShow)
         }
     }

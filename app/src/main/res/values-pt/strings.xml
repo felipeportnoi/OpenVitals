@@ -3375,31 +3375,6 @@
     <string name="food_catalog_section_desserts">Doces e sobremesas</string>
     <string name="food_catalog_section_other">Outros alimentos</string>
     <string name="food_new_food_action">Novo alimento</string>
-    <string name="food_paste_action">Colar do Claude</string>
-    <string name="food_paste_title">Colar do Claude</string>
-    <string name="food_paste_help">Copie as instruções, envie ao Claude com o que você comeu e cole a resposta dele aqui. Cada linha vira um registro.</string>
-    <string name="food_paste_copy_prompt">Copiar instruções para o Claude</string>
-    <string name="food_paste_prompt_copied">Instruções copiadas</string>
-    <string name="food_paste_field">Resposta do Claude</string>
-    <string name="food_paste_total">Total: %1$s</string>
-    <string name="food_paste_macros">%1$s · P %2$s g · C %3$s g · G %4$s g</string>
-    <string name="food_paste_prompt">Vou te dizer o que comi. Estime a porção e os macros de cada alimento e responda SOMENTE com uma linha por alimento, exatamente neste formato, sem nenhum outro texto:\n%1$s\nUse gramas, kcal para energia, P para proteína, C para carboidratos e G para gordura. Não adicione linha de total.\n\nO que eu comi:</string>
-    <plurals name="food_paste_save">
-        <item quantity="one">Salvar %1$d item</item>
-        <item quantity="many">Salvar %1$d itens</item>
-        <item quantity="other">Salvar %1$d itens</item>
-    </plurals>
-    <plurals name="food_paste_skipped">
-        <item quantity="one">%1$d linha não pôde ser lida</item>
-        <item quantity="many">%1$d linhas não puderam ser lidas</item>
-        <item quantity="other">%1$d linhas não puderam ser lidas</item>
-    </plurals>
-    <string name="food_paste_missing_both">Faltam o nome do alimento e as calorias.</string>
-    <string name="food_paste_missing_name">Falta o nome do alimento.</string>
-    <string name="food_paste_missing_energy">Faltam as calorias.</string>
-    <string name="food_paste_missing_separator">Coloque uma barra | entre o nome e as calorias.</string>
-    <string name="food_paste_example">Escreva assim: %1$s</string>
-    <string name="food_paste_invalid">Não dá para salvar estes valores: cada alimento precisa de pelo menos um valor acima de zero, até 10.000. Corrija e salve de novo.</string>
     <string name="food_save_retry">Não foi possível salvar. O que você digitou continua aqui: toque em Salvar para tentar de novo.</string>
     <string name="food_save_needs_permission">Não foi salvo: o Be Healthy precisa de permissão para gravar nutrição no Health Connect. Permita e toque em Salvar de novo. O que você digitou continua aqui.</string>
     <string name="meal_form_new">Registrar refeição</string>
@@ -3412,7 +3387,7 @@
     <string name="meal_form_energy_auto">Calculadas pelos macros. Digite por cima para corrigir.</string>
     <string name="meal_form_energy_macros">Os macros somam %1$d kcal.</string>
     <string name="meal_form_invalid">Digite só um número, como 12,5.</string>
-    <string name="meal_form_other_ways">Outras formas de registrar</string>
+    <string name="meal_form_other_ways">Outra forma de registrar</string>
     <string name="food_new_food_title">Novo alimento</string>
     <string name="food_edit_food_title">Editar alimento</string>
     <string name="food_log_food_title">Registrar %1$s</string>

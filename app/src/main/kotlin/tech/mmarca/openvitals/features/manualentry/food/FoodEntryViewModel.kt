@@ -21,11 +21,9 @@ import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.repository.contract.FoodRepository
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
-import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.CustomFood
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
-import tech.mmarca.openvitals.domain.model.OpenVitalsFoodClientRecordPrefix
 import tech.mmarca.openvitals.features.manualentry.nutrition.isValidNutrientInputValue
 
 enum class FoodEntryError {
@@ -189,50 +187,6 @@ class FoodEntryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Writes one nutrition record per food read from a pasted chat reply, through the same
-     * repository write as [logFood]. Items whose nutrients Health Connect would refuse are left out.
-     */
-    fun logPastedItems(items: List<PastedMealItem>, entryTime: Instant? = null, pasteId: String = newPasteId()) {
-        val requests = pastedItemRequests(items, entryTime?.coerceAtMost(Instant.now()) ?: Instant.now(), pasteId)
-        if (requests.isEmpty()) {
-            failEntry(FoodEntryError.INVALID_FOOD)
-            return
-        }
-        if (!_uiState.value.canWrite) {
-            failEntry(FoodEntryError.MISSING_WRITE_PERMISSION)
-            return
-        }
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isSavingEntry = true,
-                saveCompleted = false,
-                entryError = null,
-                writeError = null,
-            )
-            runCatching {
-                withContext(NonCancellable) {
-                    requests.forEach { nutritionRepository.writeNutritionEntry(it) }
-                }
-            }.onSuccess {
-                val energyKcal = requests.sumOf { it.nutrientValues[NutritionNutrient.ENERGY] ?: 0.0 }
-                val current = _uiState.value
-                val time = requests.first().time
-                _uiState.value = current.copy(
-                    isSavingEntry = false,
-                    saveCompleted = true,
-                    todayEnergyKcal = if (time.isToday()) current.todayEnergyKcal + energyKcal else current.todayEnergyKcal,
-                )
-            }.onFailure { error ->
-                _uiState.value = _uiState.value.copy(
-                    isSavingEntry = false,
-                    entryError = FoodEntryError.WRITE_FAILED,
-                    writeError = error.toScreenError(),
-                )
-            }
-        }
-    }
-
     fun onSaveCompletedHandled() {
         _uiState.value = _uiState.value.copy(saveCompleted = false)
     }
@@ -278,43 +232,3 @@ class FoodEntryViewModel @Inject constructor(
 
 private fun Instant.isToday(): Boolean =
     atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
-
-/** Marks a pasted item as food, like a catalog portion. */
-internal const val PastedFoodId = "pasted"
-
-/** One per open paste window. */
-internal fun newPasteId(): String = UUID.randomUUID().toString()
-
-/**
- * The records of a paste. Each one's id comes from [pasteId] and the food itself, so saving again
- * after only some were written does not log those twice.
- */
-internal fun pastedItemRequests(
-    items: List<PastedMealItem>,
-    time: Instant,
-    pasteId: String = newPasteId(),
-): List<NutritionWriteRequest> {
-    val seen = mutableMapOf<PastedMealItem, Int>()
-    return items.mapNotNull { item ->
-        val values = buildMap {
-            put(NutritionNutrient.ENERGY, item.energyKcal)
-            put(NutritionNutrient.PROTEIN, item.proteinGrams)
-            put(NutritionNutrient.TOTAL_CARBOHYDRATE, item.carbsGrams)
-            put(NutritionNutrient.TOTAL_FAT, item.fatGrams)
-            item.fiberGrams?.let { put(NutritionNutrient.DIETARY_FIBER, it) }
-            item.sugarGrams?.let { put(NutritionNutrient.SUGAR, it) }
-        }.filterValues { it > 0.0 } // Health Connect takes no zero; a missing macro is simply not written.
-        if (item.name.isBlank() || values.isEmpty() || !values.values.all(::isValidNutrientInputValue)) {
-            return@mapNotNull null
-        }
-        // Two eggs typed on two lines are two records.
-        val copy = seen.merge(item, 1, Int::plus)
-        NutritionWriteRequest(
-            time = time,
-            nutrientValues = values,
-            name = item.name.trim(),
-            foodId = PastedFoodId,
-            clientRecordId = "$OpenVitalsFoodClientRecordPrefix${pasteId}_${PastedFoodId}_${item.hashCode()}_$copy",
-        )
-    }
-}

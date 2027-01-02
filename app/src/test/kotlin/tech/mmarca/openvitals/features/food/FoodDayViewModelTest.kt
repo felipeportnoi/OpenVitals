@@ -18,7 +18,6 @@ import tech.mmarca.openvitals.data.repository.contract.FoodGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
 import tech.mmarca.openvitals.domain.daily.FoodGoals
 import tech.mmarca.openvitals.domain.daily.MacroSplit
-import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.NutritionEntry
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
@@ -54,8 +53,6 @@ class FoodDayViewModelTest {
 
     private suspend fun FoodDayViewModel.settled() = uiState.first { !it.isLoading && !it.isSaving }
 
-    private val rice = PastedMealItem("Rice", energyKcal = 195.0, proteinGrams = 4.0, carbsGrams = 42.0, fatGrams = 0.5)
-
     @Test fun `the food shows without the grants for what was spent`() = runTest {
         val vm = viewModel()
         vm.refresh()
@@ -67,13 +64,13 @@ class FoodDayViewModelTest {
         assertThat(state.canWrite).isTrue()
     }
 
-    @Test fun `a food that could not be saved is said, and the day is read again for those that were`() = runTest {
-        coEvery { nutrition.writeNutritionEntry(any()) } returns "id" andThenThrows SecurityException("no grant")
+    @Test fun `a meal that could not be saved is said, and the day is read again in case it was`() = runTest {
+        coEvery { nutrition.writeNutritionEntry(any()) } throws SecurityException("no grant")
         val vm = viewModel()
         vm.refresh()
         vm.settled()
 
-        vm.logItems(listOf(rice, rice.copy(name = "Beans")), Instant.now())
+        vm.saveMeal(lunch)
         val state = vm.settled()
 
         assertThat(state.writeError).isEqualTo(ScreenError.PermissionDenied)
@@ -149,26 +146,10 @@ class FoodDayViewModelTest {
         coVerify(exactly = 0) { nutrition.writeNutritionEntry(any()) }
     }
 
-    @Test fun `a paste saved again after half of it failed repeats no record`() = runTest {
-        val written = mutableListOf<NutritionWriteRequest>()
-        coEvery { nutrition.writeNutritionEntry(capture(written)) } returns "1" andThenThrows
-            IllegalStateException("busy") andThen "1" andThen "2"
-        val vm = viewModel()
-        val foods = listOf(rice, rice)
-
-        vm.logItems(foods, Instant.now(), "paste")
-        vm.settled()
-        vm.logItems(foods, Instant.now(), "paste")
-        vm.settled()
-
-        assertThat(written).hasSize(4)
-        assertThat(written.map { it.clientRecordId }.toSet()).hasSize(2)
-    }
-
     @Test fun `food is never logged ahead of now`() = runTest {
         val before = Instant.now()
         val vm = viewModel()
-        vm.logItems(listOf(rice), before.plusSeconds(86_400))
+        vm.saveMeal(lunch.copy(time = before.plusSeconds(86_400)))
         vm.settled()
 
         coVerify { nutrition.writeNutritionEntry(match { it.time < before.plusSeconds(3_600) }) }

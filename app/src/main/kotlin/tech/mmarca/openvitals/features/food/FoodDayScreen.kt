@@ -46,7 +46,6 @@ import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.resolve
 import tech.mmarca.openvitals.domain.daily.DayFood
 import tech.mmarca.openvitals.domain.model.NutritionEntry
-import tech.mmarca.openvitals.features.manualentry.food.FoodPasteDialog
 import tech.mmarca.openvitals.features.manualentry.rememberManualEntryWritePermissionRequester
 import tech.mmarca.openvitals.features.today.SectionHeading
 import tech.mmarca.openvitals.healthconnect.HealthConnectFeature
@@ -162,11 +161,10 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter, onO
             )
         }
         form?.let { open ->
-            MealFormDialogs(
+            MealFormDialog(
                 form = open,
                 state = state,
                 viewModel = viewModel,
-                unitFormatter = unitFormatter,
                 onChange = { form = it },
                 onGrantWrite = { requestWrite.launch(state.writePermissions) },
                 onOpenSavedFoods = onOpenSavedFoods,
@@ -185,18 +183,16 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter, onO
     }
 }
 
-/** The meal form, and the paste window over it: backing out of a paste finds the form as it was. */
+/** The meal form, closed once its save succeeds. */
 @Composable
-private fun MealFormDialogs(
+private fun MealFormDialog(
     form: MealForm,
     state: FoodDayUiState,
     viewModel: FoodDayViewModel,
-    unitFormatter: UnitFormatter,
     onChange: (MealForm?) -> Unit,
     onGrantWrite: () -> Unit,
     onOpenSavedFoods: () -> Unit,
 ) {
-    var pasting by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.saveCompleted) {
         if (state.saveCompleted) {
             viewModel.onSaveCompletedHandled()
@@ -210,34 +206,16 @@ private fun MealFormDialogs(
     MealDialog(
         form = form,
         isSaving = state.isSaving,
-        saveError = state.writeError.takeUnless { pasting },
+        saveError = state.writeError,
         onChange = onChange,
         onGrantWrite = onGrantWrite,
         onDismiss = close,
         onSave = viewModel::saveMeal,
-        onPaste = {
-            viewModel.clearWriteError()
-            pasting = true
-        },
         onOpenSavedFoods = {
             close()
             onOpenSavedFoods()
         },
     )
-    if (pasting) {
-        FoodPasteDialog(
-            unitFormatter = unitFormatter,
-            enabled = !state.isSaving,
-            initialTime = form.time,
-            onDismiss = {
-                viewModel.clearWriteError()
-                pasting = false
-            },
-            onSave = viewModel::logItems,
-            saveError = state.writeError,
-            onGrantWrite = onGrantWrite,
-        )
-    }
 }
 
 /** What was typed survives the screen being rebuilt. */

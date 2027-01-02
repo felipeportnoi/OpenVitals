@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.LunchDining
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -43,7 +42,6 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.resolve
-import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.CustomFood
 import tech.mmarca.openvitals.domain.model.FoodCategory
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
@@ -52,7 +50,6 @@ import tech.mmarca.openvitals.features.manualentry.ManualEntryWritePermissionCal
 import tech.mmarca.openvitals.ui.components.AccentIconChip
 import tech.mmarca.openvitals.ui.components.OpenVitalsButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
-import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsSurface
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.NutritionColor
@@ -79,11 +76,9 @@ internal fun FoodTracker(
     onDeleteCustomFood: (CustomFood) -> Unit,
     onRequestWritePermission: () -> Unit,
     modifier: Modifier = Modifier,
-    onLogPastedItems: (List<PastedMealItem>, Instant, String) -> Unit = { _, _, _ -> },
 ) {
     val canInteract = !state.isSavingEntry && !state.isCheckingPermission
     var addingNewFood by remember { mutableStateOf(false) }
-    var pastingMeal by remember { mutableStateOf(false) }
     var editingFood by remember { mutableStateOf<CustomFood?>(null) }
     var loggingFood by remember { mutableStateOf<CustomFood?>(null) }
     // An open dialog keeps what was typed until the entry is saved, and says only its own failure.
@@ -91,7 +86,6 @@ internal fun FoodTracker(
     val saveError = state.dialogError().takeIf { saveTried }
     LaunchedEffect(state.saveCompleted) {
         if (state.saveCompleted) {
-            pastingMeal = false
             loggingFood = null
         }
     }
@@ -110,10 +104,6 @@ internal fun FoodTracker(
                 unitFormatter = unitFormatter,
                 canInteract = canInteract,
                 onNewFood = { addingNewFood = true },
-                onPasteMeal = {
-                    saveTried = false
-                    pastingMeal = true
-                },
                 onRequestWritePermission = onRequestWritePermission,
             )
         }
@@ -157,19 +147,6 @@ internal fun FoodTracker(
         }
     }
 
-    if (pastingMeal) {
-        FoodPasteDialog(
-            unitFormatter = unitFormatter,
-            enabled = !state.isSavingEntry,
-            onDismiss = { pastingMeal = false },
-            onSave = { items, entryTime, pasteId ->
-                saveTried = true
-                onLogPastedItems(items, entryTime, pasteId)
-            },
-            saveError = saveError,
-            onGrantWrite = onRequestWritePermission,
-        )
-    }
     if (addingNewFood) {
         FoodDialog(
             titleRes = R.string.food_new_food_title,
@@ -220,7 +197,7 @@ private fun FoodEntryUiState.dialogError(): ScreenError? = when (entryError) {
     FoodEntryError.MISSING_WRITE_PERMISSION -> ScreenError.PermissionDenied
     FoodEntryError.WRITE_FAILED -> writeError
     FoodEntryError.INVALID_AMOUNT -> ScreenError.Text(R.string.food_invalid_amount)
-    FoodEntryError.INVALID_FOOD -> ScreenError.Text(R.string.food_paste_invalid)
+    FoodEntryError.INVALID_FOOD -> ScreenError.Text(R.string.food_invalid)
 }
 
 /** Where the day stands, what is missing to log, and New food, above the list so a long one does not bury it. */
@@ -230,7 +207,6 @@ private fun FoodTrackerCard(
     unitFormatter: UnitFormatter,
     canInteract: Boolean,
     onNewFood: () -> Unit,
-    onPasteMeal: () -> Unit,
     onRequestWritePermission: () -> Unit,
 ) {
     OpenVitalsCard(
@@ -279,24 +255,6 @@ private fun FoodTrackerCard(
                 )
                 Text(
                     text = stringResource(R.string.food_new_food_action),
-                    modifier = Modifier.padding(start = FoodRowGap),
-                )
-            }
-
-            OpenVitalsOutlinedButton(
-                onClick = onPasteMeal,
-                enabled = canInteract && state.canWrite,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("food_paste_meal"),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.ContentPaste,
-                    contentDescription = null,
-                    modifier = Modifier.size(FoodActionIconSize),
-                )
-                Text(
-                    text = stringResource(R.string.food_paste_action),
                     modifier = Modifier.padding(start = FoodRowGap),
                 )
             }

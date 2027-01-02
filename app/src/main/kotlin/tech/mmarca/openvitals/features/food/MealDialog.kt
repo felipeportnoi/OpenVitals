@@ -52,7 +52,6 @@ internal fun MealDialog(
     onGrantWrite: () -> Unit,
     onDismiss: () -> Unit,
     onSave: (MealToSave) -> Unit,
-    onPaste: () -> Unit,
     onOpenSavedFoods: () -> Unit,
 ) {
     val draft = form.draft
@@ -92,9 +91,6 @@ internal fun MealDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OpenVitalsTextButton(onClick = onPaste, enabled = !isSaving, modifier = Modifier.testTag("meal_paste")) {
-                        Text(stringResource(R.string.food_paste_action))
-                    }
                     OpenVitalsTextButton(onClick = onOpenSavedFoods, enabled = !isSaving) {
                         Text(stringResource(R.string.food_catalog_saved_outside))
                     }

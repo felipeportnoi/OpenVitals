@@ -38,7 +38,6 @@ fun FoodEntryScreen(
             viewModel.logFood(food, amountGrams, entryTime)
         },
         onDeleteCustomFood = viewModel::deleteCustomFood,
-        onLogPastedItems = viewModel::logPastedItems,
         onRequestWritePermission = {
             requestWritePermissions.launch(state.writePermissions)
         },

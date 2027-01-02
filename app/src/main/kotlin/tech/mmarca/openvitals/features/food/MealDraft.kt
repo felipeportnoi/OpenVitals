@@ -13,7 +13,6 @@ import tech.mmarca.openvitals.domain.model.NutritionEntry
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.OpenVitalsFoodClientRecordPrefix
 import tech.mmarca.openvitals.domain.model.OpenVitalsManualNutritionClientRecordPrefix
-import tech.mmarca.openvitals.features.manualentry.food.PastedFoodId
 import tech.mmarca.openvitals.features.manualentry.nutrition.MaxNutrientInputValue
 
 /** A meal as it is being typed: the fields hold the user's own text. */
@@ -95,8 +94,11 @@ internal fun newMealFormId(): String = UUID.randomUUID().toString()
 /** One id for as long as a form is open, so saving again after a failure cannot log the meal twice. */
 internal fun mealClientRecordId(formId: String): String = "$MealClientRecordPrefix$formId"
 
+/** In the record id of a food an earlier version logged from a pasted text. Those records stay, and open like any meal. */
+private const val PastedFoodId = "pasted"
+
 /**
- * A meal typed or pasted here, which the meal form can open again. A catalog portion stays
+ * A meal typed here, which the meal form can open again. A catalog portion stays
  * delete-only, and a drink is changed on its own screen.
  */
 internal val NutritionEntry.isEditableMeal: Boolean

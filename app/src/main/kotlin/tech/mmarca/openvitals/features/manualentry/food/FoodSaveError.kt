@@ -35,7 +35,7 @@ internal fun FoodSaveError(error: ScreenError?, onGrant: () -> Unit) {
 }
 
 /** About the values themselves: trying again as they are would not help. */
-private val InvalidInputMessages = setOf(R.string.food_paste_invalid, R.string.food_invalid_amount)
+private val InvalidInputMessages = setOf(R.string.food_invalid, R.string.food_invalid_amount)
 
 @Composable
 internal fun FormErrorText(text: String) {
