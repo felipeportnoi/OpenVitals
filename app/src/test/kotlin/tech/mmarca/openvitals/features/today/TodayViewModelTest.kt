@@ -171,6 +171,34 @@ class TodayViewModelTest {
         coVerify(exactly = 1) { strapSync.readUnasked() }
     }
 
+    @Test fun `the live heart rate is back while the copy still takes what the band brought`() = runTest {
+        val copied = CompletableDeferred<Unit>()
+        every { strapSync.isDue(any()) } returns true
+        coEvery { strapSync.readUnasked() } returns StrapSyncState.Done(records = 3, partial = false)
+        val vm = viewModel()
+        vm.settled()
+        backgroundScope.launch { vm.liveHeartRate.collect {} }
+        coEvery { mirrorSync.refresh() } returns Unit coAndThen { copied.await() }
+
+        vm.refreshStrapIfDue(opened = true)
+        vm.liveHeartRate.first { it == 72L }
+        assertThat(vm.uiState.value.isReadingStrap).isFalse()
+        coVerify(exactly = 1) { history.loadRings(any(), any(), any(), any()) }
+
+        copied.complete(Unit)
+        coVerify(timeout = 5_000, exactly = 2) { history.loadRings(any(), any(), any(), any()) }
+    }
+
+    @Test fun `a band that did not answer leaves the page as it was`() = runTest {
+        every { strapSync.isDue(any()) } returns true
+        coEvery { strapSync.readUnasked() } returns StrapSyncState.Failed(StrapFailure.NOT_FOUND)
+        val vm = viewModel()
+        vm.settled()
+        vm.refreshStrapIfDue(opened = true)
+        assertThat(vm.uiState.first { it.strapFailed }.isLoading).isFalse()
+        coVerify(exactly = 1) { history.loadRings(any(), any(), any(), any()) }
+    }
+
     @Test fun `a band read a moment ago is left alone`() = runTest {
         every { strapSync.isDue(any()) } returns false
         val vm = viewModel()

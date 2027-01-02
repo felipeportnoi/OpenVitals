@@ -113,7 +113,7 @@ class TodayViewModel @Inject constructor(
                 // a first copy of the history brings news every few seconds.
                 // A refresh reads the day itself once it has the news.
                 if (_uiState.value.isPulling) return@collect
-                if (loadRunning) changedWhileLoading = true else load(_uiState.value.selectedDate)
+                if (loadRunning) changedWhileLoading = true else load(_uiState.value.selectedDate, quietly = true)
             }
         }
     }
@@ -137,10 +137,17 @@ class TodayViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(isReadingStrap = true)
         viewModelScope.launch {
             optional(Unit) { mirrorSync.refresh() }
-            takeStrapResult(strapSync.readUnasked())
-            _uiState.value = _uiState.value.copy(isReadingStrap = false)
-            cachedFigures = null
-            load(_uiState.value.selectedDate)
+            val result = try {
+                strapSync.readUnasked()
+            } finally {
+                // The live heart rate takes the band up again here, before the copy is brought up to date.
+                _uiState.value = _uiState.value.copy(isReadingStrap = false)
+            }
+            takeStrapResult(result)
+            if (result is StrapSyncState.Done) {
+                cachedFigures = null
+                load(_uiState.value.selectedDate, quietly = true)
+            }
         }
     }
 
@@ -181,11 +188,12 @@ class TodayViewModel @Inject constructor(
 
     fun setPanelMetrics(metrics: Set<DailyMetric>) = panelPreferences.setPanelMetrics(metrics)
 
-    private fun load(date: LocalDate) {
+    /** [quietly]: nobody asked, so a page already there is replaced without the sign of loading. */
+    private fun load(date: LocalDate, quietly: Boolean = false) {
         loadCoordinator.launch(viewModelScope) load@{
             _uiState.value = _uiState.value.copy(
                 selectedDate = date,
-                isLoading = true,
+                isLoading = !quietly || _uiState.value.selectedDate != date || _uiState.value.display == null,
                 error = null,
                 display = _uiState.value.display.takeIf { _uiState.value.selectedDate == date },
             )
@@ -213,7 +221,7 @@ class TodayViewModel @Inject constructor(
             }
             if (!isCurrent) return@load
             loadRunning = false
-            if (changedWhileLoading) load(date)
+            if (changedWhileLoading) load(date, quietly = true)
         }
     }
 

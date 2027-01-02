@@ -66,7 +66,7 @@ fun StrapSettingsScreen(viewModel: StrapSettingsViewModel) {
     // Given in the system's settings, it is seen on the way back.
     LifecycleResumeEffect(Unit) {
         val allowed = hasNotificationPermission(context)
-        if (allowed && !notificationsAllowed) viewModel.setBatteryNotification(true)
+        if (allowed && !notificationsAllowed) viewModel.setBatteryNotification(viewModel.uiState.value.batteryNotification)
         notificationsAllowed = allowed
         onPauseOrDispose {}
     }
