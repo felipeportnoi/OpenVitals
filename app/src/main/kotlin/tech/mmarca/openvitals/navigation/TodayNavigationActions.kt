@@ -27,7 +27,7 @@ internal fun todayNavigation(navController: NavController): TodayNavigation {
         onStartCardio = { record(CardioActivityTypeId) },
         onAddActivity = { navController.navigate(Screen.ActivityEntry.createRoute()) },
         onAddRecord = { navController.navigate(Screen.ManualEntry.route) },
-        onOpenJournal = { navController.navigate(Screen.Journal.route) },
+        onOpenJournal = { open(Screen.Journal, it) },
         onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
     )
 }

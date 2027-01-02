@@ -128,6 +128,28 @@ class FoodDayViewModelTest {
         }
     }
 
+    @Test fun `coming back after the day turned shows the new day, unless a past one was chosen`() = runTest {
+        val zone = ZoneId.systemDefault()
+        // Until the turn it is still yesterday.
+        PersonalDays.update(PersonalDays(mapOf(today to Instant.now().plusSeconds(600))))
+        try {
+            val vm = viewModel()
+            vm.resume()
+            assertThat(vm.settled().selectedDate).isEqualTo(today.minusDays(1))
+
+            PersonalDays.update(PersonalDays(mapOf(today to today.atStartOfDay(zone).toInstant())))
+            vm.resume()
+            assertThat(vm.settled().selectedDate).isEqualTo(today)
+
+            vm.previousDay()
+            vm.settled()
+            vm.resume()
+            assertThat(vm.settled().selectedDate).isEqualTo(today.minusDays(1))
+        } finally {
+            PersonalDays.update(PersonalDays())
+        }
+    }
+
     @Test fun `a meal that fails keeps its form open, and trying again is the same record`() = runTest {
         val written = mutableListOf<NutritionWriteRequest>()
         coEvery { nutrition.writeNutritionEntry(capture(written)) } throws IllegalStateException("busy") andThen "id"

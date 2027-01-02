@@ -81,7 +81,7 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter, onO
     }
     var toRemove by remember { mutableStateOf<NutritionEntry?>(null) }
     val requestWrite = rememberManualEntryWritePermissionRequester { viewModel.refreshWritePermission() }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resume() }
     DeclareAppBar(
         remember {
             ScreenAppBar(

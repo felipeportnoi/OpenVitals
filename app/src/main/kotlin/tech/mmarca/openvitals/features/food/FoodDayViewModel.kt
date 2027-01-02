@@ -89,7 +89,15 @@ class FoodDayViewModel @Inject constructor(
     private val loadCoordinator = LoadCoordinator()
     private var reads: Reads? = null
 
-    /** Also what the screen calls each time it comes to the front, the first one included. */
+    /** Whether the day shown was the current one when it was opened: then it moves on with the day. */
+    private var followsToday = true
+
+    /** The screen came to the front, the first time included: today moves on, a day the user chose stays. */
+    fun resume() {
+        load(if (followsToday) currentDay() else _uiState.value.selectedDate)
+        refreshWritePermission()
+    }
+
     fun refresh() {
         load(_uiState.value.selectedDate)
         refreshWritePermission()
@@ -179,6 +187,7 @@ class FoodDayViewModel @Inject constructor(
     }
 
     private fun load(date: LocalDate) {
+        followsToday = date == currentDay()
         loadCoordinator.launch(viewModelScope) load@{
             val sameDay = _uiState.value.selectedDate == date
             _uiState.value = _uiState.value.copy(

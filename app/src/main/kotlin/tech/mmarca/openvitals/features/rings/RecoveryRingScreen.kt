@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.CalibrationNights
+import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.MetricChange
 import tech.mmarca.openvitals.domain.daily.RecoveryBand
@@ -77,7 +78,14 @@ internal fun LazyListScope.recoveryRing(
 private fun recoveryInsight(recovery: RecoveryScore, display: DayDetailDisplay): String {
     val advice = stringResource(
         when (recovery.band) {
-            RecoveryBand.GREEN -> R.string.ring_insight_recovery_green
+            RecoveryBand.GREEN -> {
+                val coaching = display.today.coaching
+                when {
+                    coaching?.afterHardDay == true -> R.string.today_coach_after_hard_day_body
+                    coaching?.advice == CoachAdvice.SLEEP_DEBT -> R.string.ring_insight_recovery_yellow
+                    else -> R.string.ring_insight_recovery_green
+                }
+            }
             RecoveryBand.YELLOW -> R.string.ring_insight_recovery_yellow
             RecoveryBand.RED -> R.string.ring_insight_recovery_red
         },

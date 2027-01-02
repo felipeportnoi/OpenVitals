@@ -350,7 +350,7 @@ fun AppNavigation(
                 )
             }
 
-            composable(Screen.Journal.route) {
+            composable(Screen.Journal.route + SELECTED_DAY_QUERY_PATTERN, arguments = listOf(DayArgument)) {
                 JournalScreen(viewModel = hiltViewModel<JournalViewModel>())
             }
 

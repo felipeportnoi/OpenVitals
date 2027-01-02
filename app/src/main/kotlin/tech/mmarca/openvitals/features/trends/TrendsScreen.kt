@@ -173,7 +173,7 @@ private fun TrendsSummaryCard(summary: TrendsSummary, hours: (Double) -> String,
                 } ?: missing,
             )
             DetailRow(
-                label = stringResource(R.string.today_sleep_performance_label),
+                label = stringResource(R.string.metric_sleep_vs_need),
                 value = summary.averageSleepPerformance?.let { stringResource(R.string.today_percent_value, it) } ?: missing,
             )
             DetailRow(

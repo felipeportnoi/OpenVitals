@@ -2,6 +2,7 @@ package tech.mmarca.openvitals.features.journal
 
 import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,6 +40,7 @@ import tech.mmarca.openvitals.domain.daily.dailyVitals
 import tech.mmarca.openvitals.domain.daily.detectJournalFactors
 import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
 import tech.mmarca.openvitals.features.today.DailyRingSources
+import tech.mmarca.openvitals.navigation.selectedDayOrNull
 
 @Immutable
 data class JournalUiState(
@@ -65,12 +67,15 @@ class JournalViewModel @Inject constructor(
     private val caffeineRepository: CaffeineRepository,
     private val ringSources: DailyRingSources,
     private val screenUseSource: ScreenUseSource,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(JournalUiState())
+    private val _uiState = MutableStateFlow(
+        JournalUiState(selectedDate = (savedStateHandle.selectedDayOrNull() ?: currentDay()).coerceAtMost(currentDay())),
+    )
     val uiState: StateFlow<JournalUiState> = _uiState.asStateFlow()
     private val loadCoordinator = LoadCoordinator()
-    private var userPinnedPastDay = false
+    private var userPinnedPastDay = _uiState.value.selectedDate.isBefore(currentDay())
     private var resumedOnce = false
 
     init {
@@ -117,6 +122,8 @@ class JournalViewModel @Inject constructor(
     private fun load(date: LocalDate) {
         _uiState.value = _uiState.value.copy(
             selectedDate = date,
+            // Another day's answers under this date could be tapped, and change this one's.
+            display = _uiState.value.display.takeIf { _uiState.value.selectedDate == date },
             isLoading = true,
             error = null,
             screenUseAccess = screenUseSource.hasAccess(),

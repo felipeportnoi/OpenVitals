@@ -16,7 +16,7 @@ import tech.mmarca.openvitals.features.rings.StrainRingScreen
 import tech.mmarca.openvitals.features.rings.StressMonitorScreen
 import tech.mmarca.openvitals.features.stats.StrapDayScreen
 
-private val DayArgument = navArgument(SELECTED_DAY_ARG) {
+internal val DayArgument = navArgument(SELECTED_DAY_ARG) {
     type = NavType.StringType
     nullable = true
     defaultValue = null

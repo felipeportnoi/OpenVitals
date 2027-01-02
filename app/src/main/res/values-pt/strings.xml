@@ -4489,7 +4489,6 @@
     <string name="today_bpm_value">%1$d bpm</string>
     <string name="today_hrv_label">VFC</string>
     <string name="today_resting_hr_label">FC em repouso</string>
-    <string name="today_sleep_performance_label">Desempenho do sono</string>
     <string name="today_zone_label">Zona %1$d</string>
     <string name="today_calibrating">Calibrando</string>
     <string name="today_recovery_high">Recuperação alta</string>

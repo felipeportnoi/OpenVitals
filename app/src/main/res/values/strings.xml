@@ -4511,7 +4511,6 @@
     <string name="today_bpm_value">%1$d bpm</string>
     <string name="today_hrv_label">HRV</string>
     <string name="today_resting_hr_label">Resting heart rate</string>
-    <string name="today_sleep_performance_label">Sleep performance</string>
     <string name="today_zone_label">Zone %1$d</string>
     <string name="today_calibrating">Calibrating</string>
     <string name="today_recovery_high">High recovery</string>

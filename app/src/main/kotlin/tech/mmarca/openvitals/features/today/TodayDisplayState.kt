@@ -28,7 +28,6 @@ import tech.mmarca.openvitals.domain.daily.healthMonitor
 import tech.mmarca.openvitals.domain.daily.latestByDayAndFactor
 import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import tech.mmarca.openvitals.domain.daily.measuredStressDay
-import tech.mmarca.openvitals.domain.daily.optimalStrainRange
 import tech.mmarca.openvitals.domain.daily.standingOf
 import tech.mmarca.openvitals.domain.daily.strengthByDay
 import tech.mmarca.openvitals.domain.daily.stressDay
@@ -134,6 +133,16 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
             zone = zone,
         )
     }
+    val coaching = coachDay(
+        recoveryScore = rings.recovery?.score,
+        previousDayStrain = rings.previousDayStrain?.strain,
+        sleepPerformance = rings.sleep?.performance,
+        wakeTime = rings.sleep?.wakeTime?.atZone(zone)?.toLocalTime(),
+        sleepNeed = rings.sleep?.need?.total,
+    ).let { advice ->
+        // One bedtime on the screen: tonight's card also knows the alarm and today's strain.
+        if (advice.suggestedBedtime == null || tonight == null) advice else advice.copy(suggestedBedtime = tonight.bedtime)
+    }
     return TodayDisplay(
         day = day,
         strainGap = when {
@@ -142,17 +151,9 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
             rings.vitals.strainRestingBpm == null -> StrainGap.CALIBRATING
             else -> null
         },
-        optimalStrain = rings.recovery?.let { optimalStrainRange(it.band) },
-        coaching = coachDay(
-            recoveryScore = rings.recovery?.score,
-            previousDayStrain = rings.previousDayStrain?.strain,
-            sleepPerformance = rings.sleep?.performance,
-            wakeTime = rings.sleep?.wakeTime?.atZone(zone)?.toLocalTime(),
-            sleepNeed = rings.sleep?.need?.total,
-        ).let { advice ->
-            // One bedtime on the screen: tonight's card also knows the alarm and today's strain.
-            if (advice.suggestedBedtime == null || tonight == null) advice else advice.copy(suggestedBedtime = tonight.bedtime)
-        },
+        // One range on every screen: the coach's, lower after a hard day or a short night.
+        optimalStrain = coaching.strainRange,
+        coaching = coaching,
         activities = dayActivities(rings.sleep, workouts, reads, rings.vitals.strainRestingBpm),
         stress = measuredStressDay(reads.measuredStress, dayHeartRate) ?: stressDay(
             samples = dayHeartRate,

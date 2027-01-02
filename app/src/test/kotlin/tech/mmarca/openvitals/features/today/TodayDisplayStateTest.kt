@@ -50,6 +50,7 @@ class TodayDisplayStateTest {
         val scored = buildTodayDisplay(inputs(sleep = night, hrvNights = 20))
         assertThat(scored.recovery).isNotNull()
         assertThat(scored.optimalStrain).isNotNull()
+        assertThat(scored.optimalStrain).isEqualTo(scored.coaching!!.strainRange)
     }
 
     @Test fun `no heart rate, no maximum and no usual rest are told apart`() {
@@ -73,6 +74,8 @@ class TodayDisplayStateTest {
             ),
         )
         val coaching = display.coaching!!
+        // The strain screen asks for no more than the coach does.
+        assertThat(display.optimalStrain).isEqualTo(coaching.strainRange)
         assertThat(coaching.advice).isEqualTo(CoachAdvice.SLEEP_DEBT)
         // Woke at 06:00; 8 h and a third of the 3 h missed.
         assertThat(coaching.suggestedBedtime).isEqualTo(LocalTime.of(21, 0))

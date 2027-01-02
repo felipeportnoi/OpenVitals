@@ -1,10 +1,12 @@
 package tech.mmarca.openvitals.features.journal
 
+import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -15,9 +17,11 @@ import tech.mmarca.openvitals.data.repository.contract.CaffeineRepository
 import tech.mmarca.openvitals.data.repository.contract.FakeJournalRepository
 import tech.mmarca.openvitals.data.repository.contract.HeartRepository
 import tech.mmarca.openvitals.data.repository.contract.JournalRepository
+import tech.mmarca.openvitals.domain.daily.JournalAnswer
 import tech.mmarca.openvitals.domain.daily.JournalFactor
 import tech.mmarca.openvitals.features.today.DailyRingSources
 import tech.mmarca.openvitals.features.today.emptyRingReads
+import tech.mmarca.openvitals.navigation.SELECTED_DAY_ARG
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
 class JournalViewModelTest {
@@ -32,7 +36,7 @@ class JournalViewModelTest {
         coEvery { loadHrvSamples(any(), any()) } returns emptyList()
     }
 
-    private fun viewModel(journal: JournalRepository = answers) = JournalViewModel(
+    private fun viewModel(journal: JournalRepository = answers, opened: LocalDate? = null) = JournalViewModel(
         journalRepository = journal,
         heartRepository = heart,
         // Neither grant is there: nothing is detected.
@@ -40,6 +44,7 @@ class JournalViewModelTest {
         caffeineRepository = mockk<CaffeineRepository> { coEvery { loadCaffeineData(any()) } throws SecurityException("no grant") },
         ringSources = mockk<DailyRingSources> { coEvery { loadForRecovery(any(), any()) } returns emptyRingReads() },
         screenUseSource = mockk<ScreenUseSource> { every { hasAccess() } returns false },
+        savedStateHandle = SavedStateHandle(opened?.let { mapOf(SELECTED_DAY_ARG to it.toString()) }.orEmpty()),
     )
 
     private suspend fun JournalViewModel.settled() = uiState.first { !it.isLoading }
@@ -66,6 +71,33 @@ class JournalViewModelTest {
 
         vm.answer(JournalFactor.ALCOHOL, null)
         assertThat(vm.uiState.first { it.display != null && it.alcohol() == null }.selectedDate).isEqualTo(yesterday)
+    }
+
+    @Test fun `it opens on the day it was opened from, and stays there on coming back`() = runTest {
+        val vm = viewModel(opened = yesterday)
+        vm.resume()
+        vm.resume()
+
+        assertThat(vm.settled().selectedDate).isEqualTo(yesterday)
+    }
+
+    @Test fun `another day's answers never show under the new date`() = runTest {
+        val blocked = CompletableDeferred<Unit>()
+        var reads = 0
+        val slow = object : JournalRepository by answers {
+            override suspend fun answersBetween(start: LocalDate, end: LocalDate): List<JournalAnswer> {
+                if (reads++ > 0) blocked.await()
+                return answers.answersBetween(start, end)
+            }
+        }
+        val vm = viewModel(slow)
+        vm.settled()
+        vm.previousDay()
+
+        assertThat(vm.uiState.value.selectedDate).isEqualTo(yesterday)
+        assertThat(vm.uiState.value.display).isNull()
+        blocked.complete(Unit)
+        assertThat(vm.settled().display).isNotNull()
     }
 
     @Test fun `an answer that was not kept is said`() = runTest {

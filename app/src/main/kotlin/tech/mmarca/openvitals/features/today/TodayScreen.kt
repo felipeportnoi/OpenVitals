@@ -77,7 +77,7 @@ data class TodayNavigation(
     val onStartCardio: () -> Unit,
     val onAddActivity: () -> Unit,
     val onAddRecord: () -> Unit,
-    val onOpenJournal: () -> Unit,
+    val onOpenJournal: (LocalDate) -> Unit,
     val onOpenBodyProfile: () -> Unit,
 )
 
@@ -265,7 +265,7 @@ private fun LazyListScope.dayItems(
         }
     }
     item(key = "journal") {
-        JournalCard(display.journalWeek, today = currentDay(), onOpen = navigation.onOpenJournal, modifier = gutter)
+        JournalCard(display.journalWeek, today = currentDay(), onOpen = { navigation.onOpenJournal(date) }, modifier = gutter)
     }
 }
 
