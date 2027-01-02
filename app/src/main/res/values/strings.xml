@@ -1363,6 +1363,25 @@
         <item quantity="one">%1$d line could not be read</item>
         <item quantity="other">%1$d lines could not be read</item>
     </plurals>
+    <string name="food_paste_missing_both">The food\'s name and its calories are missing.</string>
+    <string name="food_paste_missing_name">The food\'s name is missing.</string>
+    <string name="food_paste_missing_energy">The calories are missing.</string>
+    <string name="food_paste_missing_separator">Put a | between the name and the calories.</string>
+    <string name="food_paste_example">Write it like this: %1$s</string>
+    <string name="food_paste_invalid">These values cannot be saved: each food needs at least one value above zero, up to 10,000. Correct them and save again.</string>
+    <string name="food_save_retry">Could not save. What you typed is still here: tap Save to try again.</string>
+    <string name="food_save_needs_permission">Not saved: Be Healthy needs permission to write nutrition in Health Connect. Grant it and tap Save again. What you typed is still here.</string>
+    <string name="meal_form_new">Log meal</string>
+    <string name="meal_form_edit">Edit meal</string>
+    <string name="meal_form_title">Meal title</string>
+    <string name="meal_form_protein">Protein (g)</string>
+    <string name="meal_form_carbs">Carbs (g)</string>
+    <string name="meal_form_fat">Fat (g)</string>
+    <string name="meal_form_energy">Calories (kcal)</string>
+    <string name="meal_form_energy_auto">Worked out from the macros. Type over it to correct it.</string>
+    <string name="meal_form_energy_macros">The macros add up to %1$d kcal.</string>
+    <string name="meal_form_invalid">Type only a number, such as 12.5.</string>
+    <string name="meal_form_other_ways">Other ways to log</string>
     <string name="food_new_food_title">New food</string>
     <string name="food_edit_food_title">Edit food</string>
     <string name="food_log_food_title">Log %1$s</string>
@@ -4895,7 +4914,7 @@
     <string name="more_title">More</string>
     <string name="health_tab_day">The day in detail</string>
     <string name="health_tab_areas">By area</string>
-    <string name="food_day_log">Log food</string>
+    <string name="food_day_log">Log meal</string>
     <string name="food_day_energy">Calories</string>
     <string name="food_day_eaten">Eaten</string>
     <string name="food_day_goal">Goal</string>

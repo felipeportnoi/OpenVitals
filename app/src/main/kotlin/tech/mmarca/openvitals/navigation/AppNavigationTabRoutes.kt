@@ -54,7 +54,7 @@ internal fun NavGraphBuilder.tabRoutes(navController: NavController, unitFormatt
         onOpenSettings = { open(Screen.Settings) },
     )
     composable(Screen.Today.route) { TodayScreen(hiltViewModel(), unitFormatter, today) }
-    composable(Screen.Food.route) { FoodDayScreen(hiltViewModel(), unitFormatter) }
+    composable(Screen.Food.route) { FoodDayScreen(hiltViewModel(), unitFormatter) { open(Screen.FoodEntry) } }
     composable(Screen.Health.route) { HealthTabScreen(hiltViewModel(), unitFormatter, health) }
     composable(Screen.More.route) { MoreScreen(hiltViewModel(), more) }
 }

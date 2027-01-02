@@ -23,14 +23,18 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import kotlinx.coroutines.launch
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.core.presentation.setSensitiveText
 import tech.mmarca.openvitals.domain.insights.ClaudeMealParser
+import tech.mmarca.openvitals.domain.insights.PastedLineGap
 import tech.mmarca.openvitals.domain.insights.PastedMealItem
+import tech.mmarca.openvitals.domain.insights.SkippedLine
 import tech.mmarca.openvitals.features.manualentry.ManualEntryTimestampFields
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
@@ -41,16 +45,20 @@ private val PasteFieldMinHeight = 120.dp
 /**
  * Paste a chat reply listing foods and their macros, see what was read, and log every item.
  * The instructions button copies the prompt that asks the chat for the line format the parser reads.
+ * The caller closes it once the foods are saved, so a failed save keeps the text.
  */
 @Composable
 internal fun FoodPasteDialog(
     unitFormatter: UnitFormatter,
     enabled: Boolean,
     onDismiss: () -> Unit,
-    onSave: (List<PastedMealItem>, Instant) -> Unit,
+    onSave: (List<PastedMealItem>, Instant, String) -> Unit,
     initialTime: Instant? = null,
+    saveError: ScreenError? = null,
+    onGrantWrite: () -> Unit = {},
 ) {
     var text by rememberSaveable { mutableStateOf("") }
+    val pasteId = rememberSaveable { newPasteId() }
     var entryTime by remember { mutableStateOf(initialTime ?: Instant.now()) }
     var copied by remember { mutableStateOf(false) }
     val meal = remember(text) { ClaudeMealParser.parse(text) }
@@ -70,6 +78,7 @@ internal fun FoodPasteDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
+                FoodSaveError(saveError, onGrantWrite)
                 Text(
                     text = stringResource(R.string.food_paste_help),
                     style = MaterialTheme.typography.bodySmall,
@@ -96,7 +105,8 @@ internal fun FoodPasteDialog(
                         .heightIn(min = PasteFieldMinHeight)
                         .testTag("food_paste_field"),
                 )
-                PastedMealPreview(meal.items, meal.skippedLines, unitFormatter)
+                PastedMealPreview(meal.items, unitFormatter)
+                meal.skipped.firstOrNull()?.let { SkippedLinesMessage(it, meal.skippedLines) }
                 ManualEntryTimestampFields(
                     timestamp = entryTime,
                     enabled = enabled,
@@ -107,7 +117,7 @@ internal fun FoodPasteDialog(
         },
         confirmButton = {
             OpenVitalsTextButton(
-                onClick = { onSave(meal.items, entryTime) },
+                onClick = { onSave(meal.items, entryTime, pasteId) },
                 enabled = enabled && meal.items.isNotEmpty(),
                 modifier = Modifier.testTag("food_paste_save"),
             ) {
@@ -125,7 +135,6 @@ internal fun FoodPasteDialog(
 @Composable
 private fun PastedMealPreview(
     items: List<PastedMealItem>,
-    skippedLines: Int,
     unitFormatter: UnitFormatter,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -152,13 +161,37 @@ private fun PastedMealPreview(
                 style = MaterialTheme.typography.labelLarge,
             )
         }
-        if (skippedLines > 0) {
+    }
+}
+
+/** What the first line that could not be read lacks, and one that can be. */
+@Composable
+private fun SkippedLinesMessage(first: SkippedLine, count: Int) {
+    KeptInView(first.gap to count) {
+        FormErrorText(pluralStringResource(R.plurals.food_paste_skipped, count, count))
+        if (count > 1) {
             Text(
-                text = pluralStringResource(R.plurals.food_paste_skipped, skippedLines, skippedLines),
+                text = first.text,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        FormErrorText(
+            stringResource(
+                when (first.gap) {
+                    PastedLineGap.NAME_AND_ENERGY -> R.string.food_paste_missing_both
+                    PastedLineGap.NAME -> R.string.food_paste_missing_name
+                    PastedLineGap.ENERGY -> R.string.food_paste_missing_energy
+                    PastedLineGap.SEPARATOR -> R.string.food_paste_missing_separator
+                },
+            ),
+        )
+        Text(
+            text = stringResource(R.string.food_paste_example, ClaudeMealParser.CanonicalExample.removePrefix("- ")),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

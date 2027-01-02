@@ -35,6 +35,8 @@ import tech.mmarca.openvitals.domain.daily.dayFood
 import tech.mmarca.openvitals.domain.daily.exerciseEnergy
 import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.NutritionEntry
+import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
+import tech.mmarca.openvitals.features.manualentry.food.newPasteId
 import tech.mmarca.openvitals.features.manualentry.food.pastedItemRequests
 import tech.mmarca.openvitals.features.today.DailyHistorySource
 import tech.mmarca.openvitals.features.today.optional
@@ -56,13 +58,15 @@ data class FoodDayUiState(
     val canWrite: Boolean = true,
     val writePermissions: Set<String> = emptySet(),
     val isSaving: Boolean = false,
+    /** Food was saved: the form that asked for it can close. */
+    val saveCompleted: Boolean = false,
     val writeError: ScreenError? = null,
 )
 
 /**
  * A day's food: every nutrition record of the day by the time it was eaten,
- * against the goals. A pasted reply is the one way in; a goal is the same
- * one the nutrition screens and widgets measure against.
+ * against the goals. A meal is typed in as a title and its macros, or pasted
+ * from a chat reply; a goal is the same one the nutrition screens and widgets measure against.
  */
 @HiltViewModel
 class FoodDayViewModel @Inject constructor(
@@ -105,19 +109,57 @@ class FoodDayViewModel @Inject constructor(
             val canWrite = optional(false) { nutritionRepository.hasNutritionWritePermission() }
             _uiState.value = _uiState.value.copy(
                 canWrite = canWrite,
+                writeError = _uiState.value.writeError.takeUnless { canWrite && it == ScreenError.PermissionDenied },
                 writePermissions = nutritionRepository.nutritionWritePermissions,
             )
         }
     }
 
+    /** One record per meal; the day shown follows it. An edit keeps the nutrients the form does not show. */
+    fun saveMeal(meal: MealToSave) {
+        val at = meal.time.coerceAtMost(Instant.now())
+        val request = NutritionWriteRequest(
+            time = at,
+            nutrientValues = meal.nutrientValues,
+            name = meal.title,
+            clientRecordId = mealClientRecordId(meal.formId),
+            // A later try replaces what an earlier one may have left behind.
+            clientRecordVersion = Instant.now().toEpochMilli(),
+        )
+        write(thenShow = at.atZone(ZoneId.systemDefault()).toLocalDate(), savesFood = true) {
+            if (meal.editingId == null) {
+                nutritionRepository.writeNutritionEntry(request)
+            } else {
+                val kept = nutritionRepository.loadNutritionEntry(meal.editingId)?.nutrientValues.orEmpty()
+                    .filter { (nutrient, value) -> nutrient !in MealFormNutrients && value > 0.0 }
+                nutritionRepository.updateNutritionEntry(
+                    meal.editingId,
+                    request.copy(nutrientValues = kept + meal.nutrientValues),
+                )
+            }
+        }
+    }
+
     /** One record per pasted food, all at [time]; the day shown follows it. */
-    fun logItems(items: List<PastedMealItem>, time: Instant) {
+    fun logItems(items: List<PastedMealItem>, time: Instant, pasteId: String = newPasteId()) {
         val at = time.coerceAtMost(Instant.now())
-        val requests = pastedItemRequests(items, at)
-        if (requests.isEmpty()) return
-        write(thenShow = at.atZone(ZoneId.systemDefault()).toLocalDate()) {
+        val requests = pastedItemRequests(items, at, pasteId)
+        if (requests.isEmpty()) {
+            _uiState.value = _uiState.value.copy(writeError = ScreenError.Text(R.string.food_paste_invalid))
+            return
+        }
+        write(thenShow = at.atZone(ZoneId.systemDefault()).toLocalDate(), savesFood = true) {
             requests.forEach { nutritionRepository.writeNutritionEntry(it) }
         }
+    }
+
+    fun onSaveCompletedHandled() {
+        _uiState.value = _uiState.value.copy(saveCompleted = false)
+    }
+
+    /** A form opened or closed: what went wrong before is not about it. */
+    fun clearWriteError() {
+        _uiState.value = _uiState.value.copy(writeError = null)
     }
 
     fun remove(entry: NutritionEntry) {
@@ -134,12 +176,17 @@ class FoodDayViewModel @Inject constructor(
         if (includesExercise && reads?.exerciseKcal == null) load(_uiState.value.selectedDate)
     }
 
-    private fun write(thenShow: LocalDate, action: suspend () -> Unit) {
+    private fun write(thenShow: LocalDate, savesFood: Boolean = false, action: suspend () -> Unit) {
+        if (_uiState.value.isSaving) return
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isSaving = true, writeError = null)
+            _uiState.value = _uiState.value.copy(isSaving = true, saveCompleted = false, writeError = null)
             // Save means saved: a screen closed mid-write must not lose the record.
             val failure = runCatching { withContext(NonCancellable) { action() } }.exceptionOrNull()
-            _uiState.value = _uiState.value.copy(isSaving = false, writeError = failure?.toScreenError())
+            _uiState.value = _uiState.value.copy(
+                isSaving = false,
+                saveCompleted = savesFood && failure == null,
+                writeError = failure?.toScreenError(),
+            )
             // Even after a failure: some of the foods may have been written.
             load(thenShow)
         }

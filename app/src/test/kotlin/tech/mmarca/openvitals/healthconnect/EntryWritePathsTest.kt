@@ -653,6 +653,25 @@ class EntryWritePathsTest {
     }
 
     @Test
+    fun `an edit that carries a name renames the record`() = onTheTestClock {
+        val nutrition = NutritionHealthReader(support(), APP_PACKAGE)
+        val meal = NutritionWriteRequest(
+            time = NOON,
+            nutrientValues = mapOf(NutritionNutrient.PROTEIN to 30.0),
+            name = "Lunch",
+            clientRecordId = "openvitals_food_meal_1",
+            clientRecordVersion = 1_800_000_000_000,
+        )
+        nutrition.writeNutritionEntry(meal)
+
+        nutrition.updateNutritionEntry(all(NutritionRecord::class).single().metadata.id, meal.copy(name = "Late lunch"))
+
+        val edited = all(NutritionRecord::class).single()
+        assertThat(edited.name).isEqualTo("Late lunch")
+        assertThat(edited.metadata.clientRecordId).isEqualTo("openvitals_food_meal_1")
+    }
+
+    @Test
     fun `another app's nutrition record cannot be edited`() = onTheTestClock {
         val foreignId = insertAsAnotherApp(
             NutritionRecord(

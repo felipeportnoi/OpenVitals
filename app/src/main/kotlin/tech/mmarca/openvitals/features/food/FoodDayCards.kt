@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.food
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -254,13 +256,14 @@ private val DayPart.labelRes: Int
         DayPart.NIGHT -> R.string.food_day_night
     }
 
-/** What was eaten at one time; [onAdd] logs more at that same time. */
+/** What was eaten at one time; [onAdd] logs more at that same time, [onEdit] opens a meal typed here. */
 @Composable
 internal fun MealCard(
     meal: TimedMeal,
     unitFormatter: UnitFormatter,
     timeFormatter: DateTimeFormatter,
     onAdd: (() -> Unit)?,
+    onEdit: ((NutritionEntry) -> Unit)?,
     onRemove: (NutritionEntry) -> Unit,
 ) {
     val time = meal.time.localTime(timeFormatter)
@@ -290,7 +293,12 @@ internal fun MealCard(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(top = Spacing.sm),
                 )
-                FoodRow(entry, unitFormatter, onRemove = { onRemove(entry) }.takeIf { entry.canRemove })
+                FoodRow(
+                    entry = entry,
+                    unitFormatter = unitFormatter,
+                    onEdit = onEdit?.takeIf { entry.isEditableMeal }?.let { edit -> { edit(entry) } },
+                    onRemove = { onRemove(entry) }.takeIf { entry.canRemove },
+                )
             }
         }
     }
@@ -301,11 +309,23 @@ private val NutritionEntry.canRemove: Boolean
     get() = id.isNotBlank() && isLoggedInOpenVitals && editKind() != NutritionEntryEditKind.DRINK
 
 @Composable
-private fun FoodRow(entry: NutritionEntry, unitFormatter: UnitFormatter, onRemove: (() -> Unit)?) {
+private fun FoodRow(
+    entry: NutritionEntry,
+    unitFormatter: UnitFormatter,
+    onEdit: (() -> Unit)?,
+    onRemove: (() -> Unit)?,
+) {
     val name = entry.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.food_day_unnamed)
     val grams = { value: Double? -> unitFormatter.count((value ?: 0.0).roundToInt()) }
     Row(
-        modifier = Modifier.padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm),
+        modifier = Modifier
+            .clickable(
+                enabled = onEdit != null,
+                onClickLabel = stringResource(R.string.action_edit),
+                role = Role.Button.takeIf { onEdit != null },
+                onClick = { onEdit?.invoke() },
+            )
+            .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {

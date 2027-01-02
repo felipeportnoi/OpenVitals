@@ -77,6 +77,17 @@ class ClaudeMealParserTest {
     }
 
     @Test
+    fun `a line that cannot be read says what it lacks`() {
+        fun gap(line: String) = ClaudeMealParser.parse(line).skipped.single().gap
+
+        assertEquals(PastedLineGap.NAME_AND_ENERGY, gap("150g"))
+        assertEquals(PastedLineGap.NAME, gap("150 g | 195 kcal"))
+        assertEquals(PastedLineGap.ENERGY, gap("Arroz branco 150 g"))
+        assertEquals(PastedLineGap.ENERGY, gap("- Salada | P 1 g"))
+        assertEquals(PastedLineGap.SEPARATOR, gap("Arroz branco 195 kcal"))
+    }
+
+    @Test
     fun `missing macros default to zero`() {
         val item = ClaudeMealParser.parse("- Café preto | 2 kcal").items.single()
 

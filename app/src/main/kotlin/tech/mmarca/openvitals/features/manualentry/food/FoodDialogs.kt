@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import kotlin.math.roundToInt
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.model.CustomFood
 import tech.mmarca.openvitals.domain.model.FoodCategory
@@ -183,6 +184,8 @@ internal fun FoodLogDialog(
     enabled: Boolean,
     onDismiss: () -> Unit,
     onSave: (Double, Instant) -> Unit,
+    saveError: ScreenError? = null,
+    onGrantWrite: () -> Unit = {},
 ) {
     val unitSystem = unitFormatter.unitSystem()
     // The food's own amount arrives selected, so the first keystroke replaces it.
@@ -211,6 +214,7 @@ internal fun FoodLogDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
+                FoodSaveError(saveError, onGrantWrite)
                 FoodAmountField(
                     value = amountValue,
                     onValueChange = { amountValue = it },

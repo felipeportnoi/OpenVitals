@@ -3394,6 +3394,25 @@
         <item quantity="many">%1$d linhas não puderam ser lidas</item>
         <item quantity="other">%1$d linhas não puderam ser lidas</item>
     </plurals>
+    <string name="food_paste_missing_both">Faltam o nome do alimento e as calorias.</string>
+    <string name="food_paste_missing_name">Falta o nome do alimento.</string>
+    <string name="food_paste_missing_energy">Faltam as calorias.</string>
+    <string name="food_paste_missing_separator">Coloque uma barra | entre o nome e as calorias.</string>
+    <string name="food_paste_example">Escreva assim: %1$s</string>
+    <string name="food_paste_invalid">Não dá para salvar estes valores: cada alimento precisa de pelo menos um valor acima de zero, até 10.000. Corrija e salve de novo.</string>
+    <string name="food_save_retry">Não foi possível salvar. O que você digitou continua aqui: toque em Salvar para tentar de novo.</string>
+    <string name="food_save_needs_permission">Não foi salvo: o Be Healthy precisa de permissão para gravar nutrição no Health Connect. Permita e toque em Salvar de novo. O que você digitou continua aqui.</string>
+    <string name="meal_form_new">Registrar refeição</string>
+    <string name="meal_form_edit">Editar refeição</string>
+    <string name="meal_form_title">Título da refeição</string>
+    <string name="meal_form_protein">Proteína (g)</string>
+    <string name="meal_form_carbs">Carboidratos (g)</string>
+    <string name="meal_form_fat">Gordura (g)</string>
+    <string name="meal_form_energy">Calorias (kcal)</string>
+    <string name="meal_form_energy_auto">Calculadas pelos macros. Digite por cima para corrigir.</string>
+    <string name="meal_form_energy_macros">Os macros somam %1$d kcal.</string>
+    <string name="meal_form_invalid">Digite só um número, como 12,5.</string>
+    <string name="meal_form_other_ways">Outras formas de registrar</string>
     <string name="food_new_food_title">Novo alimento</string>
     <string name="food_edit_food_title">Editar alimento</string>
     <string name="food_log_food_title">Registrar %1$s</string>
@@ -4876,7 +4895,7 @@
     <string name="more_title">Mais</string>
     <string name="health_tab_day">O dia em detalhe</string>
     <string name="health_tab_areas">Por área</string>
-    <string name="food_day_log">Registrar alimento</string>
+    <string name="food_day_log">Registrar refeição</string>
     <string name="food_day_energy">Calorias</string>
     <string name="food_day_eaten">Consumido</string>
     <string name="food_day_goal">Meta</string>

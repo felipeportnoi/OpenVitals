@@ -11,11 +11,18 @@ data class PastedMealItem(
     val sugarGrams: Double? = null,
 )
 
-/** What a paste held: the foods it could read, and how many other non-blank lines it skipped. */
+/** What keeps a line from being read as a food. */
+enum class PastedLineGap { NAME_AND_ENERGY, NAME, ENERGY, SEPARATOR }
+
+/** A line that could not be read, as it was typed, and what it lacks. */
+data class SkippedLine(val text: String, val gap: PastedLineGap)
+
+/** What a paste held: the foods it could read, and the other non-blank lines. */
 data class PastedMeal(
     val items: List<PastedMealItem>,
-    val skippedLines: Int,
+    val skipped: List<SkippedLine>,
 ) {
+    val skippedLines: Int get() = skipped.size
     val totalKcal: Double get() = items.sumOf { it.energyKcal }
     val totalProtein: Double get() = items.sumOf { it.proteinGrams }
     val totalCarbs: Double get() = items.sumOf { it.carbsGrams }
@@ -29,7 +36,7 @@ data class PastedMeal(
  *
  * Tolerant of markdown bullets and bold, comma or dot decimals, `kcal`/`cal`, and the English or
  * Portuguese macro labels (P/proteína/protein, C/carboidratos/carbs, G/gordura/F/fat). A `Total`
- * line is ignored; a line without a name and energy is skipped and counted.
+ * line is ignored; a line without a name and energy is skipped, with what it lacks.
  */
 object ClaudeMealParser {
     /** The line format, as the instructions quote it. */
@@ -48,13 +55,13 @@ object ClaudeMealParser {
 
     fun parse(text: String): PastedMeal {
         val items = mutableListOf<PastedMealItem>()
-        var skipped = 0
+        val skipped = mutableListOf<SkippedLine>()
         text.lineSequence().forEach { raw ->
             val line = clean(raw)
             if (line.isBlank()) return@forEach
             if (totalRegex.containsMatchIn(line)) return@forEach
             val item = parseLine(line)
-            if (item == null) skipped++ else items += item
+            if (item == null) skipped += SkippedLine(line, gapOf(line)) else items += item
         }
         return PastedMeal(items, skipped)
     }
@@ -64,11 +71,27 @@ object ClaudeMealParser {
             .replace(bulletRegex, "")
             .trim()
 
+    /** "150 g", "2 un", "195 kcal" and labelled macros: what is not part of a food's name. */
+    private val amountRegex = Regex("""$number\s*(?:kcal|cal|calorias|calories|kg|mg|g|ml|l|un|x)?\b""", RegexOption.IGNORE_CASE)
+
+    private fun hasName(text: String): Boolean = text.replace(amountRegex, "").any { it.isLetter() }
+
+    private fun gapOf(line: String): PastedLineGap {
+        val hasName = hasName(line.substringBefore('|'))
+        val hasEnergy = energyRegex.containsMatchIn(line)
+        return when {
+            !hasName && !hasEnergy -> PastedLineGap.NAME_AND_ENERGY
+            !hasName -> PastedLineGap.NAME
+            !hasEnergy -> PastedLineGap.ENERGY
+            else -> PastedLineGap.SEPARATOR
+        }
+    }
+
     internal fun parseLine(line: String): PastedMealItem? {
         val parts = line.split('|').map { it.trim() }.filter { it.isNotEmpty() }
         if (parts.size < 2) return null
         val name = parts.first().trimEnd(':', '-', '–').trim()
-        if (name.isBlank() || energyRegex.containsMatchIn(name)) return null
+        if (!hasName(name) || energyRegex.containsMatchIn(name)) return null
         var kcal: Double? = null
         var protein: Double? = null
         var carbs: Double? = null

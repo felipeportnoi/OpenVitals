@@ -25,6 +25,7 @@ import tech.mmarca.openvitals.domain.insights.PastedMealItem
 import tech.mmarca.openvitals.domain.model.CustomFood
 import tech.mmarca.openvitals.domain.model.NutritionNutrient
 import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
+import tech.mmarca.openvitals.domain.model.OpenVitalsFoodClientRecordPrefix
 import tech.mmarca.openvitals.features.manualentry.nutrition.isValidNutrientInputValue
 
 enum class FoodEntryError {
@@ -192,8 +193,8 @@ class FoodEntryViewModel @Inject constructor(
      * Writes one nutrition record per food read from a pasted chat reply, through the same
      * repository write as [logFood]. Items whose nutrients Health Connect would refuse are left out.
      */
-    fun logPastedItems(items: List<PastedMealItem>, entryTime: Instant? = null) {
-        val requests = pastedItemRequests(items, entryTime?.coerceAtMost(Instant.now()) ?: Instant.now())
+    fun logPastedItems(items: List<PastedMealItem>, entryTime: Instant? = null, pasteId: String = newPasteId()) {
+        val requests = pastedItemRequests(items, entryTime?.coerceAtMost(Instant.now()) ?: Instant.now(), pasteId)
         if (requests.isEmpty()) {
             failEntry(FoodEntryError.INVALID_FOOD)
             return
@@ -278,11 +279,23 @@ class FoodEntryViewModel @Inject constructor(
 private fun Instant.isToday(): Boolean =
     atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
 
-/** Marks a pasted item as food, like a catalog portion; the record id still gets its own UUID. */
+/** Marks a pasted item as food, like a catalog portion. */
 internal const val PastedFoodId = "pasted"
 
-internal fun pastedItemRequests(items: List<PastedMealItem>, time: Instant): List<NutritionWriteRequest> =
-    items.mapNotNull { item ->
+/** One per open paste window. */
+internal fun newPasteId(): String = UUID.randomUUID().toString()
+
+/**
+ * The records of a paste. Each one's id comes from [pasteId] and the food itself, so saving again
+ * after only some were written does not log those twice.
+ */
+internal fun pastedItemRequests(
+    items: List<PastedMealItem>,
+    time: Instant,
+    pasteId: String = newPasteId(),
+): List<NutritionWriteRequest> {
+    val seen = mutableMapOf<PastedMealItem, Int>()
+    return items.mapNotNull { item ->
         val values = buildMap {
             put(NutritionNutrient.ENERGY, item.energyKcal)
             put(NutritionNutrient.PROTEIN, item.proteinGrams)
@@ -294,5 +307,14 @@ internal fun pastedItemRequests(items: List<PastedMealItem>, time: Instant): Lis
         if (item.name.isBlank() || values.isEmpty() || !values.values.all(::isValidNutrientInputValue)) {
             return@mapNotNull null
         }
-        NutritionWriteRequest(time = time, nutrientValues = values, name = item.name.trim(), foodId = PastedFoodId)
+        // Two eggs typed on two lines are two records.
+        val copy = seen.merge(item, 1, Int::plus)
+        NutritionWriteRequest(
+            time = time,
+            nutrientValues = values,
+            name = item.name.trim(),
+            foodId = PastedFoodId,
+            clientRecordId = "$OpenVitalsFoodClientRecordPrefix${pasteId}_${PastedFoodId}_${item.hashCode()}_$copy",
+        )
     }
+}

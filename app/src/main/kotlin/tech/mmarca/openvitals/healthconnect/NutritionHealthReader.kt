@@ -226,8 +226,8 @@ internal class NutritionHealthReader(
     /**
      * Replaces a record this app wrote with the edited values. The same client id with a higher
      * version replaces it in place: an update by record id would drop the client id, and the
-     * prefix in it is what keeps a typed entry off the beverage screens. The name stays, so an
-     * old carbs entry stays recognisable too.
+     * prefix in it is what keeps a typed entry off the beverage screens. Without a name in the
+     * request the record's own stays, so an old carbs entry stays recognisable too.
      */
     suspend fun updateNutritionEntry(id: String, request: NutritionWriteRequest) = withContext(Dispatchers.IO) {
         val existing = support.client().readRecord(NutritionRecord::class, id).record
@@ -237,7 +237,7 @@ internal class NutritionHealthReader(
         }
         writeNutritionEntry(
             request.copy(
-                name = existing.name,
+                name = request.name?.takeIf { it.isNotBlank() } ?: existing.name,
                 clientRecordId = clientRecordId,
                 clientRecordVersion = existing.metadata.clientRecordVersion + 1,
             ),

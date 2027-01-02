@@ -21,9 +21,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,11 +70,15 @@ private val ListEndPadding = 96.dp
 
 /** The food tab: the day's energy and macros against the goals, and what was eaten when. */
 @Composable
-fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter) {
+fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter, onOpenSavedFoods: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showGoals by remember { mutableStateOf(false) }
-    var logAt by remember { mutableStateOf<Instant?>(null) }
+    var form by rememberSaveable(stateSaver = MealFormSaver) { mutableStateOf<MealForm?>(null) }
+    val openForm = { opened: MealForm ->
+        viewModel.clearWriteError()
+        form = opened
+    }
     var toRemove by remember { mutableStateOf<NutritionEntry?>(null) }
     val requestWrite = rememberManualEntryWritePermissionRequester { viewModel.refreshWritePermission() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
@@ -111,7 +118,8 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter) {
                             )
                         },
                         onGrantWrite = { requestWrite.launch(state.writePermissions) },
-                        onAdd = { logAt = it },
+                        onAdd = { openForm(MealForm(newMealFormId(), it)) },
+                        onEdit = { openForm(MealForm(newMealFormId(), it.time, it.toMealDraft(), editingId = it.id)) },
                         onRemove = { toRemove = it },
                     )
                     state.isLoading -> FullScreenLoading()
@@ -120,7 +128,7 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter) {
             }
             if (state.canWrite) {
                 ExtendedFloatingActionButton(
-                    onClick = { logAt = defaultLogTime(state.selectedDate) },
+                    onClick = { openForm(MealForm(newMealFormId(), defaultLogTime(state.selectedDate))) },
                     icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.food_day_log)) },
                     containerColor = BrandColors.Strain,
@@ -153,16 +161,15 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter) {
                 },
             )
         }
-        logAt?.let { time ->
-            FoodPasteDialog(
+        form?.let { open ->
+            MealFormDialogs(
+                form = open,
+                state = state,
+                viewModel = viewModel,
                 unitFormatter = unitFormatter,
-                enabled = !state.isSaving,
-                initialTime = time,
-                onDismiss = { logAt = null },
-                onSave = { items, at ->
-                    logAt = null
-                    viewModel.logItems(items, at)
-                },
+                onChange = { form = it },
+                onGrantWrite = { requestWrite.launch(state.writePermissions) },
+                onOpenSavedFoods = onOpenSavedFoods,
             )
         }
         toRemove?.let { entry ->
@@ -178,6 +185,80 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter) {
     }
 }
 
+/** The meal form, and the paste window over it: backing out of a paste finds the form as it was. */
+@Composable
+private fun MealFormDialogs(
+    form: MealForm,
+    state: FoodDayUiState,
+    viewModel: FoodDayViewModel,
+    unitFormatter: UnitFormatter,
+    onChange: (MealForm?) -> Unit,
+    onGrantWrite: () -> Unit,
+    onOpenSavedFoods: () -> Unit,
+) {
+    var pasting by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.saveCompleted) {
+        if (state.saveCompleted) {
+            viewModel.onSaveCompletedHandled()
+            onChange(null)
+        }
+    }
+    val close = {
+        viewModel.clearWriteError()
+        onChange(null)
+    }
+    MealDialog(
+        form = form,
+        isSaving = state.isSaving,
+        saveError = state.writeError.takeUnless { pasting },
+        onChange = onChange,
+        onGrantWrite = onGrantWrite,
+        onDismiss = close,
+        onSave = viewModel::saveMeal,
+        onPaste = {
+            viewModel.clearWriteError()
+            pasting = true
+        },
+        onOpenSavedFoods = {
+            close()
+            onOpenSavedFoods()
+        },
+    )
+    if (pasting) {
+        FoodPasteDialog(
+            unitFormatter = unitFormatter,
+            enabled = !state.isSaving,
+            initialTime = form.time,
+            onDismiss = {
+                viewModel.clearWriteError()
+                pasting = false
+            },
+            onSave = viewModel::logItems,
+            saveError = state.writeError,
+            onGrantWrite = onGrantWrite,
+        )
+    }
+}
+
+/** What was typed survives the screen being rebuilt. */
+private val MealFormSaver = listSaver<MealForm?, String?>(
+    save = { form ->
+        form?.run {
+            listOf(formId, time.toEpochMilli().toString(), editingId, draft.title, draft.protein, draft.carbs, draft.fat, draft.energy)
+        }.orEmpty()
+    },
+    restore = { saved ->
+        saved.takeIf { it.isNotEmpty() }?.let { (formId, time, editingId) ->
+            MealForm(
+                formId = formId!!,
+                time = Instant.ofEpochMilli(time!!.toLong()),
+                editingId = editingId,
+                draft = MealDraft(saved[3]!!, saved[4]!!, saved[5]!!, saved[6]!!, saved[7]),
+            )
+        }
+    },
+)
+
 /** Now on today's page; midday on a day that is over. */
 private fun defaultLogTime(date: LocalDate): Instant =
     if (date == LocalDate.now()) Instant.now() else date.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toInstant()
@@ -190,6 +271,7 @@ internal fun FoodDayContent(
     dayNavigator: @Composable () -> Unit,
     onGrantWrite: () -> Unit,
     onAdd: (Instant) -> Unit,
+    onEdit: (NutritionEntry) -> Unit,
     onRemove: (NutritionEntry) -> Unit,
 ) {
     val timeFormatter = remember { DateTimeFormatterProvider().shortTime() }
@@ -230,7 +312,7 @@ internal fun FoodDayContent(
             item(key = "analysis") {
                 FoodAnalysisCard(food, isToday = state.selectedDate == LocalDate.now(), unitFormatter, timeFormatter)
             }
-            mealItems(food, state.canWrite, unitFormatter, timeFormatter, onAdd, onRemove)
+            mealItems(food, state.canWrite, unitFormatter, timeFormatter, onAdd, onEdit, onRemove)
         }
     }
 }
@@ -241,6 +323,7 @@ private fun LazyListScope.mealItems(
     unitFormatter: UnitFormatter,
     timeFormatter: DateTimeFormatter,
     onAdd: (Instant) -> Unit,
+    onEdit: (NutritionEntry) -> Unit,
     onRemove: (NutritionEntry) -> Unit,
 ) {
     item(key = "mealsHeading") { SectionHeading(stringResource(R.string.food_day_meals)) }
@@ -254,7 +337,14 @@ private fun LazyListScope.mealItems(
         }
     }
     items(food.meals, key = { "meal-${it.time.toEpochMilli()}" }) { meal ->
-        MealCard(meal, unitFormatter, timeFormatter, onAdd = { onAdd(meal.time) }.takeIf { canWrite }, onRemove)
+        MealCard(
+            meal = meal,
+            unitFormatter = unitFormatter,
+            timeFormatter = timeFormatter,
+            onAdd = { onAdd(meal.time) }.takeIf { canWrite },
+            onEdit = onEdit.takeIf { canWrite },
+            onRemove = onRemove,
+        )
     }
 }
 

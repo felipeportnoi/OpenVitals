@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,13 +79,22 @@ internal fun FoodTracker(
     onDeleteCustomFood: (CustomFood) -> Unit,
     onRequestWritePermission: () -> Unit,
     modifier: Modifier = Modifier,
-    onLogPastedItems: (List<PastedMealItem>, Instant) -> Unit = { _, _ -> },
+    onLogPastedItems: (List<PastedMealItem>, Instant, String) -> Unit = { _, _, _ -> },
 ) {
     val canInteract = !state.isSavingEntry && !state.isCheckingPermission
     var addingNewFood by remember { mutableStateOf(false) }
     var pastingMeal by remember { mutableStateOf(false) }
     var editingFood by remember { mutableStateOf<CustomFood?>(null) }
     var loggingFood by remember { mutableStateOf<CustomFood?>(null) }
+    // An open dialog keeps what was typed until the entry is saved, and says only its own failure.
+    var saveTried by remember { mutableStateOf(false) }
+    val saveError = state.dialogError().takeIf { saveTried }
+    LaunchedEffect(state.saveCompleted) {
+        if (state.saveCompleted) {
+            pastingMeal = false
+            loggingFood = null
+        }
+    }
     var query by rememberSaveable { mutableStateOf("") }
     val foods = state.foodOptions
     val sections = remember(foods, query) { groupFoodCatalog(foods, query) }
@@ -100,7 +110,10 @@ internal fun FoodTracker(
                 unitFormatter = unitFormatter,
                 canInteract = canInteract,
                 onNewFood = { addingNewFood = true },
-                onPasteMeal = { pastingMeal = true },
+                onPasteMeal = {
+                    saveTried = false
+                    pastingMeal = true
+                },
                 onRequestWritePermission = onRequestWritePermission,
             )
         }
@@ -133,7 +146,10 @@ internal fun FoodTracker(
                     unitFormatter = unitFormatter,
                     canLog = state.canWrite && canInteract,
                     canEdit = canInteract,
-                    onClick = { loggingFood = food },
+                    onClick = {
+                        saveTried = false
+                        loggingFood = food
+                    },
                     onEdit = { editingFood = food },
                     onDelete = { onDeleteCustomFood(food) },
                 )
@@ -146,10 +162,12 @@ internal fun FoodTracker(
             unitFormatter = unitFormatter,
             enabled = !state.isSavingEntry,
             onDismiss = { pastingMeal = false },
-            onSave = { items, entryTime ->
-                pastingMeal = false
-                onLogPastedItems(items, entryTime)
+            onSave = { items, entryTime, pasteId ->
+                saveTried = true
+                onLogPastedItems(items, entryTime, pasteId)
             },
+            saveError = saveError,
+            onGrantWrite = onRequestWritePermission,
         )
     }
     if (addingNewFood) {
@@ -187,11 +205,22 @@ internal fun FoodTracker(
             enabled = !state.isSavingEntry,
             onDismiss = { loggingFood = null },
             onSave = { amountGrams, entryTime ->
-                loggingFood = null
+                saveTried = true
                 onLogFood(food, amountGrams, entryTime)
             },
+            saveError = saveError,
+            onGrantWrite = onRequestWritePermission,
         )
     }
+}
+
+/** What an open dialog says about the last save. An amount too large is the amount field's to say. */
+private fun FoodEntryUiState.dialogError(): ScreenError? = when (entryError) {
+    null -> null
+    FoodEntryError.MISSING_WRITE_PERMISSION -> ScreenError.PermissionDenied
+    FoodEntryError.WRITE_FAILED -> writeError
+    FoodEntryError.INVALID_AMOUNT -> ScreenError.Text(R.string.food_invalid_amount)
+    FoodEntryError.INVALID_FOOD -> ScreenError.Text(R.string.food_paste_invalid)
 }
 
 /** Where the day stands, what is missing to log, and New food, above the list so a long one does not bury it. */
