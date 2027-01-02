@@ -28,17 +28,9 @@ internal class HydrationHealthReader(
      */
     suspend fun readDailyHydration(startDate: LocalDate, endDate: LocalDate): List<DailyHydration> {
         if (endDate.isBefore(startDate)) return emptyList()
-        val zone = ZoneId.systemDefault()
+        val days = support.days()
         return support.withLogging("readDailyHydration[$startDate..$endDate]", emptyList()) {
-            val hydrationByDate = dailyAggregateDateChunks(startDate, endDate)
-                .flatMap { (chunkStart, chunkEnd) ->
-                    support.aggregates().aggregateGroupByDuration(
-                        metrics = setOf(HydrationRecord.VOLUME_TOTAL),
-                        start = chunkStart.atStartOfDay(zone).toInstant(),
-                        end = chunkEnd.plusDays(1).atStartOfDay(zone).toInstant(),
-                        slicer = Duration.ofDays(1),
-                    ).byLocalDate(zone)
-                }
+            val hydrationByDate = support.dailyBuckets(setOf(HydrationRecord.VOLUME_TOTAL), startDate, endDate, days)
                 .associate { day -> day.date to day.total { it[HydrationRecord.VOLUME_TOTAL]?.inLiters } }
             dailyHydrationSeries(startDate, endDate, hydrationByDate)
         }

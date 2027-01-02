@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.sync
 
+import tech.mmarca.openvitals.core.period.withCalendarDays
 import android.util.Log
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
@@ -95,11 +96,12 @@ class BmrEstimateService @Inject constructor(
             val start = hc.historyReadStart(today.minusDays(EstimateWindowDays - 1), today, granted)
             // Strict: a failed weight read would look like "no weight", and the reconcile
             // would then delete every estimate. A failed read must abort the pass.
-            withStrictHealthConnectReads {
+            // By the calendar day, which the records it writes cover.
+            withCalendarDays { withStrictHealthConnectReads {
                 val profile = preferences.bodyProfile()
                 val estimateByDay = estimatesByDay(profile, start, today, granted)
                 hc.reconcileEstimatedBmr(window = start..today, estimateByDay = estimateByDay)
-            }
+            } }
             lastPass = now
         } catch (t: Throwable) {
             if (t is kotlinx.coroutines.CancellationException) throw t

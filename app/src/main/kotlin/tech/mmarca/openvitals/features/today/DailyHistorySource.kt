@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.today
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -116,8 +118,8 @@ class DailyHistorySource @Inject constructor(
             } else {
                 optional(emptyList()) {
                     heartRepository.loadHeartRateSamples(
-                        samplesFrom.atStartOfDay(reads.rings.zone).toInstant(),
-                        samplesUntil.atStartOfDay(reads.rings.zone).toInstant(),
+                        samplesFrom.personalStart(reads.rings.zone),
+                        samplesUntil.personalStart(reads.rings.zone),
                     )
                 }
             }
@@ -132,9 +134,12 @@ class DailyHistorySource @Inject constructor(
         )
     }
 
+    /** Steps of part of a day; null when they cannot be read. */
+    suspend fun stepsBetween(start: Instant, end: Instant): Long? = optional(null) { activityRepository.loadStepsBetween(start, end) }
+
     private suspend fun measuredStress(date: LocalDate): List<MeasuredStress> {
         val zone = ZoneId.systemDefault()
-        return strapStress.between(date.atStartOfDay(zone).toEpochSecond(), date.plusDays(1).atStartOfDay(zone).toEpochSecond())
+        return strapStress.between(date.personalStart(zone).epochSecond, date.personalEnd(zone).epochSecond)
             .map { MeasuredStress(Instant.ofEpochSecond(it.epochSecond), it.stress) }
     }
 

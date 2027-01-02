@@ -1,5 +1,8 @@
 package tech.mmarca.openvitals.healthconnect
 
+import androidx.health.connect.client.aggregate.AggregateMetric
+import tech.mmarca.openvitals.core.period.daysForReading
+import tech.mmarca.openvitals.core.period.PersonalDays
 import android.os.Build
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
@@ -89,6 +92,8 @@ internal class HealthConnectReaderSupport(
     private val diagnostics: HealthConnectDiagnostics,
     private val rateLimitMessage: (Long) -> String,
     private val syncEnabled: () -> Boolean = { true },
+    /** Brings the user's days up to date with the sleep, before a day is read. */
+    private val refreshDays: suspend () -> Unit = {},
     /** Every read hops here. A test passes its own, so the whole read runs on test time. */
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
     /** The clock the backoff is read with. A test binds it to the scheduler so a wait ends. */
@@ -368,13 +373,59 @@ internal class HealthConnectReaderSupport(
     }
 
     /**
-     * The range of a day's total: to midnight, today's too. Health Connect gives a range its share of a
+     * The range of a day's total: to its end, today's too. Health Connect gives a range its share of a
      * record that runs past it, so a total cut at now loses steps an app keeps in one all-day record.
      */
-    fun wholeDayRange(date: LocalDate): Pair<Instant, Instant> {
-        val zone = ZoneId.systemDefault()
-        return date.atStartOfDay(zone).toInstant() to date.plusDays(1).atStartOfDay(zone).toInstant()
+    suspend fun wholeDayRange(date: LocalDate): Pair<Instant, Instant> {
+        val days = days()
+        return days.startOf(date) to days.endOf(date)
     }
+
+    /** The user's days, brought up to date with the sleep the copy holds. */
+    suspend fun days(): PersonalDays {
+        refreshDays()
+        return daysForReading()
+    }
+
+    /**
+     * Totals of [metrics] for each day. Days from midnight to midnight are asked as whole days; a run with a
+     * day that turned later is asked by the hour, which every turn falls on, so no record is in two days.
+     * To be called inside a guarded read, with the [days] taken before it.
+     */
+    suspend fun dailyBuckets(
+        metrics: Set<AggregateMetric<*>>,
+        startDate: LocalDate,
+        endDate: LocalDate,
+        days: PersonalDays,
+    ): List<DayBuckets> {
+        val zone = ZoneId.systemDefault()
+        return dailyAggregateDateChunks(startDate, endDate, HourlyAggregateMaxQueryDays)
+            .map { (first, last) -> DayRun(first, last, byHour = !days.areCalendarDays(first, last, zone)) }
+            .fold(emptyList<DayRun>()) { runs, next ->
+                val open = runs.lastOrNull()
+                if (open != null && !open.byHour && !next.byHour) {
+                    runs.dropLast(1) + open.copy(last = next.last)
+                } else {
+                    runs + next
+                }
+            }
+            .flatMap { run ->
+                val chunks = if (run.byHour) listOf(run.first to run.last) else dailyAggregateDateChunks(run.first, run.last)
+                chunks.flatMap { (first, last) ->
+                    aggregates().aggregateGroupByDuration(
+                        metrics = metrics,
+                        start = days.startOf(first, zone),
+                        end = days.endOf(last, zone),
+                        slicer = if (run.byHour) Duration.ofHours(1) else Duration.ofDays(1),
+                    ).byLocalDate(zone, days)
+                }
+            }
+    }
+
+    private data class DayRun(val first: LocalDate, val last: LocalDate, val byHour: Boolean)
+
+    private fun PersonalDays.areCalendarDays(first: LocalDate, last: LocalDate, zone: ZoneId): Boolean =
+        generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.all { isCalendarDay(it, zone) }
 
     /** The range of a day's records: today's stops at now. A total takes [wholeDayRange]. */
     fun dayRange(date: LocalDate): Pair<Instant, Instant> {
@@ -406,10 +457,13 @@ private fun String.privacySafeOperationName(): String =
  * inside the one local day the bucket covers. Full buckets only; a clipped
  * tail bucket can share a date, so read through [byLocalDate].
  */
-internal fun dayBucketDate(start: Instant, end: Instant, zone: ZoneId): LocalDate =
-    Instant.ofEpochMilli((start.toEpochMilli() + end.toEpochMilli()) / 2)
-        .atZone(zone)
-        .toLocalDate()
+internal fun dayBucketDate(
+    start: Instant,
+    end: Instant,
+    zone: ZoneId,
+    days: PersonalDays = PersonalDays.Calendar,
+): LocalDate =
+    days.dayOf(Instant.ofEpochMilli((start.toEpochMilli() + end.toEpochMilli()) / 2), zone)
 
 /**
  * One local date and every bucket that landed on it. A DST fall-back leaves
@@ -465,8 +519,9 @@ internal class DayBuckets(
 /** Groups 24h aggregate buckets onto the local dates they cover, in date order. */
 internal fun List<AggregateDurationBucket>.byLocalDate(
     zone: ZoneId,
+    days: PersonalDays = PersonalDays.Calendar,
 ): List<DayBuckets> =
-    groupBy { dayBucketDate(it.startTime, it.endTime, zone) }
+    groupBy { dayBucketDate(it.startTime, it.endTime, zone, days) }
         .toSortedMap()
         .map { (date, buckets) -> DayBuckets(date, buckets) }
 

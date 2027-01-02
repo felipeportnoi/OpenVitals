@@ -1,12 +1,13 @@
 package tech.mmarca.openvitals.features.body
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.healthcalculations.model.DatePeriod
 import java.time.LocalDate
 
 @Immutable
 data class BodyDisplayState(
-    val selectedPeriod: DatePeriod = DatePeriod(LocalDate.now(), LocalDate.now()),
+    val selectedPeriod: DatePeriod = DatePeriod(currentDay(), currentDay()),
     val summary: BodySummaryDisplay = BodySummaryDisplay(),
     val ffmiReadings: List<FfmiReading> = emptyList(),
     val previousFfmiReadings: List<FfmiReading> = emptyList(),

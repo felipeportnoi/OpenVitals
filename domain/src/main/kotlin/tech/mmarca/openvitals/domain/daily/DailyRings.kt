@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.domain.daily
 
+import tech.mmarca.openvitals.core.period.personalDay
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -211,7 +212,7 @@ fun strengthByDay(workouts: List<ExerciseData>, zone: ZoneId): Map<LocalDate, St
             sessions += workout.startTime to workout.endTime
         }
     }
-    return sessions.groupBy({ it.first.atZone(zone).toLocalDate() }) { (start, end) ->
+    return sessions.groupBy({ it.first.personalDay(zone) }) { (start, end) ->
         Duration.between(start, end).toMillis() / 60_000.0
     }.mapValues { (_, minutes) ->
         StrengthDay(minutes.sum(), minutes.sumOf { min(it, StrainConstants.MaxStrengthMinutes) })

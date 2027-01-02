@@ -1,5 +1,8 @@
 package tech.mmarca.openvitals.features.today
 
+import tech.mmarca.openvitals.ui.components.axisFractionOf
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -94,14 +97,13 @@ internal fun StandingArrow(standing: MetricStanding) {
     )
 }
 
-private const val SecondsPerDay = 86_400f
-
-/** The day's stress on a midnight-to-midnight line. */
+/** The day's stress on a line from the day's start to its end. */
 internal fun StressDay.linePoints(date: LocalDate, zone: ZoneId): List<LinePoint> {
-    val start = date.atStartOfDay(zone).toInstant()
+    val start = date.personalStart(zone)
+    val end = date.personalEnd(zone)
     return points.map {
         LinePoint(
-            x = (Duration.between(start, it.time).seconds / SecondsPerDay).coerceIn(0f, 1f),
+            x = axisFractionOf(start, end, it.time),
             y = shareOf(it),
         )
     }

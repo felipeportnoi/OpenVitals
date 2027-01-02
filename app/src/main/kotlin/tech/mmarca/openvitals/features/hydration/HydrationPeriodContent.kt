@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.features.hydration
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,7 +72,7 @@ internal fun LazyListScope.hydrationPeriodContent(
     val selectedDate = chartDaySelection.selectedDate
     val selectedEntries = selectedDate?.let { date ->
         state.hydrationEntries.filter {
-            it.startTime.atZone(ZoneId.systemDefault()).toLocalDate() == date
+            it.startTime.personalDay() == date
         }
     }.orEmpty()
 
@@ -270,9 +274,9 @@ private fun HydrationIntradayChartCard(
     modifier: Modifier = Modifier,
 ) {
     val zone = ZoneId.systemDefault()
-    val dayStart = selectedDate.atStartOfDay(zone).toInstant()
-    val dayEnd = selectedDate.plusDays(1).atStartOfDay(zone).toInstant()
-    val isToday = selectedDate == LocalDate.now()
+    val dayStart = selectedDate.personalStart(zone)
+    val dayEnd = selectedDate.personalEnd(zone)
+    val isToday = selectedDate == currentDay()
     val dayMillis = Duration.between(dayStart, dayEnd).toMillis().coerceAtLeast(1L)
     val points = entries.cumulativeHydrationPoints()
     val totalLiters = points.lastOrNull()?.second ?: 0.0
@@ -338,7 +342,7 @@ private fun HydrationIntradayChartCard(
                         )
                         Spacer(Modifier.height(8.dp))
                         ChartXAxisWithYAxis {
-                            DayAxisLabels(viewport = zoom.viewport)
+                            DayAxisLabels(viewport = zoom.viewport, daySpan = dayStart to dayEnd)
                         }
                     }
                 }

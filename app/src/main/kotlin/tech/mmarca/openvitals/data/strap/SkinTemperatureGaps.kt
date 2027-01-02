@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.strap
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.SkinTemperatureRecord
 import java.time.LocalDate
@@ -27,7 +28,7 @@ class SkinTemperatureGaps internal constructor(
     )
 
     /** Null when the reason is not known: the phone has no such record, or the strap is not read directly. */
-    suspend fun of(night: LocalDate, today: LocalDate = LocalDate.now()): SkinTemperatureGap? {
+    suspend fun of(night: LocalDate, today: LocalDate = currentDay()): SkinTemperatureGap? {
         if (!isSupported()) return null
         val granted = grantedPermissions()
         if (TemperatureReadPermission !in granted) return SkinTemperatureGap.NoPermission

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.domain.daily
 
+import tech.mmarca.openvitals.core.period.personalDay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -64,12 +65,15 @@ fun detectJournalFactors(
     zone: ZoneId,
     nightScreenMinutes: Map<LocalDate, Long> = emptyMap(),
 ): (LocalDate, JournalFactor) -> Boolean? {
-    val workoutDays = workoutStarts.map { it.atZone(zone).toLocalDate() }.toSet()
-    val caffeineByDay = caffeineTimes.groupBy({ it.atZone(zone).toLocalDate() }) { it.atZone(zone).toLocalTime() }
+    val workoutDays = workoutStarts.map { it.personalDay(zone) }.toSet()
+    val caffeineByDay = caffeineTimes.groupBy { it.personalDay(zone) }
     return { date, factor ->
         when (factor) {
             JournalFactor.WORKOUT -> date in workoutDays
-            JournalFactor.LATE_CAFFEINE -> caffeineByDay[date]?.any { !it.isBefore(LateCaffeineFrom) }
+            JournalFactor.LATE_CAFFEINE -> caffeineByDay[date]?.any { drink ->
+                // A drink after midnight, before the day turned, is later still.
+                !drink.isBefore(date.atTime(LateCaffeineFrom).atZone(zone).toInstant())
+            }
             JournalFactor.NIGHT_SCREEN -> nightScreenMinutes[date]?.let(::isNightScreen)
             JournalFactor.ALCOHOL -> null
         }

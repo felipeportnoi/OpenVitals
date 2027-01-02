@@ -29,6 +29,11 @@ Use these docs together:
 
 If code and docs disagree, prefer the docs for new work and refactor toward them incrementally.
 
+## Working Rules
+
+- **State file.** `ESTADO.local.md` at the root says what is done, in progress and left, and the mistakes that must not happen again. Read it at the start of each task and update it at the end. A lesson goes in only when something really went wrong; take out what no longer serves. It is local (listed in `.git/info/exclude`): never commit it, and put no personal or health data in it. Create it when it is missing.
+- **Five attempts per problem.** When a test or a build still fails at the fifth, stop that item, write down what was tried in the state file and tell the user. Another item that does not depend on it may go on.
+
 ## Current State
 
 The codebase already has aligned period-based detail screens for:
@@ -103,6 +108,7 @@ Do not break these without an explicit decision. They are app-wide, and each has
 - **Text that leaves the app is structure, not data.** Reports, the crash draft and the diagnostics log hold counts, types, reasons and masked error text, never a value, a record's time, a name or a file name. Exception text goes through `core/privacy/PrivacyRedactor`; a copy goes through `sensitiveTextClip`; a log line logs a count or passes the throwable, never a value. Seed `PrivacySentinels` in a test of any new report.
 - **Nothing waits on the main thread.** No `runBlocking` in `app/src/main` (`NoRunBlockingRatchetTest` holds the allow-list). A receiver never holds a broadcast for a Health Connect read. Composables `remember` any pass over samples.
 - **This fork ships English and Brazilian Portuguese only.** `values/` and `values-pt/` are the only string catalogs; `values-pt` is written in Brazilian Portuguese (você, not tu; tela, arquivo, salvar, celular). A new string goes to both, with the plural shape each needs; `python3 scripts/verify-translations.py` checks them. `AppLanguage` offers only these two; a stored choice of a removed language falls back to the device setting. Do not bring back the upstream `values-*` directories when merging from upstream. See [translations.md](docs/engineering/translations.md).
+- **One rule for when a day turns.** `PersonalDays` (`core/period`, in `:domain`) says where each of the user's days begins: with the night, or at midnight by the setting. What a screen shows of a day uses `currentDay()`, `personalDay()`, `personalStart()` and `personalEnd()`, never `LocalDate.now()` or `atStartOfDay`; what is written to Health Connect or kept by the calendar runs in `withCalendarDays`. See "When a day turns" in the architecture doc.
 - **One copy of each health calculation.** A formula lives in the `health-calculations/` submodule, not in `domain/` or a feature. Moving the submodule changes OpenWatch's numbers too, so it moves in both apps together.
 - **Room is at version 31.** A new entity means a `MIGRATION_31_32` and a bump, not `fallbackToDestructiveMigration`.
 - **Health Connect records have one local copy.** `HealthMirrorDatabase` (`health_mirror.db`, its own version) is that copy; no table of `OpenVitalsDatabase` and no new cache may hold a Health Connect record or a summary of one. `HealthRecordInternals.java` is the only file that may call the Health Connect library's internal or restricted API (record and response constructors, `AggregateMetric.metricKey`); lint's `RestrictedApi` is suppressed there and nowhere else for it. The mirror is live: read "Health Connect mirror" in [docs/engineering/architecture.md](docs/engineering/architecture.md) for what it holds before relying on it.

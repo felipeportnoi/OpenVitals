@@ -22,6 +22,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import tech.mmarca.openvitals.core.period.DayTurn
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordCodec
 import tech.mmarca.openvitals.data.mirror.db.MirrorTypeStateEntity
@@ -163,6 +164,7 @@ class ImportedClientRecordIdLookupTest {
                 writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
                 changeTime = tech.mmarca.openvitals.core.performance.HealthDataChangeTime(),
                 mirrorDatabase = mirrorDatabase,
+                dayTurn = { DayTurn.AT_MIDNIGHT },
             ),
         )
     }

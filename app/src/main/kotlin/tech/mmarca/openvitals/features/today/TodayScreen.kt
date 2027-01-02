@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.today
 
+import tech.mmarca.openvitals.core.period.currentDay
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -134,7 +135,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                     dayNavigator = {
                         DayPill(
                             date = state.selectedDate,
-                            canGoForward = state.selectedDate.isBefore(LocalDate.now()),
+                            canGoForward = state.selectedDate.isBefore(currentDay()),
                             onPreviousDay = viewModel::previousDay,
                             onNextDay = viewModel::nextDay,
                             onOpenCalendar = { showDatePicker = true },
@@ -147,7 +148,7 @@ fun TodayScreen(viewModel: TodayViewModel, unitFormatter: UnitFormatter, navigat
                         }
                     },
                     liveBpm = { liveHeartRate.value },
-                    movement = if (state.hasStrap && state.selectedDate == LocalDate.now()) ({ movement.value }) else null,
+                    movement = if (state.hasStrap && state.selectedDate == currentDay()) ({ movement.value }) else null,
                 )
                 else -> ErrorMessage(stringResource(R.string.message_no_dashboard_data))
             }
@@ -250,7 +251,7 @@ private fun LazyListScope.dayItems(
         ActivitiesSection(
             activities = display.activities,
             date = date,
-            canStart = date == LocalDate.now(),
+            canStart = date == currentDay(),
             navigation = navigation,
             unitFormatter = unitFormatter,
             timeFormatter = timeFormatter,
@@ -264,7 +265,7 @@ private fun LazyListScope.dayItems(
         }
     }
     item(key = "journal") {
-        JournalCard(display.journalWeek, today = LocalDate.now(), onOpen = navigation.onOpenJournal, modifier = gutter)
+        JournalCard(display.journalWeek, today = currentDay(), onOpen = navigation.onOpenJournal, modifier = gutter)
     }
 }
 

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.readiness
 
+import tech.mmarca.openvitals.core.period.currentDay
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
 import androidx.compose.foundation.background
@@ -96,7 +97,7 @@ private fun ReadinessScoreDetailsScreen(
                     ErrorMessage(state.error?.resolve() ?: stringResource(R.string.unknown_error))
                 state.insight != null -> ReadinessScoreDetailsContent(
                     state = state,
-                    canGoForward = state.selectedDate.isBefore(LocalDate.now()),
+                    canGoForward = state.selectedDate.isBefore(currentDay()),
                     onPreviousDay = viewModel::previousDay,
                     onNextDay = viewModel::nextDay,
                     onOpenCalendar = { showDatePicker = true },

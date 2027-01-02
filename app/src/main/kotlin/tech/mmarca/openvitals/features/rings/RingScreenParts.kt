@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.rings
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -112,7 +113,7 @@ internal fun DayDetailScaffold(viewModel: DayDetailViewModel, content: LazyListS
                     item(key = "day") {
                         DayNavigator(
                             date = state.selectedDate,
-                            canGoForward = state.selectedDate.isBefore(LocalDate.now()),
+                            canGoForward = state.selectedDate.isBefore(currentDay()),
                             onPreviousDay = viewModel::previousDay,
                             onNextDay = viewModel::nextDay,
                             onOpenCalendar = { showDatePicker = true },

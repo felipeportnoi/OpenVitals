@@ -17,6 +17,8 @@ import tech.mmarca.healthcalculations.model.asleepDurationMs
 import tech.mmarca.healthcalculations.model.dailySleepSummary
 import tech.mmarca.healthcalculations.model.sleepSessionsUnionMs
 import tech.mmarca.healthcalculations.preferences.SleepWindow
+import tech.mmarca.openvitals.core.period.DayTurn
+import tech.mmarca.openvitals.core.period.PersonalDays
 
 /*
  * Which sleep is a day's night and which are its naps, at any hour: what the source (Zepp, the strap, a watch)
@@ -111,3 +113,7 @@ private fun nightOf(stretch: List<SleepData>, date: LocalDate, zone: ZoneId): Sl
     return dailySleepSummary(stretch, start.toLocalDate().plusDays(1), SleepWindow(start.hour, start.hour), zone)
         ?.let { if (it.id.startsWith(MERGED_NIGHT_ID_PREFIX)) it.copy(id = MERGED_NIGHT_ID_PREFIX + date) else it }
 }
+
+/** The user's days, from the sleep that ends each of them. */
+fun personalDays(sessions: List<SleepData>, turn: DayTurn, zone: ZoneId): PersonalDays =
+    PersonalDays(mainSleepPerNight(sessions, zone).mapValues { (_, night) -> night.startTime }, turn)

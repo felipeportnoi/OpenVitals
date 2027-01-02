@@ -718,7 +718,16 @@ A blocked main thread is an "app isn't responding" dialog. A broadcast receiver 
 
 When the dialog does appear, Android keeps the trace. `AnrExitInfo` reads it into the report email and the debug log export, with the system's reason masked. On a device: `adb shell dumpsys activity exit-info tech.mmarca.openvitals`.
 
-### 5. Text that leaves the app is structure, not data
+### 5. When a day turns
+
+[`PersonalDays`](../../domain/src/main/kotlin/tech/mmarca/openvitals/core/period/PersonalDays.kt) is the one rule for where a day begins. A day starts when its night (`sleepDays`) did, when that was after midnight, moved up to the whole hour so that it falls between Health Connect's hour totals; whoever slept before midnight turns at midnight. Without sleep the evening goes on until `PersonalDays.LatestTurn` (06:00, the one constant to change), and so it does for a sleep begun later than that. Days nobody tracked sleep on, with no night in the week before, go from midnight to midnight. Naps turn nothing, but a sleep of an hour or more after midnight is the day's night until a longer one arrives. The days follow one another without a gap or an overlap, so their sums are the sum of the records.
+
+- **Where it comes from.** `PersonalDaysSource` reads two years of sleep into `PersonalDays.flow` and reads again when the health data changed, so a late or corrected night moves what was filed by itself. Only grouping changes: no record is written or moved. Sleep that could not be read leaves the days as they were. The nights are not stored, so an app started before `LatestTurn` waits up to two seconds for them (`rememberDaysKnown`): no screen opens on an empty new day.
+- **The setting.** `DayTurnPreferences`, in the display settings: when I sleep (the default) or at midnight.
+- **How a total is asked.** `HealthConnectReaderSupport.dailyBuckets` asks calendar days as before, and by the hour the stretches that hold a day which is not one. The band counts its steps from midnight; `TodayMovement` converts.
+- **What stays by the calendar.** What is written or kept by the calendar day: the distance and BMR estimates (`withCalendarDays`), Body Energy, medication, the cycle, and what OpenLink shares. Resting heart rate and HRV belong to the day the user woke on, as sleep does.
+
+### 6. Text that leaves the app is structure, not data
 
 Anything the user can copy, save, share or email holds structure only: counts, record types, units, reasons, row and column numbers, class names and stack frames. Never a record's value or time, a name, a file name or location, an address or an identifier. A report the user posts on a public issue must be safe to post.
 

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.sleep
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 import androidx.lifecycle.ViewModel
@@ -43,7 +44,7 @@ import kotlinx.coroutines.withContext
 data class SleepUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.WEEK,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val dailyGoalHours: Double = MetricDailyGoalKey.SLEEP_HOURS.defaultValue,
     val sessions: List<SleepData> = emptyList(),
@@ -74,7 +75,7 @@ class SleepViewModel @Inject constructor(
     private val initialWeekPeriodMode = periodPreferences.weekPeriodMode
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
-        initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
+        initialDate = savedStateHandle.selectedDayOrNull() ?: currentDay(),
         initialWeekPeriodMode = initialWeekPeriodMode,
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.SLEEP, range)

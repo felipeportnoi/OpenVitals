@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.caffeine
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -42,7 +43,7 @@ import tech.mmarca.openvitals.navigation.selectedDayOrNull
 data class CaffeineUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.DAY,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     /** Every drink loaded, the modeling lookback included. */
     val entries: List<CaffeineEntry> = emptyList(),
@@ -77,7 +78,7 @@ class CaffeineViewModel @Inject constructor(
 
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
-        initialDate = savedStateHandle.selectedDayOrNull() ?: LocalDate.now(),
+        initialDate = savedStateHandle.selectedDayOrNull() ?: currentDay(),
         initialWeekPeriodMode = initialWeekPeriodMode,
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.CAFFEINE, range)

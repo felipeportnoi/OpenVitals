@@ -269,7 +269,7 @@ fun <T> DayTimelineLinePlot(
             )
             Spacer(Modifier.height(8.dp))
             ChartXAxisWithYAxis {
-                DayAxisLabels(viewport = zoom.viewport)
+                DayAxisLabels(viewport = zoom.viewport, daySpan = dayStart to dayEnd)
             }
         }
     }

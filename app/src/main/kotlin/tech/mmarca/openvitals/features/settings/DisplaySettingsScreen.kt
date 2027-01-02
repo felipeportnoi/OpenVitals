@@ -118,6 +118,14 @@ private fun LazyListScope.displaySettingsCards(
     }
     item { SettingsCardSpacer() }
     item {
+        DayTurnCard(
+            selected = state.dayTurn,
+            onSelect = viewModel::selectDayTurn,
+            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+        )
+    }
+    item { SettingsCardSpacer() }
+    item {
         ActivityWeekModeCard(
             selected = state.activityWeekMode,
             onSelect = viewModel::selectActivityWeekMode,

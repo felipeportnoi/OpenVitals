@@ -43,6 +43,7 @@ import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 import java.util.Locale
 import tech.mmarca.openvitals.ui.components.AppBarState
 import tech.mmarca.openvitals.ui.components.LocalAppBarState
+import tech.mmarca.openvitals.ui.components.rememberDaysKnown
 import tech.mmarca.openvitals.ui.components.SecureWindow
 
 @AndroidEntryPoint
@@ -139,7 +140,7 @@ class MainActivity : AppCompatActivity() {
                     LocalAppBarState provides rememberedAppBarState,
                 ) {
                     AppLockGate(enabled = preferencesRepository.appLockEnabled) {
-                        AppNavigation(
+                        if (rememberDaysKnown(healthRepository::readDays)) AppNavigation(
                             unitFormatter = unitFormatter,
                             dateTimeFormatterProvider = dateTimeFormatterProvider,
                             startDestination = resolvedStartDestination,

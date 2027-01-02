@@ -7,10 +7,12 @@ import io.mockk.every
 import io.mockk.mockk
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import tech.mmarca.openvitals.core.period.PersonalDays
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.repository.contract.ActivityRepository
 import tech.mmarca.openvitals.data.repository.contract.FakePreferences
@@ -107,6 +109,23 @@ class FoodDayViewModelTest {
         assertThat(state.saveCompleted).isTrue()
         assertThat(state.food!!.energyKcal).isEqualTo(120.0)
         assertThat(state.food!!.macros.protein).isEqualTo(30.0)
+    }
+
+    @Test fun `a meal after midnight keeps its own time and shows on the day still going on`() = runTest {
+        val written = mutableListOf<NutritionWriteRequest>()
+        coEvery { nutrition.writeNutritionEntry(capture(written)) } returns "id"
+        val zone = ZoneId.systemDefault()
+        val at = today.atTime(0, 20).atZone(zone).toInstant()
+        PersonalDays.update(PersonalDays(mapOf(today to today.atTime(0, 40).atZone(zone).toInstant())))
+        try {
+            val vm = viewModel()
+            vm.saveMeal(lunch.copy(time = at))
+
+            assertThat(vm.settled().selectedDate).isEqualTo(today.minusDays(1))
+            assertThat(written.single().time).isEqualTo(at)
+        } finally {
+            PersonalDays.update(PersonalDays())
+        }
     }
 
     @Test fun `a meal that fails keeps its form open, and trying again is the same record`() = runTest {

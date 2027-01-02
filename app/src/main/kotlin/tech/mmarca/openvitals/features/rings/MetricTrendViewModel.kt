@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.rings
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -37,7 +38,7 @@ data class MetricTrendUiState(
     val metric: DailyMetric,
     val span: TrendSpan = TrendSpan.WEEK,
     /** The last day of the run shown. */
-    val last: LocalDate = LocalDate.now(),
+    val last: LocalDate = currentDay(),
     val trend: MetricTrend? = null,
     /** Why a run up to today has no skin temperature, when that is known. */
     val gap: SkinTemperatureGap? = null,
@@ -67,7 +68,7 @@ class MetricTrendViewModel @Inject constructor(
             metric = savedStateHandle.get<String>(TREND_METRIC_ARG)
                 ?.let { name -> DailyMetric.entries.firstOrNull { it.name == name } }
                 ?: DailyMetric.RECOVERY,
-            last = (savedStateHandle.selectedDayOrNull() ?: LocalDate.now()).coerceAtMost(LocalDate.now()),
+            last = (savedStateHandle.selectedDayOrNull() ?: currentDay()).coerceAtMost(currentDay()),
         ),
     )
     val uiState: StateFlow<MetricTrendUiState> = _uiState.asStateFlow()
@@ -100,7 +101,7 @@ class MetricTrendViewModel @Inject constructor(
     fun nextPeriod() = moveTo(_uiState.value.last.plusDays(_uiState.value.span.days))
 
     private fun moveTo(last: LocalDate) {
-        _uiState.value = _uiState.value.copy(last = last.coerceAtMost(LocalDate.now()), trend = null)
+        _uiState.value = _uiState.value.copy(last = last.coerceAtMost(currentDay()), trend = null)
         load()
     }
 
@@ -129,7 +130,7 @@ class MetricTrendViewModel @Inject constructor(
 
     private suspend fun gapOf(state: MetricTrendUiState, trend: MetricTrend): SkinTemperatureGap? {
         val isEmpty = state.metric == DailyMetric.SKIN_TEMPERATURE && trend.average == null
-        return if (isEmpty && state.last == LocalDate.now()) optional(null) { temperatureGaps.of(state.last) } else null
+        return if (isEmpty && state.last == currentDay()) optional(null) { temperatureGaps.of(state.last) } else null
     }
 
     private suspend fun read(run: Run): List<DailyMetricValues> {

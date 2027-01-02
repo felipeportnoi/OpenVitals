@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.food
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -109,7 +110,7 @@ fun FoodDayScreen(viewModel: FoodDayViewModel, unitFormatter: UnitFormatter, onO
                         dayNavigator = {
                             DayNavigator(
                                 date = state.selectedDate,
-                                canGoForward = state.selectedDate.isBefore(LocalDate.now()),
+                                canGoForward = state.selectedDate.isBefore(currentDay()),
                                 onPreviousDay = viewModel::previousDay,
                                 onNextDay = viewModel::nextDay,
                                 onOpenCalendar = { showDatePicker = true },
@@ -239,7 +240,7 @@ private val MealFormSaver = listSaver<MealForm?, String?>(
 
 /** Now on today's page; midday on a day that is over. */
 private fun defaultLogTime(date: LocalDate): Instant =
-    if (date == LocalDate.now()) Instant.now() else date.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toInstant()
+    if (date == currentDay()) Instant.now() else date.atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toInstant()
 
 @Composable
 internal fun FoodDayContent(
@@ -288,7 +289,7 @@ internal fun FoodDayContent(
             item(key = "energy") { EnergyCard(food, state.burnedKcal, state.exerciseKcal, unitFormatter) }
             item(key = "macros") { MacrosCard(food, unitFormatter) }
             item(key = "analysis") {
-                FoodAnalysisCard(food, isToday = state.selectedDate == LocalDate.now(), unitFormatter, timeFormatter)
+                FoodAnalysisCard(food, isToday = state.selectedDate == currentDay(), unitFormatter, timeFormatter)
             }
             mealItems(food, state.canWrite, unitFormatter, timeFormatter, onAdd, onEdit, onRemove)
         }

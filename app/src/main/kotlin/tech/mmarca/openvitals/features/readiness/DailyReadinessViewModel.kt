@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.readiness
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -36,7 +37,7 @@ import tech.mmarca.openvitals.domain.usecase.LoadDashboardDayUseCase
 
 @Immutable
 data class DailyReadinessUiState(
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val data: DashboardData? = null,
     val insight: DailyReadinessInsight? = null,
     val goals: DailyReadinessGoalInputs = DailyReadinessGoalInputs(),
@@ -105,18 +106,18 @@ class DailyReadinessViewModel @Inject constructor(
         refreshPreferences()
         // Reload on return to today: ON_RESUME is the only signal data may have changed.
         if (!userPinnedPastDay) {
-            load(LocalDate.now())
+            load(currentDay())
         }
     }
 
     fun previousDay() {
         val date = _uiState.value.selectedDate.minusDays(1)
-        userPinnedPastDay = date.isBefore(LocalDate.now())
+        userPinnedPastDay = date.isBefore(currentDay())
         load(date)
     }
 
     fun nextDay() {
-        val today = LocalDate.now()
+        val today = currentDay()
         val next = _uiState.value.selectedDate.plusDays(1)
         if (!next.isAfter(today)) {
             userPinnedPastDay = next.isBefore(today)
@@ -125,14 +126,14 @@ class DailyReadinessViewModel @Inject constructor(
     }
 
     fun selectDate(date: LocalDate) {
-        val today = LocalDate.now()
+        val today = currentDay()
         val clampedDate = date.coerceAtMost(today)
         userPinnedPastDay = clampedDate.isBefore(today)
         load(clampedDate)
     }
 
     fun load(date: LocalDate, refreshMode: RefreshMode = RefreshMode.NORMAL) {
-        val clampedDate = date.coerceAtMost(LocalDate.now())
+        val clampedDate = date.coerceAtMost(currentDay())
         loadCoordinator.launch(viewModelScope) load@{
             val activityWeekMode = periodPreferences.activityWeekMode
             val goals = dailyReadinessGoals(dailyGoalPreferences, hydrationGoalPreferences)

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.navigation
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -319,7 +320,7 @@ fun AppNavigation(
             tabRoutes(navController, unitFormatter)
 
             val areaNavigation = AreaNavigation(
-                onOpenMetric = { metric -> navController.navigate(dashboardTileDestination(metric, LocalDate.now())) },
+                onOpenMetric = { metric -> navController.navigate(dashboardTileDestination(metric, currentDay())) },
                 onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
                 onOpenStats = {
                     // The area screens open from that tab, so it is usually right behind.
@@ -425,7 +426,7 @@ fun AppNavigation(
                 val selectedDate = entry.arguments
                     ?.getString(TRAINING_READINESS_DATE_ARG)
                     ?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
-                    ?: java.time.LocalDate.now()
+                    ?: currentDay()
                 TrainingReadinessDetailsScreen(
                     viewModel = dailyReadinessViewModel,
                     selectedDate = selectedDate,
@@ -440,7 +441,7 @@ fun AppNavigation(
                 val selectedDate = entry.arguments
                     ?.getString(STRESS_DATE_ARG)
                     ?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
-                    ?: java.time.LocalDate.now()
+                    ?: currentDay()
                 StressDetailsScreen(
                     viewModel = dailyReadinessViewModel,
                     selectedDate = selectedDate,

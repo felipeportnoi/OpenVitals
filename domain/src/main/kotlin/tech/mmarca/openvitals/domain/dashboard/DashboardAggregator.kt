@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.domain.dashboard
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -97,8 +99,8 @@ object DashboardAggregator {
     }
 
     fun List<ExerciseData>.cardioLoadWindows(date: LocalDate, zone: ZoneId): List<CardioLoadTimeWindow> {
-        val dayStart = date.atStartOfDay(zone).toInstant()
-        val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant()
+        val dayStart = date.personalStart(zone)
+        val dayEnd = date.personalEnd(zone)
         return mapNotNull { workout ->
             if (!workout.endTime.isAfter(dayStart) || !workout.startTime.isBefore(dayEnd)) return@mapNotNull null
             CardioLoadTimeWindow(
@@ -109,8 +111,8 @@ object DashboardAggregator {
     }
 
     fun List<ExerciseData>.intensityWorkoutInputs(date: LocalDate, zone: ZoneId): List<IntensityWorkoutInput> {
-        val dayStart = date.atStartOfDay(zone).toInstant()
-        val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant()
+        val dayStart = date.personalStart(zone)
+        val dayEnd = date.personalEnd(zone)
         return mapNotNull { workout ->
             if (!workout.endTime.isAfter(dayStart) || !workout.startTime.isBefore(dayEnd)) return@mapNotNull null
             val overlapStart = maxOf(workout.startTime, dayStart)

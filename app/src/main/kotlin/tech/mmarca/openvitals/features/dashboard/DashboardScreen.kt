@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import tech.mmarca.openvitals.core.period.currentDay
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -141,7 +142,7 @@ fun DashboardScreen(
                     display = display,
                     unitFormatter = unitFormatter,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
-                    canGoForward = selectedDate.isBefore(LocalDate.now()),
+                    canGoForward = selectedDate.isBefore(currentDay()),
                     isRefreshing = state.isRefreshing && !pullRefreshRequested,
                     syncPaused = hcUx.syncPaused,
                     // Rate-limited is not "no data": the banner counts down to the retry of the tiles

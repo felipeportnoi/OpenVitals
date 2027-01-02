@@ -8,7 +8,7 @@ import tech.mmarca.healthcalculations.model.DatePeriod
 fun periodFor(
     range: TimeRange,
     anchorDate: LocalDate,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
     weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     clipCurrentWeekToToday: Boolean = true,
 ): DatePeriod = when (range) {
@@ -56,7 +56,7 @@ fun periodFor(
 fun displayPeriodFor(
     range: TimeRange,
     anchorDate: LocalDate,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
     weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 ): DatePeriod =
     periodFor(
@@ -70,7 +70,7 @@ fun displayPeriodFor(
 fun previousPeriodFor(
     range: TimeRange,
     anchorDate: LocalDate,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
     weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 ): DatePeriod =
     PeriodSelection(
@@ -90,7 +90,7 @@ fun baselinePeriodBefore(
 fun periodWindowsFor(
     range: TimeRange,
     anchorDate: LocalDate,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
     baselineDays: Long = DefaultBaselineDays,
     weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 ): PeriodWindows {

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.achievements
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -39,7 +40,7 @@ data class AchievementsUiState(
 @Immutable
 data class AchievementStats(
     val startDate: LocalDate = LegacyActivityStartDate,
-    val endDate: LocalDate = LocalDate.now(),
+    val endDate: LocalDate = currentDay(),
     val trackedDays: Int = 0,
     val maxDailySteps: Long = 0L,
     val totalDistanceMeters: Double = 0.0,
@@ -77,7 +78,7 @@ class AchievementsViewModel @Inject constructor(
         load()
     }
 
-    fun load(today: LocalDate = LocalDate.now()) {
+    fun load(today: LocalDate = currentDay()) {
         val end = today
         val start = LegacyActivityStartDate
         loadCoordinator.launch(viewModelScope) load@{

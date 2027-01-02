@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.manualentry.hydration
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -202,7 +204,7 @@ class HydrationEntryViewModel @Inject constructor(
         )
     }
 
-    fun refreshTodayHydration(today: LocalDate = LocalDate.now()) {
+    fun refreshTodayHydration(today: LocalDate = currentDay()) {
         viewModelScope.launch {
             runCatching {
                 repository.loadDailyHydration(today, today).sumOf { it.liters }
@@ -487,7 +489,7 @@ class HydrationEntryViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            val endDate = LocalDate.now()
+            val endDate = currentDay()
             val startDate = endDate.minusDays(FrequentHydrationDrinkLookbackDays - 1)
             runCatching {
                 val hydrationEntries = repository.loadHydrationEntries(startDate, endDate)
@@ -651,7 +653,7 @@ internal fun isValidCustomDrinkNutrientValue(value: Double): Boolean =
     isValidNutrientInputValue(value)
 
 private fun Instant.isToday(): Boolean =
-    atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
+    personalDay() == currentDay()
 
 private object NoopNutritionRepository : NutritionRepository {
     override val nutritionWritePermissions: Set<String> = emptySet()

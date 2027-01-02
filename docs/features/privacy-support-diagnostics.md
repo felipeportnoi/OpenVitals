@@ -31,7 +31,7 @@ The connected-device features keep that boundary rather than widening it. Blueto
 
 ## Diagnostics
 
-Diagnostics surfaces help users and maintainers understand local issues without sending health data automatically. They can include app version information, debug build separation, import reports, logs, and crash-report email drafts. Each holds structure, not data: counts, types, reasons and masked error text. See [Text that leaves the app is structure, not data](../engineering/architecture.md#5-text-that-leaves-the-app-is-structure-not-data).
+Diagnostics surfaces help users and maintainers understand local issues without sending health data automatically. They can include app version information, debug build separation, import reports, logs, and crash-report email drafts. Each holds structure, not data: counts, types, reasons and masked error text. See [Text that leaves the app is structure, not data](../engineering/architecture.md#6-text-that-leaves-the-app-is-structure-not-data).
 
 Diagnostics builds add two cards that are useful when data appears to be missing:
 

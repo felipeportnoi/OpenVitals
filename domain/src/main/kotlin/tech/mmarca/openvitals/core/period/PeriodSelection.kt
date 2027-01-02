@@ -7,7 +7,7 @@ data class PeriodSelection(
     val selectedRange: TimeRange,
     val selectedDate: LocalDate,
 ) {
-    fun selectRange(range: TimeRange, today: LocalDate = LocalDate.now()): PeriodSelection =
+    fun selectRange(range: TimeRange, today: LocalDate = currentDay()): PeriodSelection =
         copy(selectedRange = range, selectedDate = selectedDate.coerceAtMost(today))
 
     fun previousPeriod(
@@ -16,7 +16,7 @@ data class PeriodSelection(
         copy(selectedDate = selectedRange.shift(selectedDate, steps = -1, weekPeriodMode = weekPeriodMode))
 
     fun nextPeriod(
-        today: LocalDate = LocalDate.now(),
+        today: LocalDate = currentDay(),
         weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     ): PeriodSelection {
         val nextDate = selectedRange.shift(selectedDate, steps = 1, weekPeriodMode = weekPeriodMode)
@@ -28,11 +28,11 @@ data class PeriodSelection(
         }
     }
 
-    fun selectDate(date: LocalDate, today: LocalDate = LocalDate.now()): PeriodSelection =
+    fun selectDate(date: LocalDate, today: LocalDate = currentDay()): PeriodSelection =
         copy(selectedDate = date.coerceAtMost(today))
 
     fun period(
-        today: LocalDate = LocalDate.now(),
+        today: LocalDate = currentDay(),
         weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     ): DatePeriod =
         periodFor(selectedRange, selectedDate, today, weekPeriodMode)

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.journal
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +42,7 @@ import tech.mmarca.openvitals.features.today.DailyRingSources
 
 @Immutable
 data class JournalUiState(
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val display: JournalDisplay? = null,
     val isLoading: Boolean = true,
     val error: ScreenError? = null,
@@ -83,18 +84,18 @@ class JournalViewModel @Inject constructor(
             resumedOnce = true
             return
         }
-        load(if (userPinnedPastDay) _uiState.value.selectedDate else LocalDate.now())
+        load(if (userPinnedPastDay) _uiState.value.selectedDate else currentDay())
     }
 
     fun previousDay() = selectDate(_uiState.value.selectedDate.minusDays(1))
 
     fun nextDay() {
         val next = _uiState.value.selectedDate.plusDays(1)
-        if (!next.isAfter(LocalDate.now())) selectDate(next)
+        if (!next.isAfter(currentDay())) selectDate(next)
     }
 
     fun selectDate(date: LocalDate) {
-        val today = LocalDate.now()
+        val today = currentDay()
         val clamped = date.coerceAtMost(today)
         userPinnedPastDay = clamped.isBefore(today)
         load(clamped)
@@ -137,7 +138,7 @@ class JournalViewModel @Inject constructor(
     }
 
     private suspend fun loadDisplay(selectedDate: LocalDate): JournalDisplay = coroutineScope {
-        val today = LocalDate.now()
+        val today = currentDay()
         val first = today.minusDays(JournalWindowDays - 1)
         val windowStart = minOf(first, selectedDate)
         val baselineStart = windowStart.minusDays(VitalsHistoryDays)

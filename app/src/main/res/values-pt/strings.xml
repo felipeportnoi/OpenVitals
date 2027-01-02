@@ -1874,6 +1874,11 @@
     <string name="settings_chart_aggregation_min5">5 minutos</string>
     <string name="settings_chart_aggregation_min10">10 minutos</string>
     <string name="settings_chart_aggregation_min30">30 minutos</string>
+    <string name="settings_day_turn_title">O dia vira</string>
+    <string name="settings_day_turn_sleep">Quando eu durmo</string>
+    <string name="settings_day_turn_midnight">À meia-noite</string>
+    <string name="settings_day_turn_sleep_body">Depois da meia-noite, passos, comida e o resto continuam contando no dia anterior até você dormir, ou até as %1$dh da manhã no máximo. Cochilo não vira o dia.</string>
+    <string name="settings_day_turn_midnight_body">Cada dia vai de meia-noite a meia-noite, seja qual for a hora em que você dorme.</string>
     <string name="settings_activity_week_title">Datas móveis</string>
     <string name="settings_activity_week_body">Use janelas móveis de 7, 30 e 365 dias em vez da semana, mês e ano do calendário.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendário</string>

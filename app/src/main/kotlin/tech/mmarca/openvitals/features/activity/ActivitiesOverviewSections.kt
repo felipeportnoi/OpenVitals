@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.core.period.personalDay
 import tech.mmarca.openvitals.ui.components.plotSemanticSummary
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsTextButton
@@ -899,7 +900,7 @@ internal fun LazyListScope.workoutDataConfidence(
         DataConfidenceCard(
             confidence = dataConfidence(
                 period = period,
-                trackedDates = workouts.map { it.startTime.atZone(zone).toLocalDate() },
+                trackedDates = workouts.map { it.startTime.personalDay(zone) },
                 sampleCount = workouts.size,
                 sources = workouts.map { it.source },
                 valueKind = DataValueKind.MEASURED,
@@ -1102,7 +1103,7 @@ internal fun workoutStatisticsValues(
 internal fun workoutDailyGoalValues(workouts: List<ExerciseData>): List<DailyGoalValue> {
     val zone = ZoneId.systemDefault()
     return workouts
-        .groupBy { it.startTime.atZone(zone).toLocalDate() }
+        .groupBy { it.startTime.personalDay(zone) }
         .map { (date, dayWorkouts) ->
             DailyGoalValue(
                 date = date,

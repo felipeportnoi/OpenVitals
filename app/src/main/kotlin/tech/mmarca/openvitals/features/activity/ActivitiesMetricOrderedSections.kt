@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.core.period.personalDay
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -189,7 +190,7 @@ internal fun LazyListScope.renderActivitiesOrderedContent(
         }
         section(MetricDetailSectionId.PERIOD_CHART, state.workouts.isNotEmpty()) {
             val values = state.workouts
-                .groupBy { it.startTime.atZone(ZoneId.systemDefault()).toLocalDate() }
+                .groupBy { it.startTime.personalDay() }
                 .map { (date, dayWorkouts) ->
                     PeriodChartValue(
                         date = date,
@@ -218,7 +219,7 @@ internal fun LazyListScope.renderActivitiesOrderedContent(
                 val zone = ZoneId.systemDefault()
                 PaginatedEntryList(
                     title = entryListTitle(date, dateTimeFormatterProvider),
-                    entries = state.workouts.filter { it.startTime.atZone(zone).toLocalDate() == date },
+                    entries = state.workouts.filter { it.startTime.personalDay(zone) == date },
                 ) { workout, rowModifier ->
                     ActivityOverviewWorkoutRow(
                         workout = workout,
@@ -565,7 +566,7 @@ private fun WorkoutDataConfidenceSectionContent(
     DataConfidenceCard(
         confidence = dataConfidence(
             period = period,
-            trackedDates = workouts.map { it.startTime.atZone(zone).toLocalDate() },
+            trackedDates = workouts.map { it.startTime.personalDay(zone) },
             sampleCount = workouts.size,
             sources = workouts.map { it.source },
             valueKind = DataValueKind.MEASURED,

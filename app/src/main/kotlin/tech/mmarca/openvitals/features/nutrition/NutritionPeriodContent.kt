@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.features.nutrition
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -423,9 +427,9 @@ private fun NutritionIntradayChartCard(
     modifier: Modifier = Modifier,
 ) {
     val zone = ZoneId.systemDefault()
-    val dayStart = selectedDate.atStartOfDay(zone).toInstant()
-    val dayEnd = selectedDate.plusDays(1).atStartOfDay(zone).toInstant()
-    val isToday = selectedDate == LocalDate.now()
+    val dayStart = selectedDate.personalStart(zone)
+    val dayEnd = selectedDate.personalEnd(zone)
+    val isToday = selectedDate == currentDay()
     val dayMillis = Duration.between(dayStart, dayEnd).toMillis().coerceAtLeast(1L)
     val points = entries.cumulativeNutritionPoints(metricData.nutrient)
     val total = points.lastOrNull()?.second ?: 0.0
@@ -490,7 +494,7 @@ private fun NutritionIntradayChartCard(
                         )
                         Spacer(Modifier.height(8.dp))
                         ChartXAxisWithYAxis {
-                            DayAxisLabels(viewport = zoom.viewport)
+                            DayAxisLabels(viewport = zoom.viewport, daySpan = dayStart to dayEnd)
                         }
                     }
                 }
@@ -525,7 +529,7 @@ internal fun List<NutritionEntry>.nutritionEntriesOnDay(
     date: LocalDate,
     zone: ZoneId,
 ): List<NutritionEntry> =
-    filter { it.time.atZone(zone).toLocalDate() == date }.nutritionEntriesNewestFirst()
+    filter { it.time.personalDay(zone) == date }.nutritionEntriesNewestFirst()
 
 internal fun List<NutritionEntry>.cumulativeNutritionPoints(
     nutrient: NutritionNutrient,

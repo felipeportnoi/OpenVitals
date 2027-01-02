@@ -53,6 +53,10 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun grantedPermissions(): Set<String> = hc.grantedPermissions()
 
+    override suspend fun readDays() {
+        hc.today()
+    }
+
     override suspend fun missingPhase1(): Set<String> {
         val granted = hc.grantedPermissions()
         return hc.phase1Permissions.filterNot { it in granted }.toSet()

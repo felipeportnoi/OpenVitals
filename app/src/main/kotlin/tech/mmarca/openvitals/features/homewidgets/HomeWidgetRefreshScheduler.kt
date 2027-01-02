@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.homewidgets
 
+import tech.mmarca.openvitals.core.period.PersonalDays
 import android.content.Context
 import android.util.Log
 import androidx.work.BackoffPolicy
@@ -61,14 +62,15 @@ class HomeWidgetRefreshScheduler @Inject constructor(
     }
 
     /**
-     * One redraw at the next local midnight, so a day counter rolls over.
+     * One redraw at the next local midnight, and at the hour a day without sleep ends, so a day counter rolls over.
      * Every worker run re-arms it; KEEP leaves a pending one alone.
      */
     fun scheduleMidnightRedraw(now: ZonedDateTime = ZonedDateTime.now()) {
         runCatching {
-            val midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+            val latestTurn = now.toLocalDate().atTime(PersonalDays.LatestTurn).atZone(now.zone)
+            val turn = if (now < latestTurn) latestTurn else now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
             val request = OneTimeWorkRequestBuilder<HomeWidgetRefreshWorker>()
-                .setInitialDelay(Duration.between(now, midnight).toMillis(), TimeUnit.MILLISECONDS)
+                .setInitialDelay(Duration.between(now, turn).toMillis(), TimeUnit.MILLISECONDS)
                 .build()
             workManager.enqueueUniqueWork(MIDNIGHT_WORK_NAME, ExistingWorkPolicy.KEEP, request)
         }.onFailure { Log.w(HomeWidgetLogTag, "Could not plan the midnight widget redraw", it) }

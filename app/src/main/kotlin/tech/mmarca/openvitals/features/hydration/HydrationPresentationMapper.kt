@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.hydration
 
+import tech.mmarca.openvitals.core.period.currentDay
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.displayPeriodFor
@@ -22,7 +23,7 @@ object HydrationPresentationMapper {
         previousDailyHydration: List<DailyHydration>,
         baselineDailyHydration: List<DailyHydration>,
         crossWeightEntries: List<WeightEntry>,
-        today: LocalDate = LocalDate.now(),
+        today: LocalDate = currentDay(),
     ): HydrationDisplayState {
         val selectedPeriod = displayPeriodFor(
             range = query.range,

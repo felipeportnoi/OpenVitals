@@ -85,6 +85,7 @@ class CycleViewModel @Inject constructor(
     private val periodDriver = PeriodSelectionDriver(
         initialRange = TimeRange.MONTH,
         initialDate = initialDate ?: java.time.LocalDate.now(),
+        currentDate = java.time.LocalDate::now,
         initialWeekPeriodMode = initialWeekPeriodMode,
     )
     private val _uiState = MutableStateFlow(
@@ -168,6 +169,7 @@ class CycleViewModel @Inject constructor(
             val query = PeriodLoadQuery(
                 range = periodDriver.selection.selectedRange,
                 anchorDate = periodDriver.selection.selectedDate,
+                today = java.time.LocalDate.now(),
                 weekPeriodMode = _uiState.value.weekPeriodMode,
             )
             val date = query.selectedDate

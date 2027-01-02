@@ -4,10 +4,12 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import tech.mmarca.openvitals.core.period.DayTurnChoice
 import tech.mmarca.openvitals.data.repository.BloodPressureTimeOfDayStore
 import tech.mmarca.openvitals.data.repository.CsvImportPreferencesRepository
 import tech.mmarca.openvitals.data.repository.CyclePreferencesRepository
 import tech.mmarca.openvitals.data.repository.DashboardWidgetSizePreferencesRepository
+import tech.mmarca.openvitals.data.repository.DayTurnPreferencesStore
 import tech.mmarca.openvitals.data.repository.MedicalRecordsPreferencesRepository
 import tech.mmarca.openvitals.data.repository.MedicationPreferencesRepository
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
@@ -22,6 +24,7 @@ import tech.mmarca.openvitals.data.repository.contract.BloodPressureTimeOfDayPre
 import tech.mmarca.openvitals.data.repository.contract.CsvImportPreferences
 import tech.mmarca.openvitals.data.repository.contract.CyclePreferences
 import tech.mmarca.openvitals.data.repository.contract.DashboardWidgetSizePreferences
+import tech.mmarca.openvitals.data.repository.contract.DayTurnPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicalRecordsPreferences
 import tech.mmarca.openvitals.data.repository.contract.MedicationPreferences
 import tech.mmarca.openvitals.data.repository.contract.HealthConnectPreferences
@@ -135,6 +138,12 @@ abstract class PreferencesModule {
 
     @Binds
     abstract fun bindTodayPanelPreferences(impl: TodayPanelPreferencesStore): TodayPanelPreferences
+
+    @Binds
+    abstract fun bindDayTurnPreferences(impl: DayTurnPreferencesStore): DayTurnPreferences
+
+    @Binds
+    abstract fun bindDayTurnChoice(impl: DayTurnPreferencesStore): DayTurnChoice
 
     @Binds
     abstract fun bindFoodGoalPreferences(impl: FoodGoalPreferencesStore): FoodGoalPreferences

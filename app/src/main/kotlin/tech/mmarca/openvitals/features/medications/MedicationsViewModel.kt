@@ -81,6 +81,8 @@ class MedicationsViewModel(
     private val periodDriver = PeriodSelectionDriver(
         initialRange = TimeRange.DAY,
         initialDate = initialDate ?: clock().toLocalDate(),
+        // Doses go by the calendar, whenever the user sleeps.
+        currentDate = LocalDate::now,
         initialWeekPeriodMode = periodPreferences.weekPeriodMode,
     )
     private val _uiState = MutableStateFlow(

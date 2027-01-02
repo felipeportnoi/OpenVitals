@@ -59,6 +59,7 @@ class MirrorSync @Inject internal constructor(
 
     private val aggregates = access.mirrorAggregates
     private val outbox = access.outbox
+    private val personalDays = access.personalDays
     private val outboxDao = database.outboxDao()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -69,8 +70,10 @@ class MirrorSync @Inject internal constructor(
     val dataChanged: SharedFlow<Unit> = changes
 
     /** The copy changed: what was computed from it before is out of date, and a screen on display reads again. */
-    private fun changed() {
+    private suspend fun changed() {
         changeTime.mark()
+        // First: the screens that read again ask for the days as the new sleep makes them.
+        personalDays.refresh()
         changes.tryEmit(Unit)
     }
 

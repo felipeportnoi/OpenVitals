@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.trends
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,7 +41,7 @@ val TrendRanges = listOf(TimeRange.WEEK, TimeRange.MONTH)
 @Immutable
 data class TrendsUiState(
     val selectedRange: TimeRange = TimeRange.WEEK,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val display: TrendsDisplay? = null,
     val isLoading: Boolean = true,
@@ -134,7 +135,7 @@ class TrendsViewModel @Inject constructor(
     }
 
     private suspend fun loadDisplay(period: DatePeriod): TrendsDisplay = coroutineScope {
-        val today = LocalDate.now()
+        val today = currentDay()
         val last = period.end.coerceAtMost(today)
         val dates = generateSequence(period.start) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
         val baselineStart = period.start.minusDays(VitalsHistoryDays)

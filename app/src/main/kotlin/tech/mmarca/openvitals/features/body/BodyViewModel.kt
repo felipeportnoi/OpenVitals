@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.body
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 import androidx.lifecycle.ViewModel
@@ -40,7 +41,7 @@ import kotlinx.coroutines.withContext
 data class BodyUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.MONTH,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val weightEntries: List<WeightEntry> = emptyList(),
     val previousWeightEntries: List<WeightEntry> = emptyList(),
@@ -80,7 +81,7 @@ class BodyViewModel @Inject constructor(
 
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
-        initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
+        initialDate = savedStateHandle.selectedDayOrNull() ?: currentDay(),
         initialWeekPeriodMode = initialWeekPeriodMode,
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.BODY, range)

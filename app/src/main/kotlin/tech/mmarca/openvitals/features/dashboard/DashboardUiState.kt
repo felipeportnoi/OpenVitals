@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import java.time.LocalDate
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
@@ -12,7 +13,7 @@ import tech.mmarca.openvitals.domain.preferences.DashboardWidgetSize
 
 @Immutable
 data class DashboardUiState(
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val data: DashboardData? = null,
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,

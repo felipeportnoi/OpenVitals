@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.rings
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -257,10 +259,9 @@ private fun StressLineCard(stress: StressDay, display: DayDetailDisplay, timeFor
                 .height(LineHeight),
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            listOf(0L, 6L, 12L, 18L).forEach { hour ->
-                SmallNote(java.time.LocalTime.of(hour.toInt(), 0).format(timeFormatter))
-            }
-            SmallNote(java.time.LocalTime.MIDNIGHT.format(timeFormatter))
+            val start = date.personalStart()
+            val quarter = Duration.between(start, date.personalEnd()).dividedBy(4)
+            (0L..4L).forEach { SmallNote(start.plus(quarter.multipliedBy(it)).localTime(timeFormatter)) }
         }
         Text(text = stringResource(R.string.monitor_stress_peaks), style = MaterialTheme.typography.titleSmall)
         if (peaks.isEmpty()) SmallNote(stringResource(R.string.monitor_stress_no_peaks))

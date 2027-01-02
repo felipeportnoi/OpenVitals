@@ -59,6 +59,9 @@ class BodyEnergyViewModel @Inject constructor(
 
     private val periodDriver = PeriodSelectionDriver(
         initialRange = TimeRange.DAY,
+        // By the calendar day, as its timeline is kept.
+        initialDate = LocalDate.now(),
+        currentDate = LocalDate::now,
         initialWeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
         onRangeSelected = {},
     )

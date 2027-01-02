@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -320,14 +321,14 @@ class DashboardViewModel @Inject constructor(
         // A return to today reloads unless this app changed nothing since a recent load:
         // see [DashboardResumeFreshness]. Other apps' writes arrive through the copy's pull.
         if (!userPinnedPastDay) {
-            val today = LocalDate.now()
+            val today = currentDay()
             if (_uiState.value.selectedDate == today && resumeFreshness?.isFresh(today) == true) return
             load(today)
         }
     }
 
     fun load(date: LocalDate, refreshMode: RefreshMode = RefreshMode.NORMAL) {
-        val clampedDate = date.coerceAtMost(LocalDate.now())
+        val clampedDate = date.coerceAtMost(currentDay())
         if (refreshMode == RefreshMode.NORMAL && clampedDate == inFlightLoadDate) return
         forceLoad(date = clampedDate, refreshMode = refreshMode)
     }
@@ -338,7 +339,7 @@ class DashboardViewModel @Inject constructor(
         /** A partial pass: only these tiles are read and marked loading. Null reads the whole day. */
         onlyWidgets: Set<DashboardWidgetId>? = null,
     ) {
-        val clampedDate = date.coerceAtMost(LocalDate.now())
+        val clampedDate = date.coerceAtMost(currentDay())
         // The date flips before any read, so the navigator answers instantly.
         _uiState.value = _uiState.value.copy(
             selectedDate = clampedDate,
@@ -466,7 +467,7 @@ class DashboardViewModel @Inject constructor(
             }
         }
         // The home screen shows today, so a settled read of today is its cue.
-        if (clampedDate == LocalDate.now()) homeWidgetRefreshScheduler?.refreshNow()
+        if (clampedDate == currentDay()) homeWidgetRefreshScheduler?.refreshNow()
         return failures.all { it == null } && _uiState.value.degradedWidgets.isEmpty()
     }
 
@@ -599,12 +600,12 @@ class DashboardViewModel @Inject constructor(
 
     fun previousDay() {
         val date = _uiState.value.selectedDate.minusDays(1)
-        userPinnedPastDay = date.isBefore(LocalDate.now())
+        userPinnedPastDay = date.isBefore(currentDay())
         load(date)
     }
 
     fun nextDay() {
-        val today = LocalDate.now()
+        val today = currentDay()
         val next = _uiState.value.selectedDate.plusDays(1)
         if (!next.isAfter(today)) {
             userPinnedPastDay = next.isBefore(today)
@@ -613,7 +614,7 @@ class DashboardViewModel @Inject constructor(
     }
 
     fun selectDate(date: LocalDate) {
-        val today = LocalDate.now()
+        val today = currentDay()
         val clampedDate = date.coerceAtMost(today)
         userPinnedPastDay = clampedDate.isBefore(today)
         load(clampedDate)

@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.today
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -51,9 +53,9 @@ class DailyRingSources @Inject constructor(
         samplesFrom: LocalDate = first,
     ): RingReads = coroutineScope {
         val zone = ZoneId.systemDefault()
-        val end = minOf(last.plusDays(1).atStartOfDay(zone).toInstant(), Instant.now())
+        val end = minOf(last.personalEnd(zone), Instant.now())
         val heartRate = async {
-            heartRepository.loadHeartRateSamples(samplesFrom.minusDays(1).atStartOfDay(zone).toInstant(), end)
+            heartRepository.loadHeartRateSamples(samplesFrom.minusDays(1).personalStart(zone), end)
         }
         val sleep = async { sleepRepository.loadSleepSessions(first.minusDays(VitalsHistoryDays), last) }
         val observedMax = async {

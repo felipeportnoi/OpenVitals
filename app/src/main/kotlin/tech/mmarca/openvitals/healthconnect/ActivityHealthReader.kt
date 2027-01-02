@@ -74,7 +74,11 @@ internal class ActivityHealthReader(
 ) {
     suspend fun readSteps(date: LocalDate): Long {
         val (start, end) = support.wholeDayRange(date)
-        return support.withLogging("readSteps[$date][$start..$end]", 0L) {
+        return readSteps(start, end)
+    }
+
+    suspend fun readSteps(start: Instant, end: Instant): Long {
+        return support.withLogging("readSteps[$start..$end]", 0L) {
             support.aggregates().aggregate(
                 metrics = setOf(StepsRecord.COUNT_TOTAL),
                 start = start,
@@ -116,9 +120,9 @@ internal class ActivityHealthReader(
         includeActiveCalories: Boolean,
         includeElevation: Boolean,
     ): List<DailySteps> {
-        val zone = ZoneId.systemDefault()
-        val start = startDate.atStartOfDay(zone).toInstant()
-        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = support.days()
+        val start = days.startOf(startDate)
+        val end = days.endOf(endDate)
         return support.withLogging("readDailySteps[$start..$end]", emptyList()) {
             val metrics = buildSet {
                 if (includeSteps) add(StepsRecord.COUNT_TOTAL)
@@ -128,12 +132,7 @@ internal class ActivityHealthReader(
                 if (includeActiveCalories) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
                 if (includeElevation) add(ElevationGainedRecord.ELEVATION_GAINED_TOTAL)
             }
-            support.aggregates().aggregateGroupByDuration(
-                metrics = metrics,
-                start = start,
-                end = end,
-                slicer = Duration.ofDays(1),
-            ).byLocalDate(zone).map { day ->
+            support.dailyBuckets(metrics, startDate, endDate, days).map { day ->
                 DailySteps(
                     date = day.date,
                     steps = if (includeSteps) {
@@ -221,9 +220,8 @@ internal class ActivityHealthReader(
         includeFloors: Boolean,
         includeElevation: Boolean,
     ): List<ActivityProgressPoint> {
-        val zone = ZoneId.systemDefault()
-        val start = date.atStartOfDay(zone).toInstant()
-        val end = if (date == LocalDate.now(zone)) Instant.now() else date.plusDays(1).atStartOfDay(zone).toInstant()
+        val (start, dayEnd) = support.wholeDayRange(date)
+        val end = minOf(dayEnd, Instant.now())
         if (!start.isBefore(end)) return emptyList()
         return support.withLogging("readActivityProgress[$date][$start..$end]", emptyList()) {
             val client = support.client()

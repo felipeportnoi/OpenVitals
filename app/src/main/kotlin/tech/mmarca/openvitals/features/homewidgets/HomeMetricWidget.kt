@@ -423,13 +423,14 @@ internal suspend fun loadSnapshot(
     metricId: DashboardWidgetId,
 ): HomeMetricWidgetLoad? {
     val title = context.getString(metricId.homeMetricTitleRes())
-    val today = LocalDate.now()
-    val route = homeMetricWidgetRoute(metricId, today)
     return runCatching {
         val entryPoint = EntryPointAccessors.fromApplication(
             context.applicationContext,
             HomeMetricWidgetEntryPoint::class.java,
         )
+        // Body Energy goes by the calendar day.
+        val today = if (metricId == DashboardWidgetId.BODY_ENERGY) LocalDate.now() else entryPoint.dashboardDataLoader().today()
+        val route = homeMetricWidgetRoute(metricId, today)
         if (metricId == DashboardWidgetId.BODY_ENERGY) {
             return@runCatching loadBodyEnergyMetricSnapshot(
                 context = context,
@@ -444,7 +445,7 @@ internal suspend fun loadSnapshot(
             withTimeoutOrNull(WidgetLoadTimeoutMillis) {
                 entryPoint.dashboardDataLoader().loadDashboard(
                     DashboardQuery(
-                        date = LocalDate.now(),
+                        date = today,
                         activityWeekMode = entryPoint.preferencesRepository().activityWeekMode,
                         visibleMetrics = setOf(metric),
                         includeHistoricalBaselines = false,
@@ -453,7 +454,7 @@ internal suspend fun loadSnapshot(
                 )
             } ?: return@runCatching null
         } else {
-            DashboardData(date = LocalDate.now())
+            DashboardData(date = today)
         }
         HomeMetricWidgetLoad(
             buildMetricWidgetSnapshot(

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.mindfulness
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -235,7 +236,7 @@ private fun MindfulnessIntradayChartCard(
     val zone = ZoneId.systemDefault()
     val dayStart = selectedDate.atStartOfDay(zone).toInstant()
     val dayEnd = selectedDate.plusDays(1).atStartOfDay(zone).toInstant()
-    val isToday = selectedDate == LocalDate.now()
+    val isToday = selectedDate == currentDay()
     val dayMillis = Duration.between(dayStart, dayEnd).toMillis().coerceAtLeast(1L)
     val points = sessions.cumulativeMindfulnessPoints()
     val totalMinutes = points.lastOrNull()?.second ?: 0.0

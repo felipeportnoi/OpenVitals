@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -45,8 +47,8 @@ internal object DashboardTileDetailMapper {
     ): DashboardTileDetailDisplay.Steps? {
         // A day with no steps is a flat line along the bottom: the plain tile says it better.
         val progress = data.stepsProgress?.takeIf { points -> points.any { it.totalSteps > 0L } } ?: return null
-        val dayStart = data.date.atStartOfDay(zone).toInstant()
-        val dayEnd = data.date.plusDays(1).atStartOfDay(zone).toInstant()
+        val dayStart = data.date.personalStart(zone)
+        val dayEnd = data.date.personalEnd(zone)
         val last = progress.last()
         val goal = dailyGoals.steps
         return DashboardTileDetailDisplay.Steps(

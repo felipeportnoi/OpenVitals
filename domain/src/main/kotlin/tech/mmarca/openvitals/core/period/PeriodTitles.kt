@@ -27,7 +27,7 @@ fun rollingSpanTitle(
 fun periodTitle(
     range: TimeRange,
     period: DatePeriod,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
     weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 ): String = when (range) {
     TimeRange.DAY -> when (period.start) {

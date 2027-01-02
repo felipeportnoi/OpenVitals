@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.today
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -17,7 +19,7 @@ import tech.mmarca.openvitals.ui.theme.HeartColor
 import tech.mmarca.openvitals.ui.theme.figureText
 import tech.mmarca.openvitals.ui.theme.numberStyle
 
-/** A day's heart rate: the last reading, how low and how high it went, and its line from midnight to midnight. */
+/** A day's heart rate: the last reading, how low and how high it went, and its line from the start of the day to its end. */
 @Immutable
 data class HeartRateDay(
     val latestBpm: Long,
@@ -32,8 +34,8 @@ private const val LineFoot = 0.1f
 
 /** The readings of [samples] on [date], their line in ten-minute means; null without one. */
 internal fun heartRateDay(samples: List<HeartRateSample>, date: LocalDate, zone: ZoneId): HeartRateDay? {
-    val start = date.atStartOfDay(zone).toInstant()
-    val end = date.plusDays(1).atStartOfDay(zone).toInstant()
+    val start = date.personalStart(zone)
+    val end = date.personalEnd(zone)
     val day = samples.filter { !it.time.isBefore(start) && it.time.isBefore(end) }
     val latest = day.maxByOrNull { it.time } ?: return null
     val length = Duration.between(start, end).seconds.toFloat()

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.healthconnect
 
+import tech.mmarca.openvitals.core.period.PersonalDays
 import android.util.Log
 import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
@@ -40,9 +41,9 @@ internal class NutritionHealthReader(
         includeEstimatedCalories: Boolean = false,
     ): List<DailyNutrition> {
         if (endDate.isBefore(startDate)) return emptyList()
-        val zone = ZoneId.systemDefault()
-        val start = startDate.atStartOfDay(zone).toInstant()
-        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = support.days()
+        val start = days.startOf(startDate)
+        val end = days.endOf(endDate)
         return support.withLogging("readDailyNutrition[$start..$end]", emptyList()) {
             val client = support.client()
             // One reading serves every chunk: the latest BMR does not change per chunk.
@@ -61,6 +62,7 @@ internal class NutritionHealthReader(
                     includeCalories = includeCalories,
                     includeEstimatedCalories = includeEstimatedCalories,
                     bmrKcalPerDay = bmrKcalPerDay,
+                    days = days,
                 )
             }
             if (aggregateRows.isNotEmpty()) aggregateRows else dailyNutritionSeries(startDate, endDate)
@@ -74,21 +76,14 @@ internal class NutritionHealthReader(
         includeCalories: Boolean,
         includeEstimatedCalories: Boolean,
         bmrKcalPerDay: Double?,
+        days: PersonalDays,
     ): List<DailyNutrition> {
-        val zone = ZoneId.systemDefault()
-        val start = startDate.atStartOfDay(zone).toInstant()
-        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
         val metrics = buildSet {
             if (includeHydration) add(HydrationRecord.VOLUME_TOTAL)
             if (includeCalories) add(TotalCaloriesBurnedRecord.ENERGY_TOTAL)
             if (includeCalories && includeEstimatedCalories) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
         }
-        return support.aggregates().aggregateGroupByDuration(
-            metrics = metrics,
-            start = start,
-            end = end,
-            slicer = Duration.ofDays(1),
-        ).byLocalDate(zone).map { day ->
+        return support.dailyBuckets(metrics, startDate, endDate, days).map { day ->
             val date = day.date
             // Health Connect synthesizes a basal baseline even with no records. A
             // bucket with empty dataOrigins is no data. Only sound with calorie
@@ -125,26 +120,18 @@ internal class NutritionHealthReader(
 
     // Chunked like readDailyNutrition, with one guard around all chunks.
     suspend fun readDailyMacros(startDate: LocalDate, endDate: LocalDate): List<DailyMacros> {
-        val zone = ZoneId.systemDefault()
-        val start = startDate.atStartOfDay(zone).toInstant()
-        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = support.days()
+        val start = days.startOf(startDate)
+        val end = days.endOf(endDate)
         return support.withLogging("readDailyMacros[$start..$end]", emptyList()) {
             dailyAggregateDateChunks(startDate, endDate).flatMap { (chunkStart, chunkEnd) ->
-                readDailyMacrosChunk(chunkStart, chunkEnd)
+                readDailyMacrosChunk(chunkStart, chunkEnd, days)
             }
         }
     }
 
-    private suspend fun readDailyMacrosChunk(startDate: LocalDate, endDate: LocalDate): List<DailyMacros> {
-        val zone = ZoneId.systemDefault()
-        val start = startDate.atStartOfDay(zone).toInstant()
-        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
-        return support.aggregates().aggregateGroupByDuration(
-            metrics = nutritionAggregateMetrics,
-            start = start,
-            end = end,
-            slicer = Duration.ofDays(1),
-        ).byLocalDate(zone).map { day ->
+    private suspend fun readDailyMacrosChunk(startDate: LocalDate, endDate: LocalDate, days: PersonalDays): List<DailyMacros> {
+        return support.dailyBuckets(nutritionAggregateMetrics, startDate, endDate, days).map { day ->
             DailyMacros(
                 date = day.date,
                 nutrientValues = day.buckets

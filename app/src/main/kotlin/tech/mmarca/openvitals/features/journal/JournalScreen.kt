@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.journal
 
+import tech.mmarca.openvitals.core.period.currentDay
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -119,7 +120,7 @@ private fun JournalContent(
             item {
                 DayNavigator(
                     date = date,
-                    canGoForward = date.isBefore(LocalDate.now()),
+                    canGoForward = date.isBefore(currentDay()),
                     onPreviousDay = onPreviousDay,
                     onNextDay = onNextDay,
                     onOpenCalendar = onOpenCalendar,

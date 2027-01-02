@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.recovery
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -65,7 +66,7 @@ data class HeartRateRecoverySessionReading(
 data class HeartRateRecoveryUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.MONTH,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 
     /** Every guided test in the period, newest first, measurable or not. The unmeasured ones matter. */

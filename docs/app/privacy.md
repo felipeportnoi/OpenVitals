@@ -31,7 +31,7 @@ Every device feature is built around keeping that true:
 - Phone-to-phone sync uses Bluetooth Classic (RFCOMM), not Wi-Fi. A Wi-Fi or TCP transfer would require `INTERNET`; Bluetooth keeps it a direct link between the two phones.
 - Offline maps are imported as local map packs; nothing is downloaded.
 - Another app gets data only through the on-device sharing provider, never over a socket. See [Sharing With Other Apps](#sharing-with-other-apps).
-- Diagnostics and import reports are generated on device and shared only if the user chooses to. They hold structure, not data: counts, record types, reasons and masked error text. See [Text that leaves the app is structure, not data](../engineering/architecture.md#5-text-that-leaves-the-app-is-structure-not-data).
+- Diagnostics and import reports are generated on device and shared only if the user chooses to. They hold structure, not data: counts, record types, reasons and masked error text. See [Text that leaves the app is structure, not data](../engineering/architecture.md#6-text-that-leaves-the-app-is-structure-not-data).
 
 ## Paired Devices
 

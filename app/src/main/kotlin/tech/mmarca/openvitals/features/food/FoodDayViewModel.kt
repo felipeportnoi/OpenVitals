@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.food
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +43,7 @@ import tech.mmarca.openvitals.features.today.toInputs
 
 @Immutable
 data class FoodDayUiState(
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val food: DayFood? = null,
     /** The goals as the user set them; the day's own, in [food], can have exercise on top. */
     val goals: FoodGoals = FoodGoals(MetricDailyGoalKey.CALORIES_IN_KCAL.defaultValue),
@@ -98,7 +100,7 @@ class FoodDayViewModel @Inject constructor(
     fun nextDay() = selectDate(_uiState.value.selectedDate.plusDays(1))
 
     fun selectDate(date: LocalDate) {
-        if (!date.isAfter(LocalDate.now())) load(date)
+        if (!date.isAfter(currentDay())) load(date)
     }
 
     fun refreshWritePermission() {
@@ -123,7 +125,7 @@ class FoodDayViewModel @Inject constructor(
             // A later try replaces what an earlier one may have left behind.
             clientRecordVersion = Instant.now().toEpochMilli(),
         )
-        write(thenShow = at.atZone(ZoneId.systemDefault()).toLocalDate(), savesFood = true) {
+        write(thenShow = at.personalDay(), savesFood = true) {
             if (meal.editingId == null) {
                 nutritionRepository.writeNutritionEntry(request)
             } else {
@@ -239,7 +241,7 @@ class FoodDayViewModel @Inject constructor(
             food = dayFood(
                 entries = read.entries,
                 goals = goals.withExercise(exercise ?: 0.0),
-                now = Instant.now().takeIf { read.date == LocalDate.now() },
+                now = Instant.now().takeIf { read.date == currentDay() },
                 strain = read.strain,
                 zone = ZoneId.systemDefault(),
             ),

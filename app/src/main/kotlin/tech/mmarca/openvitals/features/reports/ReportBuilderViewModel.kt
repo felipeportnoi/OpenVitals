@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.reports
 
+import tech.mmarca.openvitals.core.period.currentDay
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -38,8 +39,8 @@ data class ReportBuilderState(
     val selectedMetrics: Set<ReportMetric> = emptySet(),
     val granularity: ReportGranularity = ReportGranularity.DAILY,
     val lookbackDays: Int? = 90,
-    val customStart: LocalDate = LocalDate.now().minusDays(89),
-    val customEnd: LocalDate = LocalDate.now(),
+    val customStart: LocalDate = currentDay().minusDays(89),
+    val customEnd: LocalDate = currentDay(),
     val missingPermissions: Set<String> = emptySet(),
     val progress: ReportProgress? = null,
     val progressMetricTitle: String? = null,
@@ -70,10 +71,10 @@ data class ReportBuilderState(
         get() = supportedMetrics.groupBy { it.section }
 
     val rangeStart: LocalDate
-        get() = lookbackDays?.let { LocalDate.now().minusDays(it - 1L) } ?: customStart
+        get() = lookbackDays?.let { currentDay().minusDays(it - 1L) } ?: customStart
 
     val rangeEnd: LocalDate
-        get() = if (lookbackDays != null) LocalDate.now() else customEnd
+        get() = if (lookbackDays != null) currentDay() else customEnd
 }
 
 /**

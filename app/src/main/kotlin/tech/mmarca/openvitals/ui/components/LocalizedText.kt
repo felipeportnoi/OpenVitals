@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.ui.components
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -13,6 +15,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** The day "today" names: the user's. The screens that go by the calendar (medications, the cycle) give the calendar's. */
+val LocalToday = staticCompositionLocalOf<() -> LocalDate> { ::currentDay }
+
 @Composable
 fun timeRangeLabel(range: TimeRange): String = stringResource(
     when (range) {
@@ -25,8 +30,8 @@ fun timeRangeLabel(range: TimeRange): String = stringResource(
 
 @Composable
 fun localizedDayTitle(date: LocalDate): String = when (date) {
-    LocalDate.now() -> stringResource(R.string.period_today)
-    LocalDate.now().minusDays(1) -> stringResource(R.string.period_yesterday)
+    LocalToday.current() -> stringResource(R.string.period_today)
+    LocalToday.current().minusDays(1) -> stringResource(R.string.period_yesterday)
     else -> DateTimeFormatter.ofPattern("EEE, d MMM", LocalLocale.current.platformLocale).format(date)
 }
 
@@ -37,7 +42,7 @@ fun localizedDaySubtitle(date: LocalDate): String =
 fun localizedPeriodTitle(
     range: TimeRange,
     period: DatePeriod,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = LocalToday.current(),
     /** Defaulted from the ambient mode, so no call site can fall back to calendar weeks by mistake. */
     weekPeriodMode: WeekPeriodMode = LocalPeriodWeekMode.current,
 ): String {

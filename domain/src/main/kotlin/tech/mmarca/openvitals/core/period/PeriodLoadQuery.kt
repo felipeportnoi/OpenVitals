@@ -12,7 +12,7 @@ data class PeriodWindows(
 data class PeriodLoadQuery(
     val range: TimeRange,
     val anchorDate: LocalDate,
-    val today: LocalDate = LocalDate.now(),
+    val today: LocalDate = currentDay(),
     val baselineDays: Long = DefaultBaselineDays,
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
 ) {

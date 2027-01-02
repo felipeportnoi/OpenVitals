@@ -1,10 +1,11 @@
 package tech.mmarca.openvitals.domain.model
 
+import tech.mmarca.openvitals.core.period.currentDay
 import java.time.LocalDate
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 
 data class DashboardQuery(
-    val date: LocalDate = LocalDate.now(),
+    val date: LocalDate = currentDay(),
     val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     val visibleMetrics: Set<DashboardMetric> = DashboardMetric.entries.toSet(),
     val includeHistoricalBaselines: Boolean = true,

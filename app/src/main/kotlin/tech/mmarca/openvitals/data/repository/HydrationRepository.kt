@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.repository
 
+import tech.mmarca.openvitals.core.period.daysForReading
 import android.util.Log
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HydrationRecord
@@ -146,10 +147,10 @@ class HydrationRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping loadHydrationEntries missingCount=1")
             return emptyList()
         }
-        val zone = ZoneId.systemDefault()
+        val days = daysForReading()
         return hc.readHydrationEntries(
-            start = start.atStartOfDay(zone).toInstant(),
-            end = end.plusDays(1).atStartOfDay(zone).toInstant(),
+            start = days.startOf(start),
+            end = days.endOf(end),
         )
     }
 

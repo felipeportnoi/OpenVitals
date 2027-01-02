@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.repository
 
+import tech.mmarca.openvitals.core.period.withCalendarDays
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -92,7 +93,11 @@ class BodyEnergyRepositoryImpl(
         dataChangedMillis = { changeTime.lastMillis },
     )
 
-    override suspend fun loadTimeline(query: BodyEnergyTimelineQuery): BodyEnergyTimelineResult {
+    /** By the calendar day: each day is kept, and starts from where the one before ended. */
+    override suspend fun loadTimeline(query: BodyEnergyTimelineQuery): BodyEnergyTimelineResult =
+        withCalendarDays { loadCalendarDays(query) }
+
+    private suspend fun loadCalendarDays(query: BodyEnergyTimelineQuery): BodyEnergyTimelineResult {
         // Here, not in the chain sync service: this is the one path every computation takes.
         resetGainsIfAlgorithmChanged()
 

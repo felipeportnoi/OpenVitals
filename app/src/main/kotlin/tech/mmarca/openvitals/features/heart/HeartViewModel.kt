@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.heart
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 import androidx.lifecycle.SavedStateHandle
@@ -76,7 +77,7 @@ data class HeartRateThresholdCheck(
 data class HeartUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.WEEK,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val daySamples: List<HeartRateSample> = emptyList(),
     val previousDayAvgBpm: Long? = null,
@@ -179,7 +180,7 @@ class HeartViewModel @Inject constructor(
 
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
-        initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
+        initialDate = savedStateHandle.selectedDayOrNull() ?: currentDay(),
         initialWeekPeriodMode = initialWeekPeriodMode,
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.HEART, range)

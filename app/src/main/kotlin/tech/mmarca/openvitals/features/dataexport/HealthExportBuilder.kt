@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.dataexport
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -75,7 +77,7 @@ class HealthExportBuilder @Inject constructor(
     private val journalRepository: JournalRepository,
 ) {
     /** The [days] days up to [last], as a file in [format]. */
-    suspend fun build(days: Int, format: HealthExportFormat, last: LocalDate = LocalDate.now()): File {
+    suspend fun build(days: Int, format: HealthExportFormat, last: LocalDate = currentDay()): File {
         val first = last.minusDays(days - 1L)
         val read = withHealthConnectReadOutcome { load(first, last) }
         if (read.degraded) throw HealthExportIncomplete()
@@ -103,7 +105,7 @@ class HealthExportBuilder @Inject constructor(
                 text(R.string.data_export_file_note),
             ),
             days = dates,
-            runningDay = LocalDate.now(zone).takeIf { it == last },
+            runningDay = currentDay().takeIf { it == last },
             sections = DailyMetricGroup.entries.map { ringSection(it, history) } + more.map { it.await() },
             logs = listOf(
                 HealthExportLog(text(R.string.data_export_nights), history.mapNotNull { day -> night(day, zone)?.let { day.date to listOf(it) } }.toMap()),
@@ -111,7 +113,7 @@ class HealthExportBuilder @Inject constructor(
                     text(R.string.data_export_workouts),
                     activityRepository.loadWorkoutsWithMetrics(first, last)
                         .sortedBy { it.startTime }
-                        .groupBy({ it.startTime.atZone(zone).toLocalDate() }) { workout(it, zone) },
+                        .groupBy({ it.startTime.personalDay(zone) }) { workout(it, zone) },
                 ),
                 HealthExportLog(text(R.string.data_export_meals), meals.await()),
                 HealthExportLog(text(R.string.data_export_journal), journal.await()),
@@ -255,7 +257,7 @@ class HealthExportBuilder @Inject constructor(
 
     private suspend fun meals(first: LocalDate, last: LocalDate, zone: ZoneId): Map<LocalDate, List<String>> =
         mealsByTime(nutritionRepository.loadNutritionEntries(first, last))
-            .groupBy({ it.time.atZone(zone).toLocalDate() }) { meal(it, zone) }
+            .groupBy({ it.time.personalDay(zone) }) { meal(it, zone) }
 
     private fun meal(meal: TimedMeal, zone: ZoneId): String {
         val foods = meal.entries.mapNotNull { it.name?.takeIf(String::isNotBlank) }.ifEmpty { listOf(text(R.string.data_export_unnamed_food)) }

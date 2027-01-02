@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.hydration
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.healthcalculations.insights.BaselineValue
@@ -9,7 +10,7 @@ import java.time.LocalDate
 
 @Immutable
 data class HydrationDisplayState(
-    val selectedPeriod: DatePeriod = DatePeriod(LocalDate.now(), LocalDate.now()),
+    val selectedPeriod: DatePeriod = DatePeriod(currentDay(), currentDay()),
     val hasData: Boolean = false,
     val summary: HydrationPeriodSummary = HydrationPeriodSummary(),
     val periodComparison: PeriodComparison = PeriodComparison(0.0, 0.0),

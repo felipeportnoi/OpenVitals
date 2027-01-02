@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.navigation
 
+import tech.mmarca.openvitals.core.period.currentDay
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
@@ -20,7 +21,7 @@ const val SELECTED_DAY_QUERY_PATTERN = "?$SELECTED_DAY_ARG={$SELECTED_DAY_ARG}"
 
 /** Appends the selected day. Today is omitted so the ordinary location stays clean. */
 fun String.withSelectedDay(day: LocalDate): String =
-    if (day == LocalDate.now()) {
+    if (day == currentDay()) {
         this
     } else {
         this + (if ('?' in this) "&" else "?") + "$SELECTED_DAY_ARG=$day"

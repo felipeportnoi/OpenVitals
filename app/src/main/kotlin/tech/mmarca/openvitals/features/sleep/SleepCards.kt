@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.sleep
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -121,7 +122,7 @@ private fun SleepSessionTimelineCardContent(
                     color = SleepColor,
                 )
                 Text(
-                    text = if (selectedDate == LocalDate.now()) {
+                    text = if (selectedDate == currentDay()) {
                         stringResource(R.string.summary_sleep_ending_today)
                     } else {
                         stringResource(R.string.summary_sleep_ending_on, dateFormatter.format(selectedDate))

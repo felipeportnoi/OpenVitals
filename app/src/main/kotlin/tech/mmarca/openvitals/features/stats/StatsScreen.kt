@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.stats
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
@@ -196,7 +197,7 @@ private fun LazyListScope.statItem(
 @Composable
 private fun DailyStatCard(metric: DailyMetric, display: DayDetailDisplay, unitFormatter: UnitFormatter, onClick: () -> Unit) {
     val standing = display.standings.getValue(metric)
-    val verdict = standing.verdict(dayIsOver = display.day.date.isBefore(LocalDate.now()))
+    val verdict = standing.verdict(dayIsOver = display.day.date.isBefore(currentDay()))
     VerdictCard(
         icon = metric.icon,
         title = stringResource(metric.labelRes),

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.stats
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -71,5 +72,5 @@ class StatsViewModel @Inject constructor(
         }
     }
 
-    private fun profile() = normProfileOf(bodyProfilePreferences.bodyProfile(), LocalDate.now())
+    private fun profile() = normProfileOf(bodyProfilePreferences.bodyProfile(), currentDay())
 }

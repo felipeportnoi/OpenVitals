@@ -30,6 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import tech.mmarca.healthcalculations.cycle.CycleExclusionReason
 import tech.mmarca.healthcalculations.model.CycleJournalEntry
+import tech.mmarca.openvitals.core.period.DayTurn
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
@@ -323,6 +324,7 @@ class CsvImportFlowTest {
                 writeEpoch = tech.mmarca.openvitals.core.performance.HealthDataWriteEpoch(),
                 changeTime = tech.mmarca.openvitals.core.performance.HealthDataChangeTime(),
                 mirrorDatabase = mirrorDatabase,
+                dayTurn = { DayTurn.AT_MIDNIGHT },
             ),
         )
         return CsvImportViewModel(

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.nutrition
 
+import tech.mmarca.openvitals.core.period.currentDay
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
 import tech.mmarca.openvitals.core.period.displayPeriodFor
 import tech.mmarca.healthcalculations.insights.BaselineValue
@@ -33,7 +34,7 @@ object NutritionPresentationMapper {
         baselineDailyMacros: List<DailyMacros>,
         entries: List<NutritionEntry>,
         averageBasis: NutritionAverageBasis = NutritionAverageBasis.LOGGED_DAYS,
-        today: LocalDate = LocalDate.now(),
+        today: LocalDate = currentDay(),
     ): NutritionDisplayState {
         val selectedPeriod = displayPeriodFor(
             range = query.range,

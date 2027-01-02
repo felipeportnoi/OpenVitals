@@ -13,8 +13,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 import org.openstrap.protocol.services.StepTotals
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.personalStart
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.domain.daily.DailyMetric
+import tech.mmarca.openvitals.domain.strap.KnownSteps
 import tech.mmarca.openvitals.domain.strap.LiveStepCount
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.theme.Spacing
@@ -24,22 +27,37 @@ import tech.mmarca.openvitals.ui.theme.numberStyle
 /** What the band last said of a day; [isLive] while it goes on saying it. */
 internal data class StrapTotals(val totals: StepTotals, val date: LocalDate, val isLive: Boolean)
 
+/**
+ * The steps of the page's day in the history. The band counts from midnight, the day from when the user slept:
+ * [sinceMidnight] is what the day has before the band's zero, or, below zero, what the band counted before the day began.
+ */
+data class StepsHistory(
+    val known: KnownSteps,
+    /** The calendar day the band counts. */
+    val bandDay: LocalDate,
+    val sinceMidnight: Long,
+)
+
 /** Today's steps; null while they are not known. */
 @Immutable
 data class MovementNow(val steps: Long?, val isLive: Boolean)
 
 /** Today's steps for a page that shows today with the band read directly; null on any other. */
 internal fun LiveStepCount.movement(state: TodayUiState, strap: StrapTotals?, now: Instant, zone: ZoneId): MovementNow? {
-    val today = now.atZone(zone).toLocalDate()
-    if (!state.hasStrap || state.selectedDate != today) return null
-    val history = state.stepsHistory
-    val dayStart = today.atStartOfDay(zone).toInstant()
-    if (strap == null || strap.date != today) return MovementNow(resting(history, dayStart), isLive = false)
-    return MovementNow(
-        // An old total says nothing about a history read since.
-        steps = if (strap.isLive) live(strap.totals, history, dayStart, now) else resting(history, dayStart),
-        isLive = strap.isLive,
-    )
+    if (!state.hasStrap || state.selectedDate != now.personalDay(zone)) return null
+    val bandDay = now.atZone(zone).toLocalDate()
+    val midnight = bandDay.atStartOfDay(zone).toInstant()
+    val read = state.stepsHistory
+    // Read before midnight: what it holds ends at the band's zero, and the rest is not known until it is read again.
+    if (read != null && read.bandDay != bandDay) return MovementNow(read.known.count, isLive = false)
+    // The day is not the band's, and how far they are apart is not known.
+    if (read == null && state.selectedDate.personalStart(zone) != midnight) return MovementNow(null, isLive = false)
+    val offset = read?.sinceMidnight ?: 0L
+    val history = read?.let { KnownSteps((it.known.count - offset).coerceAtLeast(0), it.known.until.coerceAtLeast(midnight)) }
+    val isLive = strap != null && strap.date == bandDay && strap.isLive
+    // An old total says nothing about a history read since.
+    val steps = if (isLive) live(strap!!.totals, history, midnight, now) else resting(history, midnight)
+    return MovementNow(steps?.let { (it + offset).coerceAtLeast(0) }, isLive)
 }
 
 /** Today's steps. [movement] is read here alone: it changes at each step. */

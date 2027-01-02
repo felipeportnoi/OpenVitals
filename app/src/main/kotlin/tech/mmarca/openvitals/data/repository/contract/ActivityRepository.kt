@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.repository.contract
 
+import tech.mmarca.openvitals.core.period.currentDay
 import java.time.Instant
 import java.time.LocalDate
 import tech.mmarca.openvitals.core.period.PeriodLoadQuery
@@ -35,13 +36,16 @@ interface ActivityRepository {
         query: PeriodLoadQuery,
     ): ActivitiesPeriodData
 
+    /** Null without the grant. */
+    suspend fun loadStepsBetween(start: Instant, end: Instant): Long? = null
+
     suspend fun loadDailySteps(
         start: LocalDate,
         end: LocalDate,
         includeWheelchairPushes: Boolean = false,
     ): List<DailySteps>
 
-    suspend fun loadActivityProgress(date: LocalDate = LocalDate.now()): List<ActivityProgressPoint>
+    suspend fun loadActivityProgress(date: LocalDate = currentDay()): List<ActivityProgressPoint>
 
     suspend fun loadWorkouts(start: LocalDate, end: LocalDate): List<ExerciseData>
 

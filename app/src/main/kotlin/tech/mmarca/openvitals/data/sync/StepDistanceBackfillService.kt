@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.sync
 
+import tech.mmarca.openvitals.core.period.withCalendarDays
 import android.util.Log
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.DistanceRecord
@@ -90,7 +91,8 @@ class StepDistanceBackfillService @Inject constructor(
             val start = hc.historyReadStart(today.minusDays(BackfillWindowDays - 1), today, granted)
             // Strict: an empty step map reads as "0 steps every day", and the reconcile then
             // deletes every derived distance record. A failed read must abort the pass.
-            withStrictHealthConnectReads {
+            // By the calendar day, which the records it writes cover.
+            withCalendarDays { withStrictHealthConnectReads {
                 val stepsByDay = hc.readDailySteps(
                     startDate = start,
                     endDate = today,
@@ -103,7 +105,7 @@ class StepDistanceBackfillService @Inject constructor(
                     stepsByDay = stepsByDay,
                     strideMeters = StrideLength.normalize(preferences.strideLengthMeters),
                 )
-            }
+            } }
             lastPass = now
         } catch (t: Throwable) {
             if (t is kotlinx.coroutines.CancellationException) throw t

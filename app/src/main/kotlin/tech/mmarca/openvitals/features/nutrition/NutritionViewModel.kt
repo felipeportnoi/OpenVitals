@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.nutrition
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 import androidx.lifecycle.SavedStateHandle
@@ -41,7 +43,7 @@ import kotlinx.coroutines.withContext
 data class NutritionUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.WEEK,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val dailyGoal: Double = NutritionMetric.CALORIES_IN.dailyGoalKey.defaultValue,
     val dailyMacros: List<DailyMacros> = emptyList(),
@@ -73,7 +75,7 @@ class NutritionViewModel @Inject constructor(
     private var averageBasis = nutritionDisplayPreferences.nutritionAverageBasis
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
-        initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
+        initialDate = savedStateHandle.selectedDayOrNull() ?: currentDay(),
         initialWeekPeriodMode = initialWeekPeriodMode,
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.NUTRITION, range)
@@ -201,7 +203,7 @@ class NutritionViewModel @Inject constructor(
             }
             NutritionEntryEditKind.DRINK -> viewModelScope.launch {
                 val hydrationClientRecordId = entry.clientRecordId?.pairedHydrationClientRecordIdOrNull()
-                val day = entry.time.atZone(ZoneId.systemDefault()).toLocalDate()
+                val day = entry.time.personalDay()
                 runCatching {
                     hydrationRepository.loadHydrationEntries(day, day)
                 }.onSuccess { hydrationEntries ->

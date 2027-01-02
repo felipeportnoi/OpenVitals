@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.mindfulness
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.healthcalculations.insights.BaselineValue
@@ -11,7 +12,7 @@ import java.time.LocalDate
 
 @Immutable
 data class MindfulnessDisplayState(
-    val selectedPeriod: DatePeriod = DatePeriod(LocalDate.now(), LocalDate.now()),
+    val selectedPeriod: DatePeriod = DatePeriod(currentDay(), currentDay()),
     val hasData: Boolean = false,
     val summary: MindfulnessPeriodSummary = MindfulnessPeriodSummary(),
     val dailyMinutes: List<MindfulnessDayValue> = emptyList(),

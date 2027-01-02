@@ -1,5 +1,8 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -48,9 +51,9 @@ internal fun IntradayActivityChartCard(
     yAxisValueFormatter: (Double) -> String = ::formatCompactAxisValue,
 ) {
     val zone = ZoneId.systemDefault()
-    val dayStart = selectedDate.atStartOfDay(zone).toInstant()
-    val dayEnd = selectedDate.plusDays(1).atStartOfDay(zone).toInstant()
-    val isToday = selectedDate == LocalDate.now()
+    val dayStart = selectedDate.personalStart(zone)
+    val dayEnd = selectedDate.personalEnd(zone)
+    val isToday = selectedDate == currentDay()
     val dateFormatter = dateTimeFormatterProvider.mediumDate()
     val timeFormatter = dateTimeFormatterProvider.shortTime()
     val maxValue = points.lastOrNull()?.second?.coerceAtLeast(1.0) ?: 1.0
@@ -112,7 +115,7 @@ internal fun IntradayActivityChartCard(
                         )
                         Spacer(Modifier.height(8.dp))
                         ChartXAxisWithYAxis {
-                            DayAxisLabels(viewport = zoom.viewport)
+                            DayAxisLabels(viewport = zoom.viewport, daySpan = dayStart to dayEnd)
                         }
                     }
                 }

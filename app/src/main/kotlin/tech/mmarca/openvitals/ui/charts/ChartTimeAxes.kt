@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.ui.components
 
+import java.time.ZoneId
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,8 +44,30 @@ private fun hhmm(minutesIntoDay: Float): String {
 fun DayAxisLabels(
     viewport: ChartViewport = ChartViewport.Full,
     modifier: Modifier = Modifier,
+    /** The day drawn, when it may not run from midnight to midnight. */
+    daySpan: Pair<Instant, Instant>? = null,
 ) {
-    AxisLabelRow(labels = dayAxisLabelsFor(viewport), modifier = modifier)
+    val labels = daySpan?.let { (start, end) -> dayAxisLabelsFor(start, end, ZoneId.systemDefault(), viewport) }
+        ?: dayAxisLabelsFor(viewport)
+    AxisLabelRow(labels = labels, modifier = modifier)
+}
+
+/** The labels of a day from [start] to [end]: the clock at each, or the usual five from midnight to midnight. */
+fun dayAxisLabelsFor(
+    start: Instant,
+    end: Instant,
+    zone: ZoneId,
+    viewport: ChartViewport = ChartViewport.Full,
+): List<String> {
+    val from = start.atZone(zone)
+    if (from.toLocalDate().atStartOfDay(zone) == from && from.toLocalDate().plusDays(1).atStartOfDay(zone).toInstant() == end) {
+        return dayAxisLabelsFor(viewport)
+    }
+    val span = Duration.between(start, end).toMinutes()
+    return (0..4).map { tick ->
+        val at = start.plus(Duration.ofMinutes((viewport.dataFraction(tick / 4f) * span).roundToLong())).atZone(zone)
+        "%02d:%02d".format(at.hour, at.minute)
+    }
 }
 
 /** Where [time] sits across `[start, end]`, in `0..1`. */

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.healthconnect
 
+import tech.mmarca.openvitals.core.period.PersonalDays
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.aggregate.AggregationResult
@@ -78,7 +79,7 @@ internal interface HealthAggregates {
  */
 internal interface HeartRateDayMeans {
     /** Each day of `[startDate, endDate]` that has samples, or null when this range cannot be answered. */
-    suspend fun heartRateDayMeans(startDate: LocalDate, endDate: LocalDate, zone: ZoneId): Map<LocalDate, Double>?
+    suspend fun heartRateDayMeans(startDate: LocalDate, endDate: LocalDate, zone: ZoneId, days: PersonalDays): Map<LocalDate, Double>?
 }
 
 /** Health Connect's own aggregates, asked on every call. */

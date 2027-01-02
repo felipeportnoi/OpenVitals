@@ -6,6 +6,7 @@ import androidx.health.connect.client.records.Record
 import java.time.Instant
 import kotlin.reflect.KClass
 import dagger.hilt.android.qualifiers.ApplicationContext
+import tech.mmarca.openvitals.core.period.DayTurnChoice
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.AppForegroundGate
 import tech.mmarca.openvitals.core.performance.HealthDataChangeTime
@@ -39,6 +40,7 @@ class HealthConnectAccess @Inject constructor(
     private val writeEpoch: HealthDataWriteEpoch,
     private val changeTime: HealthDataChangeTime,
     mirrorDatabase: HealthMirrorDatabase,
+    private val dayTurn: DayTurnChoice,
 ) {
     private val diagnostics = HealthConnectDiagnostics(context)
 
@@ -147,7 +149,17 @@ class HealthConnectAccess @Inject constructor(
             )
         },
         syncEnabled = { syncGate.isEnabled },
+        refreshDays = { personalDays.refresh() },
     )
+
+    /** Where each of the user's days begins, from the sleep in the copy. */
+    internal val personalDays: PersonalDaysSource by lazy {
+        PersonalDaysSource(
+            support = { readerSupport },
+            dataChangedMillis = { changeTime.lastMillis },
+            turn = dayTurn::chosen,
+        )
+    }
 
     /** What the app wrote to the copy and Health Connect has not taken yet. */
     internal val outbox: MirrorOutbox by lazy { MirrorOutbox(mirrorDatabase, readerSupport, mirrorAggregates) }

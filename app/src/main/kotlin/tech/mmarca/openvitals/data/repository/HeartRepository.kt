@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.repository
 
+import tech.mmarca.openvitals.core.period.daysForReading
 import android.util.Log
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord
@@ -197,9 +198,9 @@ class HeartRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping loadRawHeartRateSamplesForDayGraph missingCount=1")
             return emptyList()
         }
-        val zone = ZoneId.systemDefault()
-        val start = date.atStartOfDay(zone).toInstant()
-        val end = date.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = daysForReading()
+        val start = days.startOf(date)
+        val end = days.endOf(date)
         return hc.readRawHeartRateSamples(start, end)
     }
 
@@ -273,10 +274,11 @@ class HeartRepositoryImpl @Inject constructor(
             return emptyList()
         }
         val zone = ZoneId.systemDefault()
-        val startInstant = start.atStartOfDay(zone).toInstant()
-        val endInstant = end.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = daysForReading()
+        val startInstant = days.startOf(start, zone)
+        val endInstant = days.endOf(end, zone)
         return hc.readHeartRateSamplesForInsights(startInstant, endInstant)
-            .groupBy { it.time.atZone(zone).toLocalDate() }
+            .groupBy { days.dayOf(it.time, zone) }
             .flatMap { (_, daySamples) -> daySamples.reducedForChart() }
     }
 

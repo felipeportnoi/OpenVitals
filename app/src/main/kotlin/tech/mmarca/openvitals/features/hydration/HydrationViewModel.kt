@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.hydration
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 import androidx.lifecycle.ViewModel
@@ -57,7 +59,7 @@ private const val OpenVitalsPairedHydrationNutritionPrefix = "openvitals_hydrati
 data class HydrationUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.WEEK,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
     val dailyGoalLiters: Double = DefaultHydrationDailyGoalLiters,
     val reminderConfig: HydrationReminderConfig = HydrationReminderConfig(),
@@ -87,7 +89,7 @@ class HydrationViewModel @Inject constructor(
 
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
-        initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
+        initialDate = savedStateHandle.selectedDayOrNull() ?: currentDay(),
         initialWeekPeriodMode = initialWeekPeriodMode,
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.HYDRATION, range)
@@ -298,7 +300,7 @@ private fun HydrationUiState.withDisplay(): HydrationUiState {
 
 private fun HydrationUiState.withDeletedHydrationEntry(entryId: String): HydrationUiState {
     val entry = hydrationEntries.firstOrNull { it.id == entryId } ?: return this
-    val entryDate = entry.startTime.atZone(ZoneId.systemDefault()).toLocalDate()
+    val entryDate = entry.startTime.personalDay()
     val updatedDailyHydration = dailyHydration.map { day ->
         if (day.date == entryDate) {
             day.copy(liters = (day.liters - entry.liters).coerceAtLeast(0.0))

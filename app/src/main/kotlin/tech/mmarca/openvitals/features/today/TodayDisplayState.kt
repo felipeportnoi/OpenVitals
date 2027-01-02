@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.today
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.personalStart
 import androidx.compose.runtime.Immutable
 import java.time.DayOfWeek
 import java.time.Duration
@@ -115,9 +117,9 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
     val history = buildDailyHistory(reads.toInputs(dates, inputs.figures))
     val day = history.last()
     val rings = day.rings
-    val isToday = inputs.date == inputs.now.atZone(zone).toLocalDate()
-    val workouts = reads.workouts.filter { it.startTime.atZone(zone).toLocalDate() == inputs.date }
-    val dayStart = inputs.date.atStartOfDay(zone).toInstant()
+    val isToday = inputs.date == inputs.now.personalDay(zone)
+    val workouts = reads.workouts.filter { it.startTime.personalDay(zone) == inputs.date }
+    val dayStart = inputs.date.personalStart(zone)
     val nights = mainSleepPerNight(reads.rings.sleepSessions, zone)
     val dayHeartRate = reads.rings.heartRate.filter { !it.time.isBefore(dayStart) }
     val tonight = if (!isToday) {

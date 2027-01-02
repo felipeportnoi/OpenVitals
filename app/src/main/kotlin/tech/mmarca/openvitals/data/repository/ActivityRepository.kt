@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.repository
 
+import tech.mmarca.openvitals.core.period.daysForReading
 import android.util.Log
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
@@ -215,6 +216,9 @@ class ActivityRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun loadStepsBetween(start: Instant, end: Instant): Long? =
+        if (readStepsPermission in grantedPermissionsIfAvailable()) hc.readSteps(start, end) else null
+
     override suspend fun loadDailySteps(
         start: LocalDate,
         end: LocalDate,
@@ -303,9 +307,9 @@ class ActivityRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping loadWorkouts missingCount=1")
             return emptyList()
         }
-        val zone = ZoneId.systemDefault()
-        val startInstant = start.atStartOfDay(zone).toInstant()
-        val endInstant = end.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = daysForReading()
+        val startInstant = days.startOf(start)
+        val endInstant = days.endOf(end)
         return hc.readExerciseSessions(startInstant, endInstant)
     }
 
@@ -318,9 +322,9 @@ class ActivityRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping loadWorkoutsWithMetrics missingCount=1")
             return emptyList()
         }
-        val zone = ZoneId.systemDefault()
-        val startInstant = start.atStartOfDay(zone).toInstant()
-        val endInstant = end.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = daysForReading()
+        val startInstant = days.startOf(start)
+        val endInstant = days.endOf(end)
         return hc.readExerciseSessionsWithMetrics(
             start = startInstant,
             end = endInstant,

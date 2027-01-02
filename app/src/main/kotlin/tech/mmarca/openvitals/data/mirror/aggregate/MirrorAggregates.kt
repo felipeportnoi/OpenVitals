@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.mirror.aggregate
 
+import tech.mmarca.openvitals.core.period.PersonalDays
 import androidx.health.connect.client.aggregate.AggregateMetric
 import tech.mmarca.openvitals.data.mirror.aggregate.StoredAggregateValues.Companion.encode
 import tech.mmarca.openvitals.data.mirror.codec.MirrorRecordType
@@ -52,11 +53,11 @@ internal class MirrorAggregates(
     private val heartRate: MirrorHeartRateMinutes? = null,
 ) : HealthAggregates, HeartRateDayMeans {
 
-    override suspend fun heartRateDayMeans(startDate: LocalDate, endDate: LocalDate, zone: ZoneId): Map<LocalDate, Double>? {
+    override suspend fun heartRateDayMeans(startDate: LocalDate, endDate: LocalDate, zone: ZoneId, days: PersonalDays): Map<LocalDate, Double>? {
         val minutes = heartRate ?: return null
-        val from = startDate.atStartOfDay(zone).toInstant().toEpochMilli()
-        val to = endDate.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        return minutes.dayMeans(from, to) { millis -> Instant.ofEpochMilli(millis).atZone(zone).toLocalDate() }
+        val from = days.startOf(startDate, zone).toEpochMilli()
+        val to = days.endOf(endDate, zone).toEpochMilli()
+        return minutes.dayMeans(from, to) { millis -> days.dayOf(Instant.ofEpochMilli(millis), zone) }
     }
 
     override suspend fun aggregate(

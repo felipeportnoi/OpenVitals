@@ -164,6 +164,7 @@ internal class HeartHealthReader(
         endDate: LocalDate,
     ): List<HeartRateDayAggregate> {
         val zone = ZoneId.systemDefault()
+        val days = support.days()
         // Hour buckets folded per day: a whole-day BPM_AVG is sample-weighted.
         // Chunked smaller because each request returns 24x the buckets.
         return dailyAggregateDateChunks(
@@ -171,8 +172,8 @@ internal class HeartHealthReader(
             endDate,
             maxDays = HourlyAggregateMaxQueryDays,
         ).flatMap { (chunkStart, chunkEnd) ->
-            val start = chunkStart.atStartOfDay(zone).toInstant()
-            val end = chunkEnd.plusDays(1).atStartOfDay(zone).toInstant()
+            val start = days.startOf(chunkStart, zone)
+            val end = days.endOf(chunkEnd, zone)
             support.withLogging("readDailyHeartRateAggregates[$start..$end]", emptyList()) {
                 support.aggregates().aggregateGroupByDuration(
                     metrics = setOf(
@@ -184,7 +185,7 @@ internal class HeartHealthReader(
                     start = start,
                     end = end,
                     slicer = Duration.ofHours(1),
-                ).byLocalDate(zone).mapNotNull { day ->
+                ).byLocalDate(zone, days).mapNotNull { day ->
                     val avg = day.weightedAverage { it[HeartRateRecord.BPM_AVG] } ?: return@mapNotNull null
                     HeartRateDayAggregate(
                         summary = HeartRateSummary(
@@ -230,15 +231,16 @@ internal class HeartHealthReader(
         endDate: LocalDate,
     ): Map<LocalDate, Double> {
         val zone = ZoneId.systemDefault()
-        val start = startDate.atStartOfDay(zone).toInstant()
-        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = support.days()
+        val start = days.startOf(startDate, zone)
+        val end = days.endOf(endDate, zone)
         val samples = support.withLogging("readDailyHeartRateAverages[$start..$end]", emptyList()) {
             support.client().readSeriesSamples(HeartRateRecord::class, start, end) { record ->
                 record.samples.map { TimedSample(it.time, it) }
             }
         }
         return buildMap {
-            samples.groupBy { it.time.atZone(zone).toLocalDate() }.forEach { (date, day) ->
+            samples.groupBy { days.dayOf(it.time, zone) }.forEach { (date, day) ->
                 day.timeBucketedAverageOrNull(time = { it.time }, value = { it.beatsPerMinute.toDouble() })
                     ?.let { put(date, it) }
             }
@@ -252,7 +254,7 @@ internal class HeartHealthReader(
      */
     suspend fun readDailyHeartRateMeans(startDate: LocalDate, endDate: LocalDate): Map<LocalDate, Double>? {
         val means = support.aggregates() as? HeartRateDayMeans ?: return null
-        return means.heartRateDayMeans(startDate, endDate, ZoneId.systemDefault())
+        return means.heartRateDayMeans(startDate, endDate, ZoneId.systemDefault(), support.days())
     }
 
     /** The day's resting rate as the Heart Day shows it: raw samples, minute-bucketed. */

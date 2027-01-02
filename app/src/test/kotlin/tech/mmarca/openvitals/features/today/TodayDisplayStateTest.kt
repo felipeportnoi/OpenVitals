@@ -13,6 +13,7 @@ import tech.mmarca.healthcalculations.model.HeartRateSample
 import tech.mmarca.healthcalculations.model.HrvSample
 import tech.mmarca.healthcalculations.model.SleepData
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.period.PersonalDays
 import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.JournalAnswer
@@ -98,6 +99,19 @@ class TodayDisplayStateTest {
         assertThat(display.activities.map { it.workoutId }).containsExactly(null, "run", "later").inOrder()
         assertThat(display.activities[1].strain).isGreaterThan(0.0)
         assertThat(display.activities[2].strain).isNull()
+    }
+
+    @Test fun `a workout through the turn of the day is whole in the day it began`() {
+        PersonalDays.update(PersonalDays(mapOf(date.plusDays(1) to Instant.parse("2026-12-21T01:30:00Z"))))
+        try {
+            val late = workout("late", Instant.parse("2026-12-21T01:20:00Z"))
+            val display = buildTodayDisplay(inputs(workouts = listOf(late)))
+            assertThat(display.activities.single { it.workoutId == "late" }.duration).isEqualTo(Duration.ofHours(1))
+            val next = inputs(workouts = listOf(late)).copy(date = date.plusDays(1))
+            assertThat(buildTodayDisplay(next).activities.map { it.workoutId }).doesNotContain("late")
+        } finally {
+            PersonalDays.update(PersonalDays())
+        }
     }
 
     @Test fun `the comparison waits for the figures of the days before`() {

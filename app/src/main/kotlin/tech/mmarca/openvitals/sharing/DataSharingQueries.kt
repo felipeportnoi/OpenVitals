@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.sharing
 
+import tech.mmarca.openvitals.core.period.withCalendarDays
 import android.util.Log
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -45,7 +46,8 @@ class DataSharingQueries @Inject internal constructor(
         DataSharingRequest.Groups -> DataSharingAnswers.groups(permissionFor, isGranted, status())
         DataSharingRequest.Metrics -> DataSharingAnswers.metrics()
         else -> if (store.sharingEnabled) {
-            mutex.withLock { dataAnswer(request) }
+            // Another app asks by the calendar day.
+            mutex.withLock { withCalendarDays { dataAnswer(request) } }
         } else {
             DataSharingAnswers.empty(request, DataSharingStatus.SHARING_OFF)
         }

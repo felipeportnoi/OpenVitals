@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.caffeine
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
@@ -115,13 +117,13 @@ internal fun LazyListScope.caffeinePeriodContent(
     val zone = ZoneId.systemDefault()
     val chartSelectedDate = chartDaySelection.selectedDate
     val chartSelectedDrinks = chartSelectedDate?.let { date ->
-        drinks.filter { it.entry.startTime.atZone(zone).toLocalDate() == date }
+        drinks.filter { it.entry.startTime.personalDay(zone) == date }
     }.orEmpty()
 
     renderOrderedMetricDetailSections(sectionContext) {
         section(MetricDetailSectionId.ACTIVITY_SUMMARY) {
             when {
-                isDay && state.selectedDate == LocalDate.now() -> CaffeineHomeOverviewCard(
+                isDay && state.selectedDate == currentDay() -> CaffeineHomeOverviewCard(
                     insights = display,
                     unitFormatter = unitFormatter,
                     modifier = CardModifier,
@@ -288,7 +290,7 @@ private fun CaffeineEntriesContent(
             unitFormatter = unitFormatter,
             dateTimeFormatterProvider = dateTimeFormatterProvider,
             // The drink screen loads the drink's own day.
-            onClick = { onOpenDrink(entry.id, entry.startTime.atZone(zone).toLocalDate()) },
+            onClick = { onOpenDrink(entry.id, entry.startTime.personalDay(zone)) },
             // Only a record this app wrote, with an id, can be deleted here.
             onDelete = if (entry.isOwnEntry && entry.id.isNotBlank()) {
                 { onDeleteEntry(entry.id) }

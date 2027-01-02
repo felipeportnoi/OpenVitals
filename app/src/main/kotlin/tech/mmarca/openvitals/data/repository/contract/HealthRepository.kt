@@ -52,5 +52,8 @@ interface HealthRepository {
 
     suspend fun grantedPermissions(): Set<String>
 
+    /** Brings the days the screens file things under in step with the sleep. */
+    suspend fun readDays() = Unit
+
     suspend fun missingPhase1(): Set<String>
 }

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.sleep
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.healthcalculations.insights.CrossMetricValue
@@ -15,9 +16,9 @@ data class SleepDisplayState(
     val dailySessions: List<SleepData> = emptyList(),
     val dailySummary: SleepData? = null,
     val dayNaps: List<SleepData> = emptyList(),
-    val selectedPeriod: DatePeriod = DatePeriod(LocalDate.now(), LocalDate.now()),
-    val previousPeriod: DatePeriod = DatePeriod(LocalDate.now(), LocalDate.now()),
-    val baselinePeriod: DatePeriod = DatePeriod(LocalDate.now(), LocalDate.now()),
+    val selectedPeriod: DatePeriod = DatePeriod(currentDay(), currentDay()),
+    val previousPeriod: DatePeriod = DatePeriod(currentDay(), currentDay()),
+    val baselinePeriod: DatePeriod = DatePeriod(currentDay(), currentDay()),
     val durationPoints: List<SleepDurationPoint> = emptyList(),
     val previousDurationPoints: List<SleepDurationPoint> = emptyList(),
     val baselineDurationPoints: List<SleepDurationPoint> = emptyList(),

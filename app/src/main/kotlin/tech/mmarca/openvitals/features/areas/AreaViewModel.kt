@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.areas
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -61,7 +62,7 @@ class AreaViewModel @Inject constructor(
         loadCoordinator.launch(viewModelScope) load@{
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             runCatching {
-                val today = LocalDate.now()
+                val today = currentDay()
                 val (data, sleep) = loadArea(area, today)
                 buildAreaDisplay(area, data, normProfileOf(bodyProfilePreferences.bodyProfile(), today), sleep)
             }

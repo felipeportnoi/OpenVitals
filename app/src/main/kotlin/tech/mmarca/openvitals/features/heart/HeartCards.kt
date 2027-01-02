@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.heart
 
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
 import androidx.compose.runtime.remember
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 
@@ -83,8 +85,8 @@ internal fun HeartRateTimelineCard(
     val avgBpm = stats.avgBpm
     val paddedMin = stats.paddedMin
     val paddedMax = stats.paddedMax
-    val dayStart = date.atStartOfDay(zone).toInstant()
-    val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant()
+    val dayStart = date.personalStart(zone)
+    val dayEnd = date.personalEnd(zone)
     val firstSample = sorted.first().time.atZone(zone)
     val lastSample = sorted.last().time.atZone(zone)
     val timeFormatter = dateTimeFormatterProvider.shortTime()

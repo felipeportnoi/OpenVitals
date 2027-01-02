@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.rings
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -28,7 +30,7 @@ import tech.mmarca.openvitals.navigation.selectedDayOrNull
 
 @Immutable
 data class DayDetailUiState(
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val display: DayDetailDisplay? = null,
     val isLoading: Boolean = true,
     val error: ScreenError? = null,
@@ -47,7 +49,7 @@ class DayDetailViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        DayDetailUiState(selectedDate = (savedStateHandle.selectedDayOrNull() ?: LocalDate.now()).coerceAtMost(LocalDate.now())),
+        DayDetailUiState(selectedDate = (savedStateHandle.selectedDayOrNull() ?: currentDay()).coerceAtMost(currentDay())),
     )
     val uiState: StateFlow<DayDetailUiState> = _uiState.asStateFlow()
     /** When the page shown was read; null until it is. */
@@ -68,8 +70,8 @@ class DayDetailViewModel @Inject constructor(
             return
         }
         if (Duration.between(readAt, Instant.now()) < StaleAfter) return
-        val wasToday = readAt.atZone(ZoneId.systemDefault()).toLocalDate() == _uiState.value.selectedDate
-        load(if (wasToday) LocalDate.now() else _uiState.value.selectedDate)
+        val wasToday = readAt.personalDay() == _uiState.value.selectedDate
+        load(if (wasToday) currentDay() else _uiState.value.selectedDate)
     }
 
     fun refresh() = load(_uiState.value.selectedDate)
@@ -79,7 +81,7 @@ class DayDetailViewModel @Inject constructor(
     fun nextDay() = selectDate(_uiState.value.selectedDate.plusDays(1))
 
     fun selectDate(date: LocalDate) {
-        if (!date.isAfter(LocalDate.now())) load(date)
+        if (!date.isAfter(currentDay())) load(date)
     }
 
     private fun load(date: LocalDate) {

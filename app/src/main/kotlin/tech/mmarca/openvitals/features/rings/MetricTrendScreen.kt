@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.rings
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -202,7 +203,7 @@ private fun PeriodRow(state: MetricTrendUiState, onPrevious: () -> Unit, onNext:
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onNext, enabled = state.last.isBefore(LocalDate.now())) {
+        IconButton(onClick = onNext, enabled = state.last.isBefore(currentDay())) {
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.trend_cd_next))
         }
     }

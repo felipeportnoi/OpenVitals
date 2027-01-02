@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.domain.daily
 
+import tech.mmarca.openvitals.core.period.personalDay
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -74,7 +75,7 @@ fun calculateDayRings(
 ): List<DayRings> {
     val samplesByDay = heartRate
         .sortedBy { it.time }
-        .groupBy { it.time.atZone(zone).toLocalDate() }
+        .groupBy { it.time.personalDay(zone) }
     val strength = strengthByDay(workouts, zone)
     val strainCache = HashMap<LocalDate, StrainScore?>()
     fun strainOf(date: LocalDate): StrainScore? = strainCache.getOrPut(date) {

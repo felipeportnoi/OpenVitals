@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.nutrition
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.healthcalculations.model.DatePeriod
 import tech.mmarca.healthcalculations.insights.BaselineValue
@@ -12,7 +13,7 @@ import java.time.LocalDate
 
 @Immutable
 data class NutritionDisplayState(
-    val selectedPeriod: DatePeriod = DatePeriod(LocalDate.now(), LocalDate.now()),
+    val selectedPeriod: DatePeriod = DatePeriod(currentDay(), currentDay()),
     val hasData: Boolean = false,
     val totals: NutritionPeriodTotals = NutritionPeriodTotals(),
     val metric: NutritionMetricDisplay = NutritionMetricDisplay(),

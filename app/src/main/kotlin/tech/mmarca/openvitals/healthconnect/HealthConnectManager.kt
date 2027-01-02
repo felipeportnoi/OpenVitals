@@ -214,6 +214,11 @@ class HealthConnectManager @Inject constructor(
     suspend fun readSteps(date: LocalDate): Long =
         activityReader.readSteps(date)
 
+    suspend fun readSteps(start: Instant, end: Instant): Long = activityReader.readSteps(start, end)
+
+    /** The day it is for the user, once their sleep was read: for what starts without a screen, as a widget does. */
+    suspend fun today(): LocalDate = readerSupport.days().today()
+
     suspend fun readDailySteps(
         startDate: LocalDate,
         endDate: LocalDate,

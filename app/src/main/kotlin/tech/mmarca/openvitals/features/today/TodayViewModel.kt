@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.features.today
 
+import kotlinx.coroutines.flow.dropWhile
+import tech.mmarca.openvitals.core.period.personalStart
+import tech.mmarca.openvitals.core.period.PersonalDays
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -47,7 +51,7 @@ import tech.mmarca.openvitals.sensors.ble.LiveHeartRateSource
 
 @Immutable
 data class TodayUiState(
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val display: TodayDisplay? = null,
     val isLoading: Boolean = true,
     val error: ScreenError? = null,
@@ -62,7 +66,7 @@ data class TodayUiState(
     /** The band is read directly. */
     val hasStrap: Boolean = false,
     /** The steps of the day in the history; null without any. */
-    val stepsHistory: KnownSteps? = null,
+    val stepsHistory: StepsHistory? = null,
     /** The band's battery when it is low, from its last direct read. */
     val strapLowBattery: StrapBattery? = null,
 )
@@ -87,12 +91,14 @@ class TodayViewModel @Inject constructor(
 
     private class CachedFigures(val date: LocalDate, val readAt: Instant, val figures: HistoryFigures)
 
+    /** The days the page was built on. */
+    private val firstDays = PersonalDays.current
     private val _uiState = MutableStateFlow(TodayUiState())
     val uiState: StateFlow<TodayUiState> = _uiState.asStateFlow()
 
     /** The heart rate right now, on today's page and only while the screen is on: the sensor is connected for it. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val liveHeartRate: StateFlow<Long?> = _uiState.map { it.selectedDate == LocalDate.now() && !it.isReadingStrap }.distinctUntilChanged()
+    val liveHeartRate: StateFlow<Long?> = _uiState.map { it.selectedDate == currentDay() && !it.isReadingStrap }.distinctUntilChanged()
         .flatMapLatest { isToday -> if (isToday) liveHeartRateSource.bpm(::hearSteps) else flowOf(null) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
@@ -113,6 +119,13 @@ class TodayViewModel @Inject constructor(
     init {
         load(_uiState.value.selectedDate)
         viewModelScope.launch {
+            // Sleep that came, or the setting, moved where the days begin: today may be another day now.
+            PersonalDays.flow.dropWhile { it === firstDays }.collect {
+                cachedFigures = null
+                load(if (userPinnedPastDay) _uiState.value.selectedDate else currentDay(), quietly = true)
+            }
+        }
+        viewModelScope.launch {
             mirrorSync.dataChanged.collect {
                 // A load under way is left to finish, both steps of it, then the day is read again:
                 // a first copy of the history brings news every few seconds.
@@ -125,7 +138,13 @@ class TodayViewModel @Inject constructor(
 
     /** The last count stays on the page when the connection ends. */
     private fun hearSteps(totals: StepTotals?) {
-        strapTotals.update { last -> if (totals != null) StrapTotals(totals, LocalDate.now(), isLive = true) else last?.copy(isLive = false) }
+        val bandDay = LocalDate.now()
+        strapTotals.update { last -> if (totals != null) StrapTotals(totals, bandDay, isLive = true) else last?.copy(isLive = false) }
+        // Past midnight the band counts from zero again, and the steps before it have to be read.
+        if (totals != null && !loadRunning && _uiState.value.stepsHistory?.let { it.bandDay != bandDay } == true) {
+            cachedFigures = null
+            load(_uiState.value.selectedDate, quietly = true)
+        }
     }
 
     /** What the user asked for: Health Connect's news first, then the day again. */
@@ -179,18 +198,18 @@ class TodayViewModel @Inject constructor(
             resumedOnce = true
             return
         }
-        load(if (userPinnedPastDay) _uiState.value.selectedDate else LocalDate.now())
+        load(if (userPinnedPastDay) _uiState.value.selectedDate else currentDay())
     }
 
     fun previousDay() = selectDate(_uiState.value.selectedDate.minusDays(1))
 
     fun nextDay() {
         val next = _uiState.value.selectedDate.plusDays(1)
-        if (!next.isAfter(LocalDate.now())) selectDate(next)
+        if (!next.isAfter(currentDay())) selectDate(next)
     }
 
     fun selectDate(date: LocalDate) {
-        val today = LocalDate.now()
+        val today = currentDay()
         val clamped = date.coerceAtMost(today)
         userPinnedPastDay = clamped.isBefore(today)
         load(clamped)
@@ -253,11 +272,22 @@ class TodayViewModel @Inject constructor(
     }
 
     /** The day's steps and how far they go: no further than the newest record, nor than when they were read. */
-    private fun knownSteps(date: LocalDate, figures: HistoryFigures): KnownSteps? {
-        val count = figures.steps[date] ?: return null
-        val dayStart = date.atStartOfDay(ZoneId.systemDefault()).toInstant()
+    private suspend fun knownSteps(date: LocalDate, figures: HistoryFigures): StepsHistory? {
+        val count = figures.steps[date]
+        val zone = ZoneId.systemDefault()
+        val dayStart = date.personalStart(zone)
         val until = listOfNotNull(_uiState.value.latestRecord?.time, cachedFigures?.readAt).minOrNull() ?: dayStart
-        return KnownSteps(count, until.coerceAtLeast(dayStart))
+        val bandDay = LocalDate.now()
+        val midnight = bandDay.atStartOfDay(zone).toInstant()
+        val sinceMidnight = when {
+            // A day that is over has no band to go with.
+            dayStart == midnight || date != currentDay() -> 0L
+            dayStart < midnight -> historySource.stepsBetween(dayStart, midnight)
+            else -> historySource.stepsBetween(midnight, dayStart)?.let { -it }
+        } ?: return null
+        // With nothing recorded yet, what the band counted before the day began is still not the day's.
+        if (count == null) return StepsHistory(KnownSteps(0, dayStart), bandDay, sinceMidnight).takeIf { sinceMidnight != 0L }
+        return StepsHistory(KnownSteps(count, until.coerceAtLeast(dayStart)), bandDay, sinceMidnight)
     }
 
     private suspend fun loadDay(date: LocalDate): TodayInputs = coroutineScope {

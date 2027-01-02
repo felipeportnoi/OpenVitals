@@ -1,5 +1,8 @@
 package tech.mmarca.openvitals.features.medications
 
+import java.time.LocalDate
+import tech.mmarca.openvitals.ui.components.LocalToday
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.PictureAsPdf
@@ -109,6 +112,7 @@ fun MedicationsScreen(
             onToggleArchived = { archivedOpen = !archivedOpen },
         )
     }
+    CompositionLocalProvider(LocalToday provides LocalDate::now) {
     MetricDetailScaffold(
         isLoading = state.isLoading,
         selectedRange = state.selectedRange,
@@ -129,5 +133,6 @@ fun MedicationsScreen(
             canNotify = canNotify,
             archivedOpen = archivedOpen,
         )
+    }
     }
 }

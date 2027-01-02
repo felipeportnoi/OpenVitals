@@ -13,6 +13,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import tech.mmarca.openvitals.core.period.DayTurn
+import tech.mmarca.openvitals.data.repository.contract.DayTurnPreferences
+import tech.mmarca.openvitals.data.repository.contract.FakeDayTurnPreferences
 import tech.mmarca.openvitals.data.repository.PreferencesRepository
 import tech.mmarca.openvitals.domain.preferences.ActivityWeekMode
 import tech.mmarca.openvitals.domain.preferences.AppColorTheme
@@ -145,13 +148,27 @@ class DisplaySettingsViewModelTest {
         assertEquals(ActivityWeekMode.LAST_7_DAYS, vm.uiState.value.activityWeekMode)
     }
 
+    @Test
+    fun `when the day turns is kept as chosen`() = runTest {
+        val dayTurn = FakeDayTurnPreferences()
+        val vm = viewModel(dayTurnPreferences = dayTurn)
+        assertEquals(DayTurn.WHEN_I_SLEEP, vm.uiState.value.dayTurn)
+
+        vm.selectDayTurn(DayTurn.AT_MIDNIGHT)
+
+        assertEquals(DayTurn.AT_MIDNIGHT, dayTurn.dayTurnFlow.value)
+        assertEquals(DayTurn.AT_MIDNIGHT, vm.uiState.value.dayTurn)
+    }
+
     private fun viewModel(
+        dayTurnPreferences: DayTurnPreferences = FakeDayTurnPreferences(),
         preferencesRepository: PreferencesRepository = prefs(),
         homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler = mockk(relaxed = true),
     ): DisplaySettingsViewModel =
         DisplaySettingsViewModel(
             preferencesRepository = preferencesRepository,
             homeWidgetRefreshScheduler = homeWidgetRefreshScheduler,
+            dayTurnPreferences = dayTurnPreferences,
         )
 
     private fun prefs(): PreferencesRepository =

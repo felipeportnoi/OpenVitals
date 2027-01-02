@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.settings
 
+import tech.mmarca.openvitals.data.repository.contract.DayTurnPreferences
+import tech.mmarca.openvitals.core.period.DayTurn
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,6 +36,7 @@ data class DisplaySettingsUiState(
     val dashboardSortEmptyTilesLast: Boolean = true,
     val homeWidgetRefreshInterval: HomeWidgetRefreshInterval = HomeWidgetRefreshInterval.DEFAULT,
     val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
+    val dayTurn: DayTurn = DayTurn.WHEN_I_SLEEP,
 ) {
     /** What one quantity displays in: its override, else the resolved base. */
     fun effectiveUnitSystem(quantity: UnitQuantity): UnitSystem =
@@ -45,6 +48,7 @@ data class DisplaySettingsUiState(
 class DisplaySettingsViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val homeWidgetRefreshScheduler: HomeWidgetRefreshScheduler,
+    private val dayTurnPreferences: DayTurnPreferences,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(read())
@@ -67,6 +71,7 @@ class DisplaySettingsViewModel @Inject constructor(
         dashboardSortEmptyTilesLast = preferencesRepository.dashboardSortEmptyTilesLast,
         homeWidgetRefreshInterval = preferencesRepository.homeWidgetRefreshInterval,
         activityWeekMode = preferencesRepository.activityWeekMode,
+        dayTurn = dayTurnPreferences.dayTurnFlow.value,
     )
 
     fun selectAppLanguage(appLanguage: AppLanguage) {
@@ -118,6 +123,12 @@ class DisplaySettingsViewModel @Inject constructor(
     fun setHomeWidgetRefreshInterval(interval: HomeWidgetRefreshInterval) {
         homeWidgetRefreshScheduler.setInterval(interval)
         _uiState.value = _uiState.value.copy(homeWidgetRefreshInterval = interval)
+    }
+
+    fun selectDayTurn(turn: DayTurn) {
+        dayTurnPreferences.setDayTurn(turn)
+        _uiState.value = _uiState.value.copy(dayTurn = turn)
+        homeWidgetRefreshScheduler.refreshNow()
     }
 
     fun selectActivityWeekMode(activityWeekMode: ActivityWeekMode) {

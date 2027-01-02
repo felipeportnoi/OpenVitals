@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.homewidgets
 
+import tech.mmarca.openvitals.core.period.currentDay
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.util.Log
@@ -563,7 +564,7 @@ private suspend fun loadDailyReadinessSnapshot(context: Context): HomeMetricWidg
 internal fun buildDailyReadinessSnapshot(
     context: Context,
     insight: DailyReadinessInsight?,
-    date: LocalDate = LocalDate.now(),
+    date: LocalDate = currentDay(),
 ): HomeMetricWidgetSnapshot {
     val title = context.getString(R.string.screen_daily_readiness)
     // The readiness verdict lives on the Body Energy screen.
@@ -590,7 +591,7 @@ internal fun buildDailyReadinessSnapshot(
 internal fun buildBodyEnergySnapshot(
     context: Context,
     timeline: BodyEnergyTimeline?,
-    date: LocalDate = LocalDate.now(),
+    date: LocalDate = currentDay(),
 ): HomeMetricWidgetSnapshot {
     val title = context.getString(R.string.screen_body_energy)
     val route = Screen.BodyEnergyDetails.createRoute(date.toString())
@@ -694,7 +695,7 @@ private suspend fun loadReadinessInsight(context: Context): Result<DailyReadines
         val data = withTimeoutOrNull(WidgetLoadTimeoutMillis) {
             entryPoint.dashboardDataLoader().loadDashboard(
                 DashboardQuery(
-                    date = LocalDate.now(),
+                    date = entryPoint.dashboardDataLoader().today(),
                     activityWeekMode = preferences.activityWeekMode,
                     visibleMetrics = ReadinessWidgetMetrics,
                 )
@@ -712,6 +713,7 @@ private suspend fun loadBodyEnergyTimeline(context: Context): Result<BodyEnergyT
             context.applicationContext,
             HomeMetricWidgetEntryPoint::class.java,
         )
+        // By the calendar day, as its timeline is kept.
         val today = LocalDate.now()
         // The timeout wraps the load, not the day it produced: an empty day is a success.
         val result = withTimeoutOrNull(WidgetLoadTimeoutMillis) {
@@ -739,7 +741,7 @@ private suspend fun loadDashboardResult(
         val data = withTimeoutOrNull(WidgetLoadTimeoutMillis) {
             entryPoint.dashboardDataLoader().loadDashboard(
                 DashboardQuery(
-                    date = LocalDate.now(),
+                    date = entryPoint.dashboardDataLoader().today(),
                     activityWeekMode = preferences.activityWeekMode,
                     visibleMetrics = metrics,
                     includeHistoricalBaselines = false,

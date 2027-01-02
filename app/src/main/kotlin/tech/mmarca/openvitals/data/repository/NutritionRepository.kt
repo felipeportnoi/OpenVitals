@@ -1,4 +1,5 @@
 package tech.mmarca.openvitals.data.repository
+import tech.mmarca.openvitals.core.period.daysForReading
 import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
 
 import android.util.Log
@@ -86,9 +87,9 @@ class NutritionRepositoryImpl @Inject constructor(
             Log.w(TAG, "Skipping loadNutritionEntries missingCount=1")
             return emptyList()
         }
-        val zone = ZoneId.systemDefault()
-        val startInstant = start.atStartOfDay(zone).toInstant()
-        val endInstant = end.plusDays(1).atStartOfDay(zone).toInstant()
+        val days = daysForReading()
+        val startInstant = days.startOf(start)
+        val endInstant = days.endOf(end)
         return hc.readNutritionEntries(startInstant, endInstant)
     }
 

@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.cycle
 
+import tech.mmarca.openvitals.ui.components.LocalToday
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,6 +68,7 @@ fun CycleScreen(
         isLoading = state.isLoading,
         showInlineSyncBanner = false,
     ) { hcUx ->
+        CompositionLocalProvider(LocalToday provides LocalDate::now) {
         MetricDetailScaffold(
             isLoading = state.isLoading,
             selectedRange = state.selectedRange,
@@ -97,6 +100,7 @@ fun CycleScreen(
                 actions = actions,
                 sectionContext = sectionContext,
             )
+        }
         }
     }
 

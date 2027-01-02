@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.recovery
 
+import tech.mmarca.openvitals.core.period.currentDay
 import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
@@ -56,7 +57,7 @@ data class RecoveryDay(
 @Immutable
 data class RecoveryUiState(
     val isLoading: Boolean = true,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val days: List<RecoveryDay> = emptyList(),
     val error: ScreenError? = null,
 ) {
@@ -79,7 +80,7 @@ class RecoveryViewModel @Inject constructor(
     /** The day the sleep screen was on when the detail opened; absent means today. */
     private val pinnedDay: LocalDate? = savedStateHandle.selectedDayOrNull()
 
-    private val _uiState = MutableStateFlow(RecoveryUiState(selectedDate = pinnedDay ?: LocalDate.now()))
+    private val _uiState = MutableStateFlow(RecoveryUiState(selectedDate = pinnedDay ?: currentDay()))
     val uiState: StateFlow<RecoveryUiState> = _uiState.asStateFlow()
     private val loadCoordinator = LoadCoordinator()
 
@@ -87,7 +88,7 @@ class RecoveryViewModel @Inject constructor(
         load()
     }
 
-    fun load(today: LocalDate = pinnedDay ?: LocalDate.now()) {
+    fun load(today: LocalDate = pinnedDay ?: currentDay()) {
         loadCoordinator.launch(viewModelScope) load@{
             val start = today.minusDays(RecoveryLookbackDays - 1)
             _uiState.value = _uiState.value.copy(

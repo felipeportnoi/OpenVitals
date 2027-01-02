@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.features.activity
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 import androidx.lifecycle.ViewModel
@@ -54,7 +58,7 @@ import tech.mmarca.healthcalculations.stats.lowerMedianOrNull
 data class ActivitiesUiState(
     val isLoading: Boolean = true,
     val selectedRange: TimeRange = TimeRange.WEEK,
-    val selectedDate: LocalDate = LocalDate.now(),
+    val selectedDate: LocalDate = currentDay(),
     val activityWeekMode: ActivityWeekMode = ActivityWeekMode.MONDAY_TO_SUNDAY,
     val dailyGoalMinutes: Double = MetricDailyGoalKey.WORKOUT_MINUTES.defaultValue,
     val selectedActivityType: Int? = null,
@@ -87,7 +91,7 @@ class ActivitiesViewModel @Inject constructor(
     private val initialActivityWeekMode = periodPreferences.activityWeekMode
     private val periodDriver = PeriodSelectionDriver(
         initialRange = initialRange,
-        initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
+        initialDate = savedStateHandle.selectedDayOrNull() ?: currentDay(),
         initialWeekPeriodMode = initialActivityWeekMode.toWeekPeriodMode(),
         onRangeSelected = { range ->
             periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.ACTIVITIES, range)
@@ -245,7 +249,7 @@ class ActivitiesViewModel @Inject constructor(
                     }
                     val observedMaxHeartRate = async {
                         heartRepository.loadObservedMaxHeartRate(
-                            currentDataEnd.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant(),
+                            currentDataEnd.personalEnd(),
                         )
                     }
                     val loadedRestingHeartRate = restingHeartRate.await()
@@ -385,7 +389,7 @@ private fun activityOverviewDays(
     val zone = ZoneId.systemDefault()
     val heartRateSamplesByDate = heartRateSamples
         .sortedBy { it.time }
-        .groupBy { it.time.atZone(zone).toLocalDate() }
+        .groupBy { it.time.personalDay(zone) }
     val restingHeartRateByDate = restingHeartRate.associateBy { it.date }
     val baselineRestingHeartRate = restingHeartRate
         .map { it.bpm }
@@ -459,7 +463,7 @@ internal fun activityDisplayPeriod(
     selectedRange: TimeRange,
     selectedDate: LocalDate,
     activityWeekMode: ActivityWeekMode,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
 ): DatePeriod {
     val date = selectedDate.coerceAtMost(today)
     return displayPeriodFor(
@@ -471,16 +475,16 @@ internal fun activityDisplayPeriod(
 }
 
 private fun List<ExerciseData>.overlapping(date: LocalDate, zone: ZoneId): List<ExerciseData> {
-    val dayStart = date.atStartOfDay(zone).toInstant()
-    val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant()
+    val dayStart = date.personalStart(zone)
+    val dayEnd = date.personalEnd(zone)
     return filter { workout ->
         workout.endTime.isAfter(dayStart) && workout.startTime.isBefore(dayEnd)
     }.sortedByDescending { it.startTime }
 }
 
 private fun List<ExerciseData>.toCardioLoadTimeWindows(date: LocalDate, zone: ZoneId): List<CardioLoadTimeWindow> {
-    val dayStart = date.atStartOfDay(zone).toInstant()
-    val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant()
+    val dayStart = date.personalStart(zone)
+    val dayEnd = date.personalEnd(zone)
     return mapNotNull { workout ->
         CardioLoadTimeWindow(
             start = maxOf(workout.startTime, dayStart),

@@ -2349,6 +2349,11 @@
     <string name="settings_chart_aggregation_min5">5 minutes</string>
     <string name="settings_chart_aggregation_min10">10 minutes</string>
     <string name="settings_chart_aggregation_min30">30 minutes</string>
+    <string name="settings_day_turn_title">The day turns</string>
+    <string name="settings_day_turn_sleep">When I sleep</string>
+    <string name="settings_day_turn_midnight">At midnight</string>
+    <string name="settings_day_turn_sleep_body">After midnight, steps, food and the rest still count for the day before until you sleep, or until %1$d in the morning at the latest. A nap does not turn the day.</string>
+    <string name="settings_day_turn_midnight_body">Each day goes from midnight to midnight, whatever time you sleep.</string>
     <string name="settings_activity_week_title">Rolling dates</string>
     <string name="settings_activity_week_body">Use rolling 7, 30, and 365-day windows instead of calendar week, month, and year.</string>
     <string name="settings_activity_week_monday_to_sunday">Calendar</string>

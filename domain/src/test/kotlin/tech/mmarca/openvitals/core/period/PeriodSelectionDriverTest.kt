@@ -38,6 +38,14 @@ class PeriodSelectionDriverTest {
         assertEquals(lastMonth, driver.selection.selectedDate)
     }
 
+    @Test fun `a day opened before the sleep was read goes back to the one still going on`() {
+        val driver = PeriodSelectionDriver(initialRange = TimeRange.DAY, initialDate = LocalDate.now())
+
+        val resumed = driver.resumeCurrentPeriod(today = LocalDate.now().minusDays(1))
+
+        assertEquals(LocalDate.now().minusDays(1), resumed?.selectedDate)
+    }
+
     @Test fun `arriving on today still auto-resumes after the day rolls over`() {
         val driver = PeriodSelectionDriver(
             initialRange = TimeRange.DAY,

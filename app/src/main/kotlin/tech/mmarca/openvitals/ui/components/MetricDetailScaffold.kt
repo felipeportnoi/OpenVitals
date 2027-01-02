@@ -60,8 +60,8 @@ fun MetricDetailScaffold(
     headerItems: LazyListScope.() -> Unit = {},
     content: LazyListScope.(period: DatePeriod) -> Unit,
 ) {
-    val period = periodOverride(displayPeriodFor(selectedRange, selectedDate, weekPeriodMode = weekPeriodMode))
-    val today = LocalDate.now()
+    val period = periodOverride(displayPeriodFor(selectedRange, selectedDate, LocalToday.current(), weekPeriodMode))
+    val today = LocalToday.current()
     val resolvedError = screenError.resolve() ?: error
     var showDatePicker by remember { mutableStateOf(false) }
     val defaultListState = rememberLazyListState()

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.body
 
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -148,7 +149,7 @@ private fun BodyIntradayMetricChartCard(
     // The x axis is the whole day: a reading sits at its real hour.
     val dayStart = selectedDate.atStartOfDay(zone).toInstant()
     val dayEnd = selectedDate.plusDays(1).atStartOfDay(zone).toInstant()
-    val isToday = selectedDate == LocalDate.now()
+    val isToday = selectedDate == currentDay()
     val points = metricData.dayValues.sortedBy { it.time }
     val latest = points.lastOrNull()?.value
     val minValue = points.minOfOrNull { it.value } ?: 0.0

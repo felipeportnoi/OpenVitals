@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.nutrition
 
+import tech.mmarca.openvitals.core.period.currentDay
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import tech.mmarca.healthcalculations.model.DatePeriod
@@ -13,7 +14,7 @@ fun nutritionDailyAverage(
     values: List<Double>,
     period: DatePeriod,
     basis: NutritionAverageBasis,
-    today: LocalDate = LocalDate.now(),
+    today: LocalDate = currentDay(),
 ): Double {
     val total = values.sum()
     if (total <= 0.0) return 0.0

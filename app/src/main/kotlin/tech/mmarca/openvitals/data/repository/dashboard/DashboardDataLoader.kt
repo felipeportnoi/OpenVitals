@@ -1,5 +1,9 @@
 package tech.mmarca.openvitals.data.repository.dashboard
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.personalEnd
+import tech.mmarca.openvitals.core.period.personalStart
+import tech.mmarca.openvitals.core.period.currentDay
 import tech.mmarca.healthcalculations.model.asleepDurationMs
 import tech.mmarca.openvitals.domain.daily.nightStart
 import tech.mmarca.openvitals.domain.daily.nightScore
@@ -157,6 +161,9 @@ class DashboardDataLoader @Inject constructor(
             emptySet()
         }
 
+    /** The day it is for the user ([HealthConnectManager.today]). */
+    suspend fun today(): LocalDate = hc.today()
+
     // Dashboard.
 
     suspend fun loadDashboard(query: DashboardQuery): DashboardData =
@@ -255,9 +262,9 @@ class DashboardDataLoader @Inject constructor(
         }
 
         val zone = ZoneId.systemDefault()
-        val dayStart = date.atStartOfDay(zone).toInstant()
-        val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant()
-        val effectiveDayEnd = if (date == LocalDate.now(zone)) {
+        val dayStart = date.personalStart(zone)
+        val dayEnd = date.personalEnd(zone)
+        val effectiveDayEnd = if (date == currentDay()) {
             minOf(dayEnd, Instant.now())
         } else {
             dayEnd
@@ -333,15 +340,15 @@ class DashboardDataLoader @Inject constructor(
             hc.readDailyMacros(date, date).firstOrNull()
         }
         val activeCaffeine = readIfNeeded(
-            wants(DashboardMetric.CAFFEINE) && date == LocalDate.now(),
+            wants(DashboardMetric.CAFFEINE) && date == currentDay(),
             readNutritionPermission,
             "activeCaffeine",
         ) {
             // Active caffeine decays across midnight.
             val zone = ZoneId.systemDefault()
             val entries = hc.readNutritionEntries(
-                start = date.minusDays(1).atStartOfDay(zone).toInstant(),
-                end = date.plusDays(1).atStartOfDay(zone).toInstant(),
+                start = date.minusDays(1).personalStart(zone),
+                end = date.personalEnd(zone),
             ).mapNotNull { it.toCaffeineEntry() }
             if (entries.isEmpty()) {
                 null
@@ -532,7 +539,7 @@ class DashboardDataLoader @Inject constructor(
             "recent cycle history",
         ) {
             val recentStart = date.minusDays(RecentCycleHistoryDays)
-                .atStartOfDay(ZoneId.systemDefault()).toInstant()
+                .personalStart()
             hc.readMenstruationPeriods(recentStart, dayEnd).isNotEmpty() ||
                 hc.readMenstruationFlowEntries(recentStart, dayEnd).isNotEmpty()
         }
@@ -756,10 +763,10 @@ class DashboardDataLoader @Inject constructor(
         granted: Set<String>,
     ): DashboardWeeklyTrainingRawData {
         val zone = ZoneId.systemDefault()
-        val rangeStartInstant = rangeStart.atStartOfDay(zone).toInstant()
-        val rangeEndInstant = rangeEnd.plusDays(1).atStartOfDay(zone).toInstant()
-        val heartRateSampleStartInstant = heartRateSampleStart.atStartOfDay(zone).toInstant()
-        val heartRateSampleEndInstant = heartRateSampleEnd.plusDays(1).atStartOfDay(zone).toInstant()
+        val rangeStartInstant = rangeStart.personalStart(zone)
+        val rangeEndInstant = rangeEnd.personalEnd(zone)
+        val heartRateSampleStartInstant = heartRateSampleStart.personalStart(zone)
+        val heartRateSampleEndInstant = heartRateSampleEnd.personalEnd(zone)
         // HR samples are limited to two weeks to balance accuracy and cost.
         return DashboardWeeklyTrainingRawData(
             dailySteps = readDashboardCardioLoadSteps(rangeStart, rangeEnd, granted),
@@ -826,7 +833,7 @@ class DashboardDataLoader @Inject constructor(
             val observedMaxHeartRate = rawData.observedMaxHeartRate
             val heartRateSamplesByDate = heartRateSamples
                 .sortedBy { it.time }
-                .groupBy { it.time.atZone(zone).toLocalDate() }
+                .groupBy { it.time.personalDay(zone) }
 
             val cardioEstimatesByDate = mutableMapOf<LocalDate, CardioLoadEstimate>()
             val intensityEstimatesByDate = mutableMapOf<LocalDate, IntensityMinutesEstimate>()

@@ -1,5 +1,7 @@
 package tech.mmarca.openvitals.features.manualentry.food
 
+import tech.mmarca.openvitals.core.period.personalDay
+import tech.mmarca.openvitals.core.period.currentDay
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -96,7 +98,7 @@ class FoodEntryViewModel @Inject constructor(
         }
     }
 
-    fun refreshTodayEnergy(today: LocalDate = LocalDate.now()) {
+    fun refreshTodayEnergy(today: LocalDate = currentDay()) {
         viewModelScope.launch {
             runCatching {
                 nutritionRepository.loadDailyMacros(today, today).sumOf { it.energyKcal }
@@ -231,4 +233,4 @@ class FoodEntryViewModel @Inject constructor(
 }
 
 private fun Instant.isToday(): Boolean =
-    atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
+    personalDay() == currentDay()
