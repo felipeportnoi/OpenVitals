@@ -145,12 +145,24 @@ class StrapSettings internal constructor(private val prefs: SharedPreferences, p
     fun setNextStarts(starts: Map<HistoryDataType, Long>) =
         prefs.edit { starts.forEach { (type, start) -> putLong(cursorKey(type), start) } }
 
+    /** The codes of what the strap said it can give; null before it was asked, or when it did not say. */
+    var announced: Set<Int>?
+        get() = prefs.getStringSet(KeyAnnounced, null)?.mapNotNullTo(mutableSetOf()) { it.toIntOrNull() }
+        set(value) = prefs.edit { putStringSet(KeyAnnounced, value?.mapTo(mutableSetOf()) { it.toString() }) }
+
+    /** Whether the workouts of the first days were read for the strap's own figures, which older versions passed over. */
+    var hasWorkoutEffects: Boolean
+        get() = prefs.getBoolean(KeyWorkoutEffects, false)
+        set(value) = prefs.edit { putBoolean(KeyWorkoutEffects, value) }
+
     private fun cursorKey(type: HistoryDataType) = "next_${type.code}"
 
     internal companion object {
         const val PrefsFile = "helio_strap"
         const val KeyEnabled = "enabled"
         const val KeySecret = "key_sealed"
+        const val KeyAnnounced = "announced"
+        const val KeyWorkoutEffects = "workout_effects"
         const val KeyLatest = "latest_record"
         const val KeyLastTry = "last_try"
         const val KeyBatteryNotification = "battery_notification"

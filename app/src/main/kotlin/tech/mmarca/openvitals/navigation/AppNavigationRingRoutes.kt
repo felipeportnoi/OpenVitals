@@ -14,6 +14,7 @@ import tech.mmarca.openvitals.features.rings.RingsNavigation
 import tech.mmarca.openvitals.features.rings.SleepRingScreen
 import tech.mmarca.openvitals.features.rings.StrainRingScreen
 import tech.mmarca.openvitals.features.rings.StressMonitorScreen
+import tech.mmarca.openvitals.features.stats.StrapDayScreen
 
 private val DayArgument = navArgument(SELECTED_DAY_ARG) {
     type = NavType.StringType
@@ -30,7 +31,7 @@ internal fun ringsNavigation(navController: NavController) = RingsNavigation(
     onOpenStressDetails = { navController.navigate(Screen.StressDetails.createRoute(it.toString())) },
 )
 
-/** The three rings' screens, the two monitors and a metric's trend, each on the day it was opened from. */
+/** The three rings' screens, the two monitors, the strap's day and a metric's trend, each on the day it was opened from. */
 internal fun NavGraphBuilder.ringRoutes(navController: NavController, unitFormatter: UnitFormatter) {
     val navigation = ringsNavigation(navController)
     composable(Screen.RingSleep.route + SELECTED_DAY_QUERY_PATTERN, arguments = listOf(DayArgument)) {
@@ -47,6 +48,9 @@ internal fun NavGraphBuilder.ringRoutes(navController: NavController, unitFormat
     }
     composable(Screen.MonitorStress.route + SELECTED_DAY_QUERY_PATTERN, arguments = listOf(DayArgument)) {
         StressMonitorScreen(hiltViewModel(), unitFormatter, navigation)
+    }
+    composable(Screen.StrapDay.route + SELECTED_DAY_QUERY_PATTERN, arguments = listOf(DayArgument)) {
+        StrapDayScreen(hiltViewModel(), hiltViewModel())
     }
     composable(
         Screen.MetricTrend.route + SELECTED_DAY_QUERY_PATTERN,

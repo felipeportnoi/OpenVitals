@@ -32,6 +32,15 @@ val StrapTypes: List<HistoryDataType> = listOf(
 val StrapExtraTypes: List<HistoryDataType> = listOf(
     HistoryDataType.STRESS_ALL_DAY,
     HistoryDataType.BODY_TEMPERATURE_ALL_DAY,
+    HistoryDataType.SPO2_OSA,
+    HistoryDataType.PAI,
+)
+
+/** Read last, and only from a strap that says it has them. */
+val StrapAnnouncedTypes: List<HistoryDataType> = listOf(
+    HistoryDataType.SPO2_OSA_EVENT,
+    HistoryDataType.SPO2_OSA_EVENT_ALT,
+    HistoryDataType.RECOVERY_HEART_RATE,
 )
 
 data class StrapWorkout(val summary: WorkoutSummary, val detail: WorkoutDetail?)
@@ -48,6 +57,8 @@ class StrapReadings(
     val failed: Set<HistoryDataType>,
     /** Null when the strap did not say. */
     val battery: StrapBattery? = null,
+    /** The codes of what the strap says it can give; null when it did not say. */
+    val announced: Set<Int>? = null,
 )
 
 /**
@@ -73,7 +84,9 @@ class StrapHistoryReader(
             val whole = if (type == HistoryDataType.SPORT_SUMMARY) readWorkouts(start) else readType(type, start)
             if (!whole) failed += type
         }
-        for (type in StrapExtraTypes - skip) {
+        // Asks only what the strap can give, as Zepp does first. Null when it does not say.
+        val announced = client.queryVersion()?.supportedTypes()
+        for (type in StrapExtraTypes + announcedAmong(announced) - skip) {
             val whole = try {
                 onType(type)
                 readType(type, since(type), tries = 1)
@@ -84,7 +97,13 @@ class StrapHistoryReader(
             }
             if (!whole) failed += type
         }
-        return StrapReadings(records.toList(), workouts.toList(), nextStart.toMap(), failed.toSet())
+        return StrapReadings(records.toList(), workouts.toList(), nextStart.toMap(), failed.toSet(), announced = announced)
+    }
+
+    /** The two kinds of oxygen drop are the same drops: one is enough. */
+    private fun announcedAmong(announced: Set<Int>?): List<HistoryDataType> {
+        val given = StrapAnnouncedTypes.filter { it.code in announced.orEmpty() }
+        return if (HistoryDataType.SPO2_OSA_EVENT in given) given - HistoryDataType.SPO2_OSA_EVENT_ALT else given
     }
 
     /** False when the strap stopped answering part way or sent what cannot be read. */

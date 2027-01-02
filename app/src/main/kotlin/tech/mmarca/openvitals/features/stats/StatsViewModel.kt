@@ -18,10 +18,12 @@ import tech.mmarca.openvitals.core.period.currentDay
 import tech.mmarca.openvitals.data.repository.contract.BodyProfilePreferences
 import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
 import tech.mmarca.openvitals.data.repository.contract.StatsLayoutPreferences
+import tech.mmarca.openvitals.data.strap.StrapDays
 import tech.mmarca.openvitals.domain.daily.NormProfile
 import tech.mmarca.openvitals.domain.model.DashboardData
 import tech.mmarca.openvitals.domain.model.DashboardMetric
 import tech.mmarca.openvitals.domain.model.DashboardQuery
+import tech.mmarca.openvitals.domain.strap.StrapDay
 import tech.mmarca.openvitals.domain.usecase.LoadDashboardDayUseCase
 import tech.mmarca.openvitals.features.areas.normProfileOf
 import tech.mmarca.openvitals.features.rings.DayDetailDisplay
@@ -32,6 +34,8 @@ data class StatsTilesState(
     val data: DashboardData? = null,
     val profile: NormProfile = NormProfile(age = null, sex = null),
     val failed: Boolean = false,
+    /** What only the strap knows of the day; null until read. */
+    val strap: StrapDay? = null,
 )
 
 /** What the statistics tab shows beside the day [DayDetailDisplay] holds, and how the user arranged it. */
@@ -41,6 +45,7 @@ class StatsViewModel @Inject constructor(
     private val bodyProfilePreferences: BodyProfilePreferences,
     private val periodPreferences: PeriodPreferences,
     private val layoutPreferences: StatsLayoutPreferences,
+    private val strapDays: StrapDays,
 ) : ViewModel() {
 
     private val _tiles = MutableStateFlow(StatsTilesState())
@@ -59,8 +64,15 @@ class StatsViewModel @Inject constructor(
         readFor?.let { (readPage, read) -> if (readPage === page && read.containsAll(metrics)) return }
         readFor = page to metrics
         val date = page.day.date
-        _tiles.value = StatsTilesState(data = _tiles.value.data?.takeIf { it.date == date }, profile = profile())
+        _tiles.value = StatsTilesState(
+            data = _tiles.value.data?.takeIf { it.date == date },
+            profile = profile(),
+            strap = _tiles.value.strap?.takeIf { it.date == date },
+        )
         loadCoordinator.launch(viewModelScope) load@{
+            val strap = runCatching { strapDays.of(page) }.getOrNull()
+            if (!isCurrent) return@load
+            _tiles.value = _tiles.value.copy(strap = strap)
             val result = runCatching {
                 loadDashboardDay(
                     DashboardQuery(

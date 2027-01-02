@@ -392,6 +392,20 @@ class OpenVitalsDatabaseMigrationTest {
     }
 
     @Test
+    fun `migration 31 to 32 adds the band's own figures and copies nothing`() {
+        val db = mockk<SupportSQLiteDatabase>(relaxed = true)
+
+        OpenVitalsDatabase.MIGRATION_31_32.migrate(db)
+
+        assertEquals(31, OpenVitalsDatabase.MIGRATION_31_32.startVersion)
+        assertEquals(32, OpenVitalsDatabase.MIGRATION_31_32.endVersion)
+        listOf("strap_sleep_oxygen", "strap_oxygen_drop", "strap_pai", "strap_workout").forEach { table ->
+            verify { db.execSQL(match { it.contains("CREATE TABLE IF NOT EXISTS `$table`") }) }
+        }
+        verify(exactly = 4) { db.execSQL(any()) }
+    }
+
+    @Test
     fun `migration 29 to 30 adds the journal answers table and copies nothing`() {
         val db = mockk<SupportSQLiteDatabase>(relaxed = true)
 

@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.data.strap
 
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -7,23 +8,33 @@ import com.google.common.truth.Truth.assertThat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlin.reflect.KClass
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
 import org.openstrap.protocol.history.ActivitySample
 import org.openstrap.protocol.history.HistoryDataType
+import org.openstrap.protocol.history.HistoryRecord
+import org.openstrap.protocol.history.RecoveryHeartRate
+import org.openstrap.protocol.history.SleepSpO2Sample
+import org.openstrap.protocol.history.SpO2OsaEvent
 import org.openstrap.protocol.history.StressSample
+import org.openstrap.protocol.history.WorkoutSummary
 import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureDao
 import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureEntity
 import tech.mmarca.openvitals.data.local.strap.StrapStressDao
 import tech.mmarca.openvitals.data.local.strap.StrapStressEntity
-import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
-import tech.mmarca.openvitals.data.mirror.db.toMirrorRow
 import tech.mmarca.openvitals.data.mirror.MirrorSampleRecords
+import tech.mmarca.openvitals.data.mirror.db.toMirrorRow
+import tech.mmarca.openvitals.data.mirror.openMirrorTestDatabase
 import tech.mmarca.openvitals.data.mirror.read.ZeppPackage
+import tech.mmarca.openvitals.domain.strap.SleepOxygen
 import tech.mmarca.openvitals.domain.strap.StrapBattery
 import tech.mmarca.openvitals.domain.strap.StrapReadings
+import tech.mmarca.openvitals.domain.strap.StrapWorkout
+import tech.mmarca.openvitals.domain.strap.TimeSpan
+import tech.mmarca.openvitals.domain.strap.WorkoutRecovery
 import tech.mmarca.openvitals.sensors.strap.StrapException
 import tech.mmarca.openvitals.sensors.strap.StrapFailure
 import tech.mmarca.openvitals.sensors.strap.StrapSource
@@ -46,6 +57,7 @@ class StrapSyncTest {
     private val deleted = mutableListOf<String>()
     private val stress = mutableMapOf<Long, StrapStressEntity>()
     private val nights = sortedMapOf<Long, StrapNightTemperatureEntity>()
+    private val details = FakeStrapDetailDao()
     private var skipped = emptySet<HistoryDataType>()
     private var shared = false
     private var clock = start.plusSeconds(4 * 3600)
@@ -82,6 +94,7 @@ class StrapSyncTest {
                 override suspend fun replace(nights: List<StrapNightTemperatureEntity>) =
                     nights.forEach { this@StrapSyncTest.nights[it.epochDay] = it }
             },
+            details,
             database.recordDao(),
         ),
         OwnPackage,
@@ -261,6 +274,58 @@ class StrapSyncTest {
         sync.readIfEnabled()
 
         assertThat(stress.values).containsExactly(StrapStressEntity(start.epochSecond + 60, 42))
+    }
+
+    private fun workout(track: Long, load: Int?) =
+        StrapWorkout(WorkoutSummary(track, 52, null, 1200, 1100, null, null, null, null, 3.2f, null, load, null, null), null)
+
+    private fun reading(records: List<HistoryRecord> = emptyList(), workouts: List<StrapWorkout> = emptyList(), announced: Set<Int>? = null) =
+        StrapReadings(records, workouts, mapOf(HistoryDataType.SPORT_SUMMARY to start.epochSecond + 1), emptySet(), announced = announced)
+
+    @Test fun `workouts saved before are read once more for their effect and not written again`() = runTest {
+        turnOn()
+        settings.setNextStarts(mapOf(HistoryDataType.SPORT_SUMMARY to start.epochSecond + 1))
+        answer = { reading(workouts = listOf(workout(start.epochSecond, 80), workout(start.epochSecond + 7200, 95))) }
+
+        sync.readIfEnabled()
+
+        assertThat(asked[HistoryDataType.SPORT_SUMMARY]).isLessThan(start.epochSecond)
+        assertThat(written.filterIsInstance<ExerciseSessionRecord>().map { it.startTime }).containsExactly(start.plusSeconds(7200))
+        assertThat(details.workouts.values.map { it.load }).containsExactly(80, 95)
+
+        sync.readIfEnabled()
+
+        assertThat(asked[HistoryDataType.SPORT_SUMMARY]).isEqualTo(start.epochSecond + 1)
+    }
+
+    @Test fun `a recovery that comes later joins its workout, and a missing figure stays missing`() = runTest {
+        turnOn()
+        answer = { reading(workouts = listOf(workout(start.epochSecond, null)), announced = setOf(HistoryDataType.RECOVERY_HEART_RATE.code)) }
+        sync.readIfEnabled()
+        answer = { reading(records = listOf(RecoveryHeartRate(start.epochSecond, listOf(150, 255, 130, 118)))) }
+        sync.readIfEnabled()
+
+        val day = StrapDays(details, settings).of(LocalDate.ofInstant(start, ZoneOffset.UTC), night = null, zone = ZoneOffset.UTC)
+        val effect = day.workouts.single()
+        assertThat(effect.aerobic).isWithin(0.01).of(3.2)
+        assertThat(effect.anaerobic).isNull()
+        assertThat(effect.load).isNull()
+        assertThat(effect.recovery).isEqualTo(WorkoutRecovery(150, 118))
+        // The second read did not hear what the strap offers.
+        assertThat(day.offersRecovery).isTrue()
+        assertThat(day.oxygen).isNull()
+        assertThat(day.pai).isNull()
+    }
+
+    @Test fun `a night's oxygen is its own readings alone`() = runTest {
+        turnOn()
+        fun at(minutes: Long, percent: Int) = SleepSpO2Sample(start.epochSecond + minutes * 60, percent, 0, null)
+        answer = { reading(listOf(at(-5, 81), at(0, 96), at(10, 89), at(20, 127), at(30, 94), at(60, 82), SpO2OsaEvent(start.epochSecond + 600, 5, null, null))) }
+        sync.readIfEnabled()
+
+        val night = TimeSpan(start, start.plusSeconds(3600))
+        val day = StrapDays(details, settings).of(LocalDate.of(2026, 12, 30), night, ZoneOffset.UTC)
+        assertThat(day.oxygen).isEqualTo(SleepOxygen(lowest = 89, readings = 3, low = 1, drops = 1))
     }
 
     @Test fun `a night goes to Health Connect once, as the difference from the nights before`() = runTest {

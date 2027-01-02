@@ -22,6 +22,7 @@ import tech.mmarca.openvitals.data.local.cycle.PillIntakeDao
 import tech.mmarca.openvitals.data.local.medical.VisitReminderDao
 import tech.mmarca.openvitals.data.local.sleep.SleepNoteDao
 import tech.mmarca.openvitals.data.local.journal.JournalAnswerDao
+import tech.mmarca.openvitals.data.local.strap.StrapDetailDao
 import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureDao
 import tech.mmarca.openvitals.data.local.strap.StrapStressDao
 import tech.mmarca.openvitals.data.local.medication.MedicationDao
@@ -107,6 +108,10 @@ object AppModule {
     @Singleton
     fun provideStrapNightTemperatureDao(database: OpenVitalsDatabase): StrapNightTemperatureDao =
         database.strapNightTemperatureDao()
+
+    @Provides
+    @Singleton
+    fun provideStrapDetailDao(database: OpenVitalsDatabase): StrapDetailDao = database.strapDetailDao()
 
     @Provides
     @Singleton

@@ -215,7 +215,7 @@ class StrapConnection @Inject constructor(@param:ApplicationContext private val 
                     onStep(StrapStep.Reading(it))
                 },
             ).read(skip, since)
-            StrapReadings(readings.records, readings.workouts, readings.nextStart, readings.failed, battery(session))
+            StrapReadings(readings.records, readings.workouts, readings.nextStart, readings.failed, battery(session), readings.announced)
         } finally {
             session.stop()
             coroutineContext.cancelChildren()

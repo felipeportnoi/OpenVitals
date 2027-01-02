@@ -112,4 +112,4 @@ private val DefaultShown: Set<StatEntry> = setOf(
     DashboardWidgetId.CALORIES_IN,
     DashboardWidgetId.PROTEIN,
     DashboardWidgetId.HYDRATION,
-).map(StatEntry::Tile)
+).map(StatEntry::Tile) + StrapFigure.entries.map(StatEntry::Strap)

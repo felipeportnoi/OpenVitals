@@ -450,3 +450,13 @@ internal fun createStrapTables(db: SupportSQLiteDatabase) {
             "`end_second` INTEGER NOT NULL, `celsius` REAL NOT NULL, `recorded` INTEGER NOT NULL, PRIMARY KEY(`epoch_day`))",
     )
 }
+
+internal fun createStrapDetailTables(db: SupportSQLiteDatabase) {
+    db.execSQL("CREATE TABLE IF NOT EXISTS `strap_sleep_oxygen` (`epoch_second` INTEGER NOT NULL, `percent` INTEGER NOT NULL, PRIMARY KEY(`epoch_second`))")
+    db.execSQL("CREATE TABLE IF NOT EXISTS `strap_oxygen_drop` (`epoch_second` INTEGER NOT NULL, `decrease` INTEGER NOT NULL, PRIMARY KEY(`epoch_second`))")
+    db.execSQL("CREATE TABLE IF NOT EXISTS `strap_pai` (`epoch_day` INTEGER NOT NULL, `day` REAL NOT NULL, `week` REAL NOT NULL, PRIMARY KEY(`epoch_day`))")
+    db.execSQL(
+        "CREATE TABLE IF NOT EXISTS `strap_workout` (`start_second` INTEGER NOT NULL, `aerobic` REAL, `anaerobic` REAL, " +
+            "`load` INTEGER, `recovery_from` INTEGER, `recovery_to` INTEGER, PRIMARY KEY(`start_second`))",
+    )
+}

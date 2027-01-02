@@ -37,8 +37,13 @@ import tech.mmarca.openvitals.data.local.rundynamics.RunDynamicsMinuteEntity
 import tech.mmarca.openvitals.data.local.sleep.SleepNoteDao
 import tech.mmarca.openvitals.data.local.sleep.SleepNoteEntity
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginDao
+import tech.mmarca.openvitals.data.local.strap.StrapDetailDao
 import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureDao
 import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureEntity
+import tech.mmarca.openvitals.data.local.strap.StrapOxygenDropEntity
+import tech.mmarca.openvitals.data.local.strap.StrapPaiEntity
+import tech.mmarca.openvitals.data.local.strap.StrapSleepOxygenEntity
+import tech.mmarca.openvitals.data.local.strap.StrapWorkoutEntity
 import tech.mmarca.openvitals.data.local.strap.StrapStressDao
 import tech.mmarca.openvitals.data.local.strap.StrapStressEntity
 import tech.mmarca.openvitals.data.local.syncorigin.SyncedRecordOriginEntity
@@ -71,6 +76,10 @@ import tech.mmarca.openvitals.data.local.bodyenergy.BodyEnergyCursorEntity
         JournalAnswerEntity::class,
         StrapStressEntity::class,
         StrapNightTemperatureEntity::class,
+        StrapSleepOxygenEntity::class,
+        StrapOxygenDropEntity::class,
+        StrapPaiEntity::class,
+        StrapWorkoutEntity::class,
     ],
     version = OpenVitalsDatabase.VERSION,
     exportSchema = true,
@@ -108,10 +117,12 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
 
     abstract fun strapNightTemperatureDao(): StrapNightTemperatureDao
 
+    abstract fun strapDetailDao(): StrapDetailDao
+
 
     companion object {
         /** Raise it with a new migration in [ALL_MIGRATIONS], and commit the schema file Room then writes. */
-        const val VERSION = 31
+        const val VERSION = 32
 
         val MIGRATION_1_3 = beverageMigration(1)
         val MIGRATION_2_3 = beverageMigration(2)
@@ -407,6 +418,13 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
             }
         }
 
+        /** More of what only the band knows: oxygen in sleep, PAI, and a workout's effect. Creates the tables; the next read fills them. */
+        val MIGRATION_31_32 = object : Migration(31, 32) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createStrapDetailTables(db)
+            }
+        }
+
         /**
          * Every migration, in one place. The database builder takes this list, so a migration
          * cannot be written and then left out of it.
@@ -443,6 +461,7 @@ abstract class OpenVitalsDatabase : RoomDatabase() {
                 MIGRATION_28_29,
                 MIGRATION_29_30,
                 MIGRATION_30_31,
+                MIGRATION_31_32,
             )
 
         /** `ALTER TABLE ADD COLUMN`, skipped when an earlier creation already carries the column. */

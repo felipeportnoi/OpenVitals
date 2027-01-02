@@ -1,6 +1,6 @@
 # OpenVitals Privacy Policy
 
-Last updated: January 1, 2027
+Last updated: January 2, 2027
 
 OpenVitals is a local-first Android app for viewing health and fitness data from Health Connect.
 
@@ -125,7 +125,7 @@ any part of this can be switched off.
 
 ## Reading A Helio Strap Directly
 
-Off until you paste your band's key in Settings. When you open the home screen, every 15 minutes while it stays open, and when you ask for new data, OpenVitals connects to the band over Bluetooth, reads what it recorded and writes it to Health Connect on this phone. The stress the band measured, each night's skin temperature in degrees and the band's battery level are kept in the app's private storage, and no backup, export or sync carries them. While the home screen is open, it also asks the band to send your heart rate and the day's steps, distance and calories live, shows the heart rate and the steps, uses the distance only to check the steps, and stores none of them. A silent notification, which you can turn off in Settings, keeps the band's battery level and when it was read in sight; it never connects to the band by itself. It sends the band no command that changes its settings. The key is stored encrypted with a key held by Android's Keystore, and is left out of backups, exports, phone-to-phone sync and logs. Removing the key in Settings deletes it.
+Off until you paste your band's key in Settings. When you open the home screen, every 15 minutes while it stays open, and when you ask for new data, OpenVitals connects to the band over Bluetooth, reads what it recorded and writes it to Health Connect on this phone. The stress the band measured, each night's skin temperature in degrees, its blood oxygen readings in sleep, its PAI score, what it worked out about your workouts (effect, load, and heart rate recovery when the band has it) and the band's battery level are kept in the app's private storage, and no backup, export or sync carries them. While the home screen is open, it also asks the band to send your heart rate and the day's steps, distance and calories live, shows the heart rate and the steps, uses the distance only to check the steps, and stores none of them. A silent notification, which you can turn off in Settings, keeps the band's battery level and when it was read in sight; it never connects to the band by itself. It sends the band no command that changes its settings. The key is stored encrypted with a key held by Android's Keystore, and is left out of backups, exports, phone-to-phone sync and logs. Removing the key in Settings deletes it.
 
 ## Phone-To-Phone Sync
 

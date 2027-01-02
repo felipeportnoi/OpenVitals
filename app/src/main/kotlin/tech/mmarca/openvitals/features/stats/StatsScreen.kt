@@ -71,6 +71,7 @@ data class StatsNavigation(
     val onOpenRecovery: (LocalDate) -> Unit,
     val onOpenStrain: (LocalDate) -> Unit,
     val onOpenStress: (LocalDate) -> Unit,
+    val onOpenStrap: (LocalDate) -> Unit,
     val onOpenArea: (StatsSection) -> Unit,
     val onOpenSummary: () -> Unit,
     val onCustomize: () -> Unit,
@@ -160,6 +161,7 @@ private fun StatEntry.isEmpty(display: DayDetailDisplay, figures: Map<DashboardW
     is StatEntry.Daily -> display.standings[metric]?.value == null
     is StatEntry.Tile -> tiles.data != null && widget !in figures
     is StatEntry.Link -> false
+    is StatEntry.Strap -> tiles.strap != null && tiles.strap.textOf(figure) == null
     StatEntry.Stress -> display.stress?.latest == null
 }
 
@@ -173,6 +175,7 @@ private fun StatsNavigation.open(entry: StatEntry, date: LocalDate) = when (entr
     }
     is StatEntry.Tile -> onOpenTile(entry.widget, date)
     is StatEntry.Link -> onOpenTile(entry.widget, date)
+    is StatEntry.Strap -> onOpenStrap(date)
     StatEntry.Stress -> onOpenStress(date)
 }
 
@@ -192,6 +195,7 @@ private fun StatCard(
         is StatEntry.Daily -> DailyStatCard(entry.metric, display, unitFormatter, onClick, placed)
         is StatEntry.Tile -> TileStatCard(entry.widget, figures[entry.widget], isLoading = tiles.data == null && !tiles.failed, onClick, placed)
         is StatEntry.Link -> OpenVitalsListRow(entry.label(), placed, entry.icon, onClick = onClick)
+        is StatEntry.Strap -> StrapStatCard(entry.figure, tiles.strap, onClick, placed)
         StatEntry.Stress -> StressStatCard(display, unitFormatter, onClick, placed)
     }
 }
@@ -291,6 +295,7 @@ internal fun StatEntry.label(): String = when (this) {
     is StatEntry.Daily -> stringResource(metric.labelRes)
     is StatEntry.Tile -> dashboardWidgetTitle(widget)
     is StatEntry.Link -> dashboardWidgetTitle(widget)
+    is StatEntry.Strap -> stringResource(figure.labelRes)
     StatEntry.Stress -> stringResource(R.string.today_panel_stress)
 }
 
@@ -299,5 +304,6 @@ internal val StatEntry.icon: ImageVector
         is StatEntry.Daily -> metric.icon
         is StatEntry.Tile -> dashboardWidgetMeta(widget).icon
         is StatEntry.Link -> dashboardWidgetMeta(widget).icon
+        is StatEntry.Strap -> figure.icon
         StatEntry.Stress -> Icons.Outlined.MonitorHeart
     }

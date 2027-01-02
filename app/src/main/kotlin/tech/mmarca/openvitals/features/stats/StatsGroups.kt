@@ -24,9 +24,23 @@ sealed interface StatEntry {
         override val id get() = "tile:${widget.name}"
     }
 
+    /** A figure only the strap gives, which Health Connect does not keep. */
+    data class Strap(val figure: StrapFigure) : StatEntry {
+        override val id get() = "strap:${figure.name}"
+    }
+
     data object Stress : StatEntry {
         override val id get() = "STRESS"
     }
+}
+
+/** The strap's own figures, each on the screen of them all. */
+enum class StrapFigure(@param:StringRes val labelRes: Int) {
+    SLEEP_OXYGEN(R.string.strap_figure_oxygen),
+    PAI(R.string.strap_figure_pai),
+    TRAINING_EFFECT(R.string.strap_figure_effect),
+    TRAINING_LOAD(R.string.strap_figure_load),
+    RECOVERY(R.string.strap_figure_recovery),
 }
 
 /** The sections of the tab, named as the area screens their headings open. */
@@ -55,7 +69,7 @@ val StatsCatalog: Map<StatsSection, List<StatEntry>> = mapOf(
         DailyMetric.SLEEP_VS_NEED,
         DailyMetric.SLEEP_EFFICIENCY,
         DailyMetric.SLEEP_STRESS,
-    ),
+    ) + StatEntry.Strap(StrapFigure.SLEEP_OXYGEN),
     StatsSection.HEART to daily(
         DailyMetric.RECOVERY,
         DailyMetric.HRV,
@@ -81,7 +95,12 @@ val StatsCatalog: Map<StatsSection, List<StatEntry>> = mapOf(
         DashboardWidgetId.WEEKLY_CARDIO_LOAD,
         DashboardWidgetId.DISTANCE,
         DashboardWidgetId.ACTIVE_CALORIES,
-    ) + daily(
+    ) + listOf(
+        StrapFigure.TRAINING_EFFECT,
+        StrapFigure.TRAINING_LOAD,
+        StrapFigure.RECOVERY,
+        StrapFigure.PAI,
+    ).map(StatEntry::Strap) + daily(
         DailyMetric.MODERATE_ZONES,
         DailyMetric.HIGH_ZONES,
         DailyMetric.STRENGTH_TIME,

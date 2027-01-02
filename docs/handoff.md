@@ -34,7 +34,7 @@ python3 scripts/verify-translations.py
 - A memória é curta. Dois gradles em paralelo, ou um subagente compilando junto, já derrubaram o daemon. Use `--max-workers=1` ou `2`.
 - Rode a suíte inteira antes de cada push. Todos os commits até agora passaram com EXIT=0.
 - Toda string nova vai para `values/` e `values-pt/` (pt-BR: você, tela, arquivo, salvar, celular).
-- Room está na versão 31. Uma entidade nova exige `MIGRATION_31_32`.
+- Room está na versão 32. Uma entidade nova exige `MIGRATION_32_33`.
 - O limite de arquivo é de 800 linhas e o de função é de 150 (testes ratchet).
 
 ## 4. Como sai um APK

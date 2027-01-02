@@ -301,6 +301,9 @@ private fun stepText(step: StrapStep): String = when (step) {
                 HistoryDataType.SLEEP_BREATH_RATE -> R.string.strap_kind_breath
                 HistoryDataType.STRESS_ALL_DAY -> R.string.strap_kind_stress
                 HistoryDataType.BODY_TEMPERATURE_ALL_DAY -> R.string.strap_kind_temperature
+                HistoryDataType.SPO2_OSA, HistoryDataType.SPO2_OSA_EVENT, HistoryDataType.SPO2_OSA_EVENT_ALT -> R.string.strap_kind_sleep_oxygen
+                HistoryDataType.PAI -> R.string.strap_figure_pai
+                HistoryDataType.RECOVERY_HEART_RATE -> R.string.strap_kind_recovery
                 else -> R.string.strap_kind_workouts
             },
         ),

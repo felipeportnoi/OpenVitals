@@ -10,6 +10,7 @@ import java.time.ZoneId
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CancellationException
 import org.openstrap.protocol.history.StressSample
+import tech.mmarca.openvitals.data.local.strap.StrapDetailDao
 import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureDao
 import tech.mmarca.openvitals.data.local.strap.StrapNightTemperatureEntity
 import tech.mmarca.openvitals.data.local.strap.StrapStressDao
@@ -30,18 +31,21 @@ import tech.mmarca.openvitals.domain.strap.temperatureBaseline
 internal val TemperatureWritePermission: String = HealthPermission.getWritePermission(SkinTemperatureRecord::class)
 
 /**
- * What the strap measures that is not a Health Connect record as it comes: its stress, and each night's
- * temperature in degrees. The temperature also goes to Health Connect, which keeps how far a night was from
+ * What the strap measures that is not a Health Connect record as it comes: its stress, its figures in
+ * [StrapDetailDao], and each night's temperature in degrees. The temperature also goes to Health Connect, which keeps how far a night was from
  * what is usual, once enough nights are known to say what that is.
  */
 internal class StrapOwnData(
     private val stress: StrapStressDao,
     private val nights: StrapNightTemperatureDao,
+    private val details: StrapDetailDao,
     private val mirror: MirrorRecordDao,
 ) {
     suspend fun save(readings: StrapReadings, zone: ZoneId) {
         val stressed = readings.records.filterIsInstance<StressSample>().filter { it.stress in 1..100 }
         stressed.chunked(InsertBatch).forEach { batch -> stress.replace(batch.map { StrapStressEntity(it.timestamp, it.stress) }) }
+
+        details.save(readings, zone)
 
         val measured = nightTemperatures(readings, zone)
         if (measured.isEmpty()) return

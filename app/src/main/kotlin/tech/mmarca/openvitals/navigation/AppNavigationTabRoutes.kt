@@ -41,6 +41,7 @@ internal fun NavGraphBuilder.tabRoutes(navController: NavController, unitFormatt
         onOpenRecovery = today.onOpenRecovery,
         onOpenStrain = today.onOpenStrain,
         onOpenStress = today.onOpenStress,
+        onOpenStrap = { navController.navigate(Screen.StrapDay.route.withSelectedDay(it)) },
         onOpenArea = { section ->
             open(
                 when (section) {

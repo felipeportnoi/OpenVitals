@@ -114,6 +114,9 @@ sealed class Screen(
     /** Which statistics the tab shows, and in what order. */
     data object StatsCustomize : Screen("health/customize", R.string.stats_customize_title)
 
+    /** What only the Helio Strap knows of one day. */
+    data object StrapDay : Screen("health/strap", R.string.strap_day_title)
+
     /** The last tab: what the others do not hold. */
     data object More : Screen("more", R.string.more_title)
 
@@ -384,6 +387,7 @@ sealed class Screen(
                 MetricTrend,
                 Stats,
                 StatsCustomize,
+                StrapDay,
                 AreaSleep,
                 AreaHeart,
                 AreaActivity,

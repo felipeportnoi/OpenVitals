@@ -30,6 +30,10 @@ private class SimulatedStrap(private val minutes: Int) {
     val control = Channel<GdspMessage>(Channel.UNLIMITED)
     val data = Channel<ByteArray>(Channel.UNLIMITED)
     val commands = mutableSetOf<Int>()
+    val asked = mutableSetOf<Int>()
+
+    /** What it says it has; null leaves the question unanswered. */
+    var offers: List<HistoryDataType>? = null
     var silent = setOf<HistoryDataType>()
     private var pending = ByteArray(0)
 
@@ -41,11 +45,15 @@ private class SimulatedStrap(private val minutes: Int) {
                 pending.toList().chunked(19).forEachIndexed { i, part -> data.send(byteArrayOf(i.toByte()) + part.toByteArray()) }
                 reply(ByteWriter().u8(0x10).u8(2).u8(1).u32(crc32(pending)).toByteArray())
             }
+            FetchCodec.OP_QUERY_VERSION -> offers?.let { types ->
+                reply(ByteWriter().u8(0x10).u8(0).u8(1).u8(2).u8(1).u16(types.size).apply { types.forEach { u8(it.code).u8(1) } }.toByteArray())
+            }
             FetchCodec.OP_ACK -> reply(byteArrayOf(0x10, 3, 1))
         }
     }
 
     private suspend fun start(type: HistoryDataType?, since: Long) {
+        type?.let { asked += it.code }
         if (type in silent) return
         val first = ((since - Start.epochSecond) / 60).coerceAtLeast(0).toInt()
         // Ten minutes at a time, so a longer history takes several rounds.
@@ -80,7 +88,21 @@ class StrapHistoryReaderTest {
         assertThat(records.filterIsInstance<StepsRecord>().sumOf { it.count }).isEqualTo(48 * 100)
         assertThat(records.filterIsInstance<HeartRateRecord>().sumOf { it.samples.size }).isEqualTo(95)
         assertThat(readings.nextStart[HistoryDataType.ACTIVITY]).isEqualTo(Start.epochSecond + 94 * 60)
-        assertThat(strap.commands).containsExactly(FetchCodec.OP_START, FetchCodec.OP_TRANSFER, FetchCodec.OP_ACK)
+        assertThat(strap.commands).containsExactly(FetchCodec.OP_START, FetchCodec.OP_TRANSFER, FetchCodec.OP_ACK, FetchCodec.OP_QUERY_VERSION)
+        assertThat(readings.announced).isNull()
+        assertThat(strap.asked).containsNoneIn(StrapAnnouncedTypes.map { it.code })
+    }
+
+    @Test fun `what not every strap has is asked only of one that says it does`() = runTest {
+        val strap = SimulatedStrap(minutes = 5).apply {
+            offers = listOf(HistoryDataType.ACTIVITY, HistoryDataType.SPO2_OSA_EVENT, HistoryDataType.SPO2_OSA_EVENT_ALT)
+        }
+        val readings = strap.read()
+
+        assertThat(readings.announced).containsExactly(1, 39, 43)
+        assertThat(strap.asked).contains(HistoryDataType.SPO2_OSA_EVENT.code)
+        // The same drops over again, and a figure this strap does not have.
+        assertThat(strap.asked).containsNoneOf(HistoryDataType.SPO2_OSA_EVENT_ALT.code, HistoryDataType.RECOVERY_HEART_RATE.code)
     }
 
     @Test fun `a second read from the hour replaces the same records`() = runTest {
