@@ -4922,6 +4922,13 @@
     <string name="food_day_remove_body">The record is also deleted from Health Connect.</string>
     <string name="food_day_goals_title">Food goals</string>
     <string name="food_day_grams">%1$d g</string>
+    <string name="skin_temperature_gap_permission">Skin temperature is not allowed in Health Connect</string>
+    <string name="skin_temperature_gap_not_measured">The band did not send enough temperature for this night</string>
+    <string name="skin_temperature_gap_reference">One of the first nights, used to learn your normal</string>
+    <plurals name="skin_temperature_gap_nights">
+        <item quantity="one">%1$d night to go to learn your normal</item>
+        <item quantity="other">%1$d nights to go to learn your normal</item>
+    </plurals>
     <plurals name="food_day_meal_count">
         <item quantity="one">%1$d meal</item>
         <item quantity="other">%1$d meals</item>

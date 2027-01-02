@@ -42,6 +42,33 @@ fun temperatureBaseline(night: LocalDate, known: Map<LocalDate, Double>): Double
         .takeIf { it.size >= MinTemperatureBaselineNights }
         ?.average()
 
+/** Why a night has no skin temperature to show. */
+sealed interface SkinTemperatureGap {
+    /** Health Connect does not let the app read or write it. */
+    data object NoPermission : SkinTemperatureGap
+
+    /** The strap gave no temperature for the night, or too little of it. */
+    data object NotMeasured : SkinTemperatureGap
+
+    /** Measured, but the first one to show is still [nights] nights away. */
+    data class NightsMissing(val nights: Int) : SkinTemperatureGap
+
+    /** One of the first nights, which only say what is usual. */
+    data object ReferenceNight : SkinTemperatureGap
+}
+
+/**
+ * Why [night] has no temperature, going by the nights the strap [measured]; null when it should have one.
+ * A night shows once [MinTemperatureBaselineNights] came before it, so the first to show is the one after those.
+ */
+fun skinTemperatureGap(night: LocalDate, today: LocalDate, measured: Set<LocalDate>): SkinTemperatureGap? {
+    if (night !in measured) return SkinTemperatureGap.NotMeasured
+    fun before(day: LocalDate) = measured.count { it < day && it >= day.minusDays(TemperatureBaselineNights.toLong()) }
+    if (before(night) >= MinTemperatureBaselineNights) return null
+    val missing = MinTemperatureBaselineNights + 1 - before(today.plusDays(1))
+    return if (missing > 0) SkinTemperatureGap.NightsMissing(missing) else SkinTemperatureGap.ReferenceNight
+}
+
 /** The strap gives one reading a minute; with fewer of them than this share, a night is not known. */
 private const val MinCoverage = 0.6
 private const val ShortestNightMinutes = 60L

@@ -22,6 +22,7 @@ import tech.mmarca.openvitals.domain.daily.healthMonitor
 import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import tech.mmarca.openvitals.domain.daily.metricTrend
 import tech.mmarca.openvitals.domain.daily.standingOf
+import tech.mmarca.openvitals.domain.strap.SkinTemperatureGap
 import tech.mmarca.openvitals.features.today.DayActivity
 import tech.mmarca.openvitals.features.today.HistoryFigures
 import tech.mmarca.openvitals.features.today.HistoryReads
@@ -73,9 +74,13 @@ data class DayDetailDisplay(
     val week: Map<DailyMetric, MetricTrend>,
     val night: NightDetail?,
     val nights: List<NightSpan>,
+    /** Why the night has no skin temperature; null when it has one or the reason is not known. */
+    val skinTemperatureGap: SkinTemperatureGap? = null,
 ) {
     val day: HistoryDay get() = today.day
     val stress: StressDay? get() = today.stress
+    /** Why [metric] has no figure, when that is known. */
+    fun gapOf(metric: DailyMetric): SkinTemperatureGap? = skinTemperatureGap.takeIf { metric == DailyMetric.SKIN_TEMPERATURE }
     val workouts: List<DayActivity> get() = today.activities.filter { it.workoutId != null }
 }
 

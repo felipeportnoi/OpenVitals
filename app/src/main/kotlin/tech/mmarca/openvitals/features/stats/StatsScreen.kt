@@ -44,6 +44,7 @@ import tech.mmarca.openvitals.features.rings.DayDetailDisplay
 import tech.mmarca.openvitals.features.rings.DayDetailScaffold
 import tech.mmarca.openvitals.features.rings.DayDetailViewModel
 import tech.mmarca.openvitals.features.rings.Gutter
+import tech.mmarca.openvitals.features.rings.text
 import tech.mmarca.openvitals.features.today.SectionHeading
 import tech.mmarca.openvitals.features.today.color
 import tech.mmarca.openvitals.features.today.format
@@ -199,7 +200,7 @@ private fun DailyStatCard(metric: DailyMetric, display: DayDetailDisplay, unitFo
     VerdictCard(
         icon = metric.icon,
         title = stringResource(metric.labelRes),
-        detail = standing.average?.let { stringResource(R.string.today_panel_average, metric.format(it, unitFormatter)) },
+        detail = display.gapOf(metric)?.text() ?: standing.average?.let { stringResource(R.string.today_panel_average, metric.format(it, unitFormatter)) },
         value = standing.value?.let { metric.format(it, unitFormatter) },
         word = stringResource(verdict.labelRes),
         color = verdict.color,

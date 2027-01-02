@@ -112,7 +112,7 @@ internal fun LazyListScope.metricTrendItems(
             item(key = "chart") { ChartCard(trend, unitFormatter) }
             if (trend.recordedDays > 0) item(key = "breakdown") { BreakdownCard(trend) }
         }
-        trend != null -> item(key = "empty") { InsightBox(stringResource(R.string.trend_empty), Gutter) }
+        trend != null -> item(key = "empty") { InsightBox(state.gap?.text() ?: stringResource(R.string.trend_empty), Gutter) }
         state.error != null -> item(key = "error") { ErrorMessage(state.error.resolve() ?: stringResource(R.string.unknown_error)) }
         else -> item(key = "loading") { FullScreenLoading(Modifier.padding(vertical = Spacing.xxl)) }
     }

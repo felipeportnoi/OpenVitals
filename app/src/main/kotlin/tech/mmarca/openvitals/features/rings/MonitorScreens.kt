@@ -39,6 +39,7 @@ import tech.mmarca.openvitals.domain.daily.StressLevel
 import tech.mmarca.openvitals.domain.daily.StressScale
 import tech.mmarca.openvitals.domain.daily.peaks
 import tech.mmarca.openvitals.domain.daily.timeAt
+import tech.mmarca.openvitals.domain.strap.SkinTemperatureGap
 import tech.mmarca.openvitals.features.today.CardAction
 import tech.mmarca.openvitals.features.today.DayLineChart
 import tech.mmarca.openvitals.features.today.StandingArrow
@@ -101,7 +102,7 @@ internal fun LazyListScope.healthMonitorItems(
             Column {
                 monitor.standings.forEachIndexed { index, standing ->
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    VitalRow(standing, unitFormatter, onClick = { navigation.onOpenTrend(standing.metric, display.day.date) })
+                    VitalRow(standing, unitFormatter, display.gapOf(standing.metric), onClick = { navigation.onOpenTrend(standing.metric, display.day.date) })
                 }
             }
         }
@@ -110,7 +111,7 @@ internal fun LazyListScope.healthMonitorItems(
 }
 
 @Composable
-private fun VitalRow(standing: MetricStanding, unitFormatter: UnitFormatter, onClick: () -> Unit) {
+private fun VitalRow(standing: MetricStanding, unitFormatter: UnitFormatter, gap: SkinTemperatureGap?, onClick: () -> Unit) {
     val metric = standing.metric
     Column(
         modifier = Modifier
@@ -136,7 +137,7 @@ private fun VitalRow(standing: MetricStanding, unitFormatter: UnitFormatter, onC
         Row {
             SmallNote(
                 when {
-                    standing.value == null -> stringResource(R.string.monitor_health_no_value)
+                    standing.value == null -> gap?.text() ?: stringResource(R.string.monitor_health_no_value)
                     typical == null -> stringResource(R.string.monitor_health_learning)
                     else -> stringResource(
                         R.string.trend_typical_band,

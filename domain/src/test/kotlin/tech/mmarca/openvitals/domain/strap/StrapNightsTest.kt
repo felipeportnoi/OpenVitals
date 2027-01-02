@@ -48,4 +48,21 @@ class StrapNightsTest {
         assertThat(temperatureBaseline(day, known)).isWithin(0.001).of(36.0)
         assertThat(temperatureBaseline(day.minusDays(1), known)).isNull()
     }
+
+    @Test fun `an empty temperature says how many nights are missing until the fourth, which shows`() {
+        fun gap(measured: Int, night: LocalDate = day) =
+            skinTemperatureGap(night, day, (0L until measured).map { day.minusDays(it) }.toSet())
+        assertThat((1..3).map { gap(it) }).containsExactly(
+            SkinTemperatureGap.NightsMissing(3), SkinTemperatureGap.NightsMissing(2), SkinTemperatureGap.NightsMissing(1),
+        ).inOrder()
+        assertThat(gap(4)).isNull()
+        // Once one shows, those before it only said what is usual.
+        assertThat(gap(4, day.minusDays(2))).isEqualTo(SkinTemperatureGap.ReferenceNight)
+        assertThat(skinTemperatureGap(day, day, setOf(day.minusDays(1)))).isEqualTo(SkinTemperatureGap.NotMeasured)
+    }
+
+    @Test fun `nights too old to compare with are not counted`() {
+        val old = (40L..43L).map { day.minusDays(it) }.toSet()
+        assertThat(skinTemperatureGap(day, day, old + day)).isEqualTo(SkinTemperatureGap.NightsMissing(3))
+    }
 }

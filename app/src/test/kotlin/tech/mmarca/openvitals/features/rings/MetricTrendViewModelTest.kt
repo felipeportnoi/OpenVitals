@@ -9,8 +9,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import tech.mmarca.openvitals.data.strap.SkinTemperatureGaps
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.TrendSpan
+import tech.mmarca.openvitals.domain.strap.SkinTemperatureGap
 import tech.mmarca.openvitals.features.today.DailyHistorySource
 import tech.mmarca.openvitals.features.today.HistoryFigures
 import tech.mmarca.openvitals.features.today.emptyHistoryReads
@@ -27,8 +29,10 @@ class MetricTrendViewModelTest {
         coEvery { loadFigures(any(), any(), any()) } returns HistoryFigures()
     }
 
+    private val gaps = mockk<SkinTemperatureGaps> { coEvery { of(any(), any()) } returns SkinTemperatureGap.NoPermission }
+
     private fun viewModel(metric: DailyMetric) =
-        MetricTrendViewModel(history, SavedStateHandle(mapOf(TREND_METRIC_ARG to metric.name)))
+        MetricTrendViewModel(history, gaps, SavedStateHandle(mapOf(TREND_METRIC_ARG to metric.name)))
 
     private suspend fun MetricTrendViewModel.settled() = uiState.first { !it.isLoading && it.trend != null }
 
@@ -42,6 +46,13 @@ class MetricTrendViewModelTest {
         vm.refresh()
         vm.settled()
         coVerify(exactly = 2) { history.loadRings(any(), any(), any(), any()) }
+    }
+
+    @Test fun `an empty skin temperature says why up to today alone`() = runTest {
+        val vm = viewModel(DailyMetric.SKIN_TEMPERATURE)
+        assertThat(vm.settled().gap).isEqualTo(SkinTemperatureGap.NoPermission)
+        vm.previousPeriod()
+        assertThat(vm.settled().gap).isNull()
     }
 
     @Test fun `half a year leaves the heart rate out, and strain, which needs it, falls back to a month`() = runTest {

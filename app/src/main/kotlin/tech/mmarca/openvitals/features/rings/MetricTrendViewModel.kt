@@ -16,6 +16,7 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.strap.SkinTemperatureGaps
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.DailyMetricValues
 import tech.mmarca.openvitals.domain.daily.MetricTrend
@@ -23,8 +24,10 @@ import tech.mmarca.openvitals.domain.daily.TrendSpan
 import tech.mmarca.openvitals.domain.daily.buildDailyHistory
 import tech.mmarca.openvitals.domain.daily.metricTrend
 import tech.mmarca.openvitals.domain.daily.trendSpans
+import tech.mmarca.openvitals.domain.strap.SkinTemperatureGap
 import tech.mmarca.openvitals.features.today.DailyHistorySource
 import tech.mmarca.openvitals.features.today.daysBetween
+import tech.mmarca.openvitals.features.today.optional
 import tech.mmarca.openvitals.features.today.toInputs
 import tech.mmarca.openvitals.navigation.TREND_METRIC_ARG
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
@@ -36,6 +39,8 @@ data class MetricTrendUiState(
     /** The last day of the run shown. */
     val last: LocalDate = LocalDate.now(),
     val trend: MetricTrend? = null,
+    /** Why a run up to today has no skin temperature, when that is known. */
+    val gap: SkinTemperatureGap? = null,
     val isLoading: Boolean = true,
     val error: ScreenError? = null,
 ) {
@@ -51,6 +56,7 @@ data class MetricTrendUiState(
 @HiltViewModel
 class MetricTrendViewModel @Inject constructor(
     private val historySource: DailyHistorySource,
+    private val temperatureGaps: SkinTemperatureGaps,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -106,10 +112,11 @@ class MetricTrendViewModel @Inject constructor(
             runCatching {
                 val kept = loaded?.takeIf { it.first == run }
                 val days = kept?.second ?: read(run).also { if (isCurrent) loaded = run to it }
-                withContext(Dispatchers.Default) { metricTrend(state.metric, state.span, state.last, days) }
-            }.onSuccess { trend ->
+                val trend = withContext(Dispatchers.Default) { metricTrend(state.metric, state.span, state.last, days) }
+                trend to gapOf(state, trend)
+            }.onSuccess { (trend, gap) ->
                 if (!isCurrent) return@load
-                _uiState.value = _uiState.value.copy(trend = trend, isLoading = false)
+                _uiState.value = _uiState.value.copy(trend = trend, gap = gap, isLoading = false)
             }.onFailure { error ->
                 if (!isCurrent) return@load
                 _uiState.value = _uiState.value.copy(
@@ -118,6 +125,11 @@ class MetricTrendViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    private suspend fun gapOf(state: MetricTrendUiState, trend: MetricTrend): SkinTemperatureGap? {
+        val isEmpty = state.metric == DailyMetric.SKIN_TEMPERATURE && trend.average == null
+        return if (isEmpty && state.last == LocalDate.now()) optional(null) { temperatureGaps.of(state.last) } else null
     }
 
     private suspend fun read(run: Run): List<DailyMetricValues> {

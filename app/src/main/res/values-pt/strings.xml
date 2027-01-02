@@ -4901,6 +4901,14 @@
     <string name="food_day_remove_body">O registro também é apagado do Health Connect.</string>
     <string name="food_day_goals_title">Metas de alimentação</string>
     <string name="food_day_grams">%1$d g</string>
+    <string name="skin_temperature_gap_permission">Falta permitir a temperatura da pele no Health Connect</string>
+    <string name="skin_temperature_gap_not_measured">A pulseira não mandou temperatura suficiente desta noite</string>
+    <string name="skin_temperature_gap_reference">Uma das primeiras noites, usada para aprender o seu normal</string>
+    <plurals name="skin_temperature_gap_nights">
+        <item quantity="one">Falta %1$d noite para aprender o seu normal</item>
+        <item quantity="many">Faltam %1$d noites para aprender o seu normal</item>
+        <item quantity="other">Faltam %1$d noites para aprender o seu normal</item>
+    </plurals>
     <plurals name="food_day_meal_count">
         <item quantity="one">%1$d refeição</item>
         <item quantity="many">%1$d refeições</item>

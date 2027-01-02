@@ -19,8 +19,11 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.data.strap.SkinTemperatureGaps
+import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.StandingDays
 import tech.mmarca.openvitals.features.today.DailyHistorySource
+import tech.mmarca.openvitals.features.today.optional
 import tech.mmarca.openvitals.navigation.selectedDayOrNull
 
 @Immutable
@@ -39,6 +42,7 @@ data class DayDetailUiState(
 @HiltViewModel
 class DayDetailViewModel @Inject constructor(
     private val historySource: DailyHistorySource,
+    private val temperatureGaps: SkinTemperatureGaps,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -94,7 +98,10 @@ class DayDetailViewModel @Inject constructor(
                     samplesUntil = date.minusDays(1),
                 )
                 // Walks every heart rate sample of the days read.
-                withContext(Dispatchers.Default) { buildDayDetail(date, Instant.now(), reads, figures) }
+                withContext(Dispatchers.Default) { buildDayDetail(date, Instant.now(), reads, figures) }.let { display ->
+                    if (display.standings.getValue(DailyMetric.SKIN_TEMPERATURE).value != null) return@let display
+                    display.copy(skinTemperatureGap = optional(null) { temperatureGaps.of(date) })
+                }
             }.onSuccess { display ->
                 if (!isCurrent) return@load
                 readAt = Instant.now()
