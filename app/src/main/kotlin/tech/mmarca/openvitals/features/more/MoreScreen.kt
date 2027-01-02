@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Sensors
@@ -38,7 +37,6 @@ data class MoreNavigation(
     val onAddRecord: () -> Unit,
     val onOpenJournal: () -> Unit,
     val onOpenTrends: () -> Unit,
-    val onOpenStats: () -> Unit,
     val onOpenAchievements: () -> Unit,
     val onOpenSensors: () -> Unit,
     val onOpenSettings: () -> Unit,
@@ -70,7 +68,6 @@ internal fun MoreContent(
             link(R.string.screen_manual_entry, Icons.Outlined.Add, navigation.onAddRecord)
             link(R.string.journal_title, Icons.Outlined.CheckCircle, navigation.onOpenJournal)
             link(R.string.trends_title, Icons.AutoMirrored.Outlined.ShowChart, navigation.onOpenTrends)
-            link(R.string.area_all_stats, Icons.Outlined.BarChart, navigation.onOpenStats)
             link(R.string.screen_achievements, Icons.Outlined.WorkspacePremium, navigation.onOpenAchievements)
             link(R.string.settings_sensors_group_title, Icons.Outlined.Sensors, navigation.onOpenSensors)
             link(R.string.screen_settings, Icons.Outlined.Settings, navigation.onOpenSettings)

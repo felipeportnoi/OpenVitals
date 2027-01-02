@@ -15,12 +15,12 @@ import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -68,7 +68,7 @@ internal fun DayPill(
                 text = localizedDayTitle(date).uppercaseLabel(),
                 style = microLabelStyle(),
                 modifier = Modifier
-                    .background(HeroShade, CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)
                     .padding(horizontal = Spacing.xl, vertical = Spacing.sm),
             )
         }
@@ -81,13 +81,13 @@ internal fun DayPill(
 private val NumberSize = 18.sp
 private const val MiniRingStroke = 0.15f
 
-/** The three rings again, small, on the day's colour, held at the top once the big ones have scrolled away. */
+/** The three rings again, small, held at the top once the big ones have scrolled away. */
 @Composable
-internal fun SummaryBar(display: TodayDisplay, color: Color, unitFormatter: UnitFormatter, modifier: Modifier = Modifier) {
+internal fun SummaryBar(display: TodayDisplay, unitFormatter: UnitFormatter, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(color)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = Spacing.lg, vertical = Spacing.md)
             // The figures themselves are further up for a screen reader.
             .clearAndSetSemantics {},
@@ -98,8 +98,7 @@ internal fun SummaryBar(display: TodayDisplay, color: Color, unitFormatter: Unit
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 RingGauge(
                     fraction = ring.fraction(value),
-                    color = Color.White,
-                    track = HeroShade,
+                    color = ring.colorOn(display),
                     modifier = Modifier.size(IconSizes.medium),
                     strokeShare = MiniRingStroke,
                     // Filled already: they are the big ones, made small.
@@ -108,7 +107,6 @@ internal fun SummaryBar(display: TodayDisplay, color: Color, unitFormatter: Unit
                 Text(
                     text = value?.let { ring.metric.format(it, unitFormatter) } ?: stringResource(R.string.today_value_missing),
                     style = numberStyle(NumberSize),
-                    color = Color.White,
                 )
             }
         }

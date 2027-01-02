@@ -55,7 +55,7 @@ class DayDetailViewModel @Inject constructor(
     }
 
     /**
-     * Back on the screen: a page left open for a while, as the health tab is, is read again,
+     * Back on the screen: a page left open for a while, as the statistics tab is, is read again,
      * and so is one that never loaded, since the user may be back from granting access.
      */
     fun resume() {

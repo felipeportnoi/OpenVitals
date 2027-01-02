@@ -17,7 +17,6 @@ import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.JournalAnswer
 import tech.mmarca.openvitals.domain.daily.JournalFactor
-import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.domain.daily.HeartScale
 import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.StandingDays
@@ -106,17 +105,6 @@ class TodayDisplayStateTest {
         val steps = (0L..5L).associate { date.minusDays(it) to if (it == 0L) 9_000L else 6_000L }
         val comparison = buildTodayDisplay(inputs().copy(figures = HistoryFigures(steps = steps))).comparison!!
         assertThat(comparison.standings.getValue(DailyMetric.STEPS).average).isEqualTo(6_000.0)
-        assertThat(comparison.plan.goals.single { it.kind == PlanGoalKind.STEPS }.done).isTrue()
-    }
-
-    @Test fun `the plan reads the evening before, an answer by hand first`() {
-        val evening = date.minusDays(1)
-        val base = inputs().copy(figures = HistoryFigures(), nightScreenMinutes = mapOf(evening to 60L))
-        fun screenGoal(inputs: TodayInputs) =
-            buildTodayDisplay(inputs).comparison!!.plan.goals.single { it.kind == PlanGoalKind.NO_NIGHT_SCREEN }.done
-        assertThat(screenGoal(base)).isFalse()
-        val answer = JournalAnswer(evening, JournalFactor.NIGHT_SCREEN, false, Instant.EPOCH)
-        assertThat(screenGoal(base.copy(answers = listOf(answer)))).isTrue()
     }
 
     @Test fun `the journal week runs Monday to Sunday and an answer taken back does not count`() {
@@ -172,7 +160,6 @@ class TodayDisplayStateTest {
             workouts = workouts,
             heartScale = heartScale,
         ),
-        stepsGoal = 8_000.0,
     )
 
     private fun workout(id: String, start: Instant) = ExerciseData(

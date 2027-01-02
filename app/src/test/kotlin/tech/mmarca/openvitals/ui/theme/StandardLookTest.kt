@@ -1,14 +1,15 @@
 package tech.mmarca.openvitals.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.sp
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
+import tech.mmarca.openvitals.domain.daily.RatingLevel
 import tech.mmarca.openvitals.domain.daily.RecoveryBand
 import tech.mmarca.openvitals.domain.preferences.AppVisualTheme
+import tech.mmarca.openvitals.features.areas.color
 
 /** The default look: its five sizes, its small units, and colours that read on its three surfaces. */
 class StandardLookTest {
@@ -48,11 +49,11 @@ class StandardLookTest {
     }
 
     @Test
-    fun `white reads on the day's tone, large at the top and small from the middle down`() {
-        (RecoveryBand.entries + null).forEach { band ->
-            val tone = band.dayTone()
-            assertWithMessage("$band, top").that(contrast(Color.White, tone.top)).isAtLeast(3.0)
-            assertWithMessage("$band, middle").that(contrast(Color.White, lerp(tone.top, tone.bottom, 0.35f))).isAtLeast(4.5)
+    fun `how the day and a figure stand reads on a dark page, and darkened on a light one`() {
+        val words = RecoveryBand.entries.map { it.color() } + RatingLevel.entries.map { it.color() } + BrandColors.Attention
+        words.toSet().forEach { word ->
+            surfaces.forEach { assertWithMessage("$word on $it").that(contrast(word, it)).isAtLeast(4.5) }
+            assertWithMessage("$word on white").that(contrast(word.onLight(), Color.White)).isAtLeast(4.5)
         }
     }
 

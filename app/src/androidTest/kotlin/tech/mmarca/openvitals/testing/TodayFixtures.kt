@@ -10,15 +10,12 @@ import tech.mmarca.openvitals.domain.daily.CoachAdvice
 import tech.mmarca.openvitals.domain.daily.DailyCoaching
 import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.DailyMetricValues
-import tech.mmarca.openvitals.domain.daily.DayPlan
 import tech.mmarca.openvitals.domain.daily.DayRings
 import tech.mmarca.openvitals.domain.daily.DayVitals
 import tech.mmarca.openvitals.domain.daily.HealthMonitor
 import tech.mmarca.openvitals.domain.daily.HealthMonitorMetrics
 import tech.mmarca.openvitals.domain.daily.HistoryDay
 import tech.mmarca.openvitals.domain.daily.MetricStanding
-import tech.mmarca.openvitals.domain.daily.PlanGoal
-import tech.mmarca.openvitals.domain.daily.PlanGoalKind
 import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
 import tech.mmarca.openvitals.domain.daily.StrainScore
@@ -56,7 +53,6 @@ internal object TodayFixtures {
         DailyMetric.RESTING_HEART_RATE to 52.0..58.0,
         DailyMetric.STEPS to 5000.0..9000.0,
     )
-    val panel = setOf(DailyMetric.HRV, DailyMetric.RESTING_HEART_RATE, DailyMetric.STEPS)
 
     private fun comparison(typical: Map<DailyMetric, ClosedFloatingPointRange<Double>>, values: Map<DailyMetric, Double>): TodayComparison {
         val standings = DailyMetric.entries.associateWith { metric ->
@@ -66,12 +62,6 @@ internal object TodayFixtures {
         return TodayComparison(
             standings = standings,
             monitor = HealthMonitor(HealthMonitorMetrics.map { standings.getValue(it) }),
-            plan = DayPlan(
-                listOf(
-                    PlanGoal(PlanGoalKind.SLEEP, values[DailyMetric.SLEEP_SCORE]?.let { 435.0 }, 480.0),
-                    PlanGoal(PlanGoalKind.STEPS, values[DailyMetric.STEPS], 8000.0),
-                ),
-            ),
         )
     }
 

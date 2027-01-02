@@ -10,7 +10,6 @@ import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.job
@@ -24,15 +23,11 @@ import org.openstrap.protocol.services.StepTotals
 import tech.mmarca.openvitals.core.presentation.ScreenError
 import tech.mmarca.openvitals.data.mirror.read.LatestRecords
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
-import tech.mmarca.openvitals.data.repository.contract.DefaultPanelMetrics
 import tech.mmarca.openvitals.data.repository.contract.FakeJournalRepository
-import tech.mmarca.openvitals.data.repository.contract.FakePreferences
-import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
 import tech.mmarca.openvitals.data.strap.StrapSettings
 import tech.mmarca.openvitals.data.strap.StrapSync
 import tech.mmarca.openvitals.data.strap.StrapSyncState
 import tech.mmarca.openvitals.domain.daily.RecoveryGap
-import tech.mmarca.openvitals.features.journal.ScreenUseSource
 import tech.mmarca.openvitals.sensors.strap.StrapFailure
 import tech.mmarca.openvitals.util.MainDispatcherRule
 
@@ -65,10 +60,7 @@ class TodayViewModelTest {
     private fun viewModel() = TodayViewModel(
         historySource = history,
         journalRepository = FakeJournalRepository(),
-        screenUseSource = mockk<ScreenUseSource> { every { hasAccess() } returns false },
         nextAlarmSource = { null },
-        dailyGoalPreferences = FakePreferences(),
-        panelPreferences = mockk<TodayPanelPreferences> { every { panelMetricsFlow } returns MutableStateFlow(DefaultPanelMetrics) },
         latestRecords = mockk<LatestRecords> { coEvery { latest() } returns null },
         mirrorSync = mirrorSync,
         strapSync = strapSync,

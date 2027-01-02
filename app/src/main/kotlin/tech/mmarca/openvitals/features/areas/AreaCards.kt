@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.areas
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,16 +55,18 @@ fun RatingLevel.color(): Color = when (this) {
     RatingLevel.EXCELLENT -> ExcellentColor
 }
 
-@Composable
-fun RatingLevel.label(): String = stringResource(
-    when (this) {
+@get:StringRes
+val RatingLevel.labelRes: Int
+    get() = when (this) {
         RatingLevel.VERY_POOR -> R.string.rating_very_poor
         RatingLevel.POOR -> R.string.rating_poor
         RatingLevel.OK -> R.string.rating_ok
         RatingLevel.GREAT -> R.string.rating_great
         RatingLevel.EXCELLENT -> R.string.rating_excellent
-    },
-)
+    }
+
+@Composable
+fun RatingLevel.label(): String = stringResource(labelRes)
 
 /** One metric: name, today's value, the verdict, where it sits on the scale, and one tip. */
 @Composable

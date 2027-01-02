@@ -107,8 +107,8 @@ sealed class Screen(
     /** The food tab: a day's food by the time it was eaten. */
     data object Food : Screen("food_day", R.string.food_day_title)
 
-    /** The health tab: the vital signs, and the way to every screen about the body. */
-    data object Health : Screen("health", R.string.health_tab_title)
+    /** The statistics tab: every metric with how it stands, and the way to every screen about the body. Keeps the route it had as the health tab. */
+    data object Stats : Screen("health", R.string.stats_title)
 
     /** The last tab: what the others do not hold. */
     data object More : Screen("more", R.string.more_title)
@@ -124,9 +124,6 @@ sealed class Screen(
     data object MetricTrend : Screen("metric_trend/{$TREND_METRIC_ARG}", R.string.trend_title) {
         fun createRoute(metric: String): String = "metric_trend/${Uri.encode(metric)}"
     }
-
-    /** Every metric, grouped, each opening its detail screen. Reached from the area tabs. */
-    data object Stats : Screen("stats", R.string.stats_title)
 
     /** The area screens: an area's main metrics against the user's population. */
     data object AreaSleep : Screen("area/sleep", R.string.area_sleep_title)
@@ -374,7 +371,6 @@ sealed class Screen(
                 Trends,
                 Journal,
                 Food,
-                Health,
                 More,
                 RingSleep,
                 RingRecovery,

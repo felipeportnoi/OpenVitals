@@ -7,7 +7,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +27,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.openstrap.protocol.services.StepTotals
-import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.core.performance.LoadCoordinator
 import tech.mmarca.openvitals.core.presentation.ScreenError
@@ -36,22 +34,15 @@ import tech.mmarca.openvitals.core.presentation.toScreenError
 import tech.mmarca.openvitals.data.mirror.read.LatestRecord
 import tech.mmarca.openvitals.data.mirror.read.LatestRecords
 import tech.mmarca.openvitals.data.mirror.sync.MirrorSync
-import tech.mmarca.openvitals.data.repository.contract.DailyGoalPreferences
 import tech.mmarca.openvitals.data.repository.contract.JournalRepository
-import tech.mmarca.openvitals.data.repository.contract.TodayPanelPreferences
 import tech.mmarca.openvitals.data.strap.StrapSettings
 import tech.mmarca.openvitals.data.strap.StrapSync
 import tech.mmarca.openvitals.data.strap.StrapSyncState
-import tech.mmarca.openvitals.domain.daily.DailyMetric
 import tech.mmarca.openvitals.domain.daily.JournalAnswer
-import tech.mmarca.openvitals.domain.daily.NightScreenWindow
-import tech.mmarca.openvitals.domain.daily.ScreenStateLookback
 import tech.mmarca.openvitals.domain.daily.StandingDays
-import tech.mmarca.openvitals.domain.daily.nightScreenMinutesByEvening
 import tech.mmarca.openvitals.domain.strap.KnownSteps
 import tech.mmarca.openvitals.domain.strap.LiveStepCount
 import tech.mmarca.openvitals.domain.strap.StrapBattery
-import tech.mmarca.openvitals.features.journal.ScreenUseSource
 import tech.mmarca.openvitals.sensors.ble.LiveHeartRateSource
 
 @Immutable
@@ -86,10 +77,7 @@ data class TodayUiState(
 class TodayViewModel @Inject constructor(
     private val historySource: DailyHistorySource,
     private val journalRepository: JournalRepository,
-    private val screenUseSource: ScreenUseSource,
     private val nextAlarmSource: NextAlarmSource,
-    private val dailyGoalPreferences: DailyGoalPreferences,
-    private val panelPreferences: TodayPanelPreferences,
     private val latestRecords: LatestRecords,
     private val mirrorSync: MirrorSync,
     private val strapSync: StrapSync,
@@ -101,7 +89,6 @@ class TodayViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(TodayUiState())
     val uiState: StateFlow<TodayUiState> = _uiState.asStateFlow()
-    val panelMetrics: StateFlow<Set<DailyMetric>> = panelPreferences.panelMetricsFlow
 
     /** The heart rate right now, on today's page and only while the screen is on: the sensor is connected for it. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -209,8 +196,6 @@ class TodayViewModel @Inject constructor(
         load(clamped)
     }
 
-    fun setPanelMetrics(metrics: Set<DailyMetric>) = panelPreferences.setPanelMetrics(metrics)
-
     /** [quietly]: nobody asked, so a page already there is replaced without the sign of loading. */
     private fun load(date: LocalDate, quietly: Boolean = false) {
         loadCoordinator.launch(viewModelScope) load@{
@@ -277,7 +262,7 @@ class TodayViewModel @Inject constructor(
 
     private suspend fun loadDay(date: LocalDate): TodayInputs = coroutineScope {
         val answers = async {
-            // The week strip runs to Sunday; the plan asks about the evening before.
+            // The week strip starts on Monday.
             optional(emptyList<JournalAnswer>()) { journalRepository.answersBetween(date.minusDays(DaysPerWeek), date) }
         }
         val reads = historySource.loadRings(first = date.minusDays(StandingDays), last = date, samplesFrom = date)
@@ -286,9 +271,7 @@ class TodayViewModel @Inject constructor(
             now = Instant.now(),
             reads = reads,
             answers = answers.await(),
-            nightScreenMinutes = nightScreenMinutes(date, reads),
             nextAlarm = nextAlarmSource.nextAlarm(),
-            stepsGoal = dailyGoalPreferences.dailyGoalFor(MetricDailyGoalKey.STEPS),
         )
     }
 
@@ -301,18 +284,6 @@ class TodayViewModel @Inject constructor(
         )
         cachedFigures = CachedFigures(inputs.date, inputs.now, figures)
         return figures
-    }
-
-    /** The screen before last night's sleep; empty without Usage access. */
-    private suspend fun nightScreenMinutes(date: LocalDate, reads: HistoryReads): Map<LocalDate, Long> {
-        if (!screenUseSource.hasAccess()) return emptyMap()
-        val zone = reads.rings.zone
-        val from = date.minusDays(1).atTime(LocalTime.NOON).atZone(zone).toInstant()
-        val changes = optional(emptyList()) {
-            screenUseSource.screenChanges(from.minus(NightScreenWindow).minus(ScreenStateLookback), Instant.now())
-        }
-        val nights = reads.rings.sleepSessions.filter { !it.startTime.isBefore(from) }
-        return withContext(Dispatchers.Default) { nightScreenMinutesByEvening(nights, changes, zone) }
     }
 }
 

@@ -10,7 +10,6 @@ import org.junit.Test
 import tech.mmarca.openvitals.domain.preferences.AppThemeMode
 import tech.mmarca.openvitals.features.today.TodayDisplay
 import tech.mmarca.openvitals.features.today.TodayHero
-import tech.mmarca.openvitals.ui.theme.dayTone
 
 /** The top of the home screen in its four states. The rest of the page holds today's date, so it has no golden. */
 class TodayVisualRegressionTest {
@@ -38,7 +37,7 @@ class TodayVisualRegressionTest {
             OpenVitalsVisualTestSurface(height = 400.dp, themeMode = themeMode) {
                 // The app's scaffold sets this; the bare surface does not.
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-                    TodayHero(display, display.recovery?.band.dayTone(), testUnitFormatter(), TodayFixtures.navigation)
+                    TodayHero(display, testUnitFormatter(), TodayFixtures.navigation)
                 }
             }
         }

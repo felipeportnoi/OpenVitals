@@ -9,27 +9,9 @@ import java.time.ZoneOffset
 import org.junit.Test
 import tech.mmarca.healthcalculations.model.SleepData
 
-class DayPlanTest {
+class TonightSleepTest {
 
     private val today = LocalDate.of(2026, 12, 20)
-
-    @Test fun `the zone goal adds seven days up and an unknown goal does not lower the percent`() {
-        val days = (0L..8L).map { DailyMetricValues(today.minusDays(it), mapOf(DailyMetric.HIGH_ZONES to 10.0)) }
-        val day = days.first().copy(values = days.first().values + (DailyMetric.STEPS to 4_000.0))
-        val plan = dayPlan(day, days, Duration.ofHours(8), stepsGoal = 8_000.0, nightScreen = null)
-        val zones = plan.goals.single { it.kind == PlanGoalKind.HIGH_ZONES }
-        assertThat(zones.value).isEqualTo(70.0)
-        assertThat(zones.done).isFalse()
-        // 70 of 75 minutes and half the steps; sleep and screen unknown.
-        assertThat(plan.percent).isEqualTo(71)
-    }
-
-    @Test fun `a night on the phone fails the screen goal`() {
-        val day = DailyMetricValues(today)
-        fun screen(value: Boolean) = dayPlan(day, listOf(day), Duration.ofHours(8), 8_000.0, value).goals.last()
-        assertThat(screen(true).done).isFalse()
-        assertThat(screen(false).done).isTrue()
-    }
 
     private val now = Instant.parse("2026-12-20T15:00:00Z")
 

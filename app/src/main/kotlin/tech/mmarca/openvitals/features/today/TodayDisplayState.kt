@@ -9,11 +9,9 @@ import java.time.temporal.TemporalAdjusters
 import tech.mmarca.healthcalculations.model.ExerciseData
 import tech.mmarca.openvitals.domain.daily.DailyCoaching
 import tech.mmarca.openvitals.domain.daily.DailyMetric
-import tech.mmarca.openvitals.domain.daily.DayPlan
 import tech.mmarca.openvitals.domain.daily.HealthMonitor
 import tech.mmarca.openvitals.domain.daily.HistoryDay
 import tech.mmarca.openvitals.domain.daily.JournalAnswer
-import tech.mmarca.openvitals.domain.daily.JournalFactor
 import tech.mmarca.openvitals.domain.daily.MetricStanding
 import tech.mmarca.openvitals.domain.daily.RecoveryGap
 import tech.mmarca.openvitals.domain.daily.RecoveryScore
@@ -24,14 +22,11 @@ import tech.mmarca.openvitals.domain.daily.TonightSleep
 import tech.mmarca.openvitals.domain.daily.buildDailyHistory
 import tech.mmarca.openvitals.domain.daily.calculateStrain
 import tech.mmarca.openvitals.domain.daily.coachDay
-import tech.mmarca.openvitals.domain.daily.dayPlan
 import tech.mmarca.openvitals.domain.daily.healthMonitor
-import tech.mmarca.openvitals.domain.daily.isNightScreen
 import tech.mmarca.openvitals.domain.daily.latestByDayAndFactor
 import tech.mmarca.openvitals.domain.daily.mainSleepPerNight
 import tech.mmarca.openvitals.domain.daily.measuredStressDay
 import tech.mmarca.openvitals.domain.daily.optimalStrainRange
-import tech.mmarca.openvitals.domain.daily.resolveJournalValue
 import tech.mmarca.openvitals.domain.daily.standingOf
 import tech.mmarca.openvitals.domain.daily.strengthByDay
 import tech.mmarca.openvitals.domain.daily.stressDay
@@ -72,7 +67,6 @@ data class JournalDay(val date: LocalDate, val answered: Boolean)
 data class TodayComparison(
     val standings: Map<DailyMetric, MetricStanding>,
     val monitor: HealthMonitor,
-    val plan: DayPlan,
 )
 
 /** The home screen: the day's three rings and what sits under them, ready to draw. */
@@ -104,10 +98,7 @@ data class TodayInputs(
     /** Null until the second step of the load has them. */
     val figures: HistoryFigures? = null,
     val answers: List<JournalAnswer> = emptyList(),
-    /** Screen minutes before bed by the evening they belong to; without an evening nobody could tell. */
-    val nightScreenMinutes: Map<LocalDate, Long> = emptyMap(),
     val nextAlarm: Instant? = null,
-    val stepsGoal: Double,
 )
 
 /**
@@ -175,18 +166,9 @@ fun buildTodayDisplay(inputs: TodayInputs): TodayDisplay {
 
 private fun comparisonOf(inputs: TodayInputs, history: List<HistoryDay>): TodayComparison {
     val days = history.map { it.metrics }
-    val evening = inputs.date.minusDays(1)
-    val manual = inputs.answers.latestByDayAndFactor()[evening to JournalFactor.NIGHT_SCREEN]?.value
     return TodayComparison(
         standings = DailyMetric.entries.associateWith { standingOf(it, inputs.date, days) },
         monitor = healthMonitor(inputs.date, days),
-        plan = dayPlan(
-            day = days.last(),
-            recent = days,
-            sleepGoal = inputs.reads.rings.sleepGoal,
-            stepsGoal = inputs.stepsGoal,
-            nightScreen = resolveJournalValue(manual, inputs.nightScreenMinutes[evening]?.let(::isNightScreen))?.value,
-        ),
     )
 }
 

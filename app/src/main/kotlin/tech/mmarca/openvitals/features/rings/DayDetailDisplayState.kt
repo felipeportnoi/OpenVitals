@@ -82,7 +82,7 @@ data class DayDetailDisplay(
 /** [reads] and [figures] end on [date] and reach back over the comparison's days. */
 fun buildDayDetail(date: LocalDate, now: Instant, reads: HistoryReads, figures: HistoryFigures): DayDetailDisplay {
     val zone = reads.rings.zone
-    val today = buildTodayDisplay(TodayInputs(date = date, now = now, reads = reads, stepsGoal = 0.0))
+    val today = buildTodayDisplay(TodayInputs(date = date, now = now, reads = reads))
     val days: List<DailyMetricValues> =
         buildDailyHistory(reads.toInputs(daysBetween(reads.first, date), figures)).map { it.metrics }
     val nights = mainSleepPerNight(reads.rings.sleepSessions, zone)

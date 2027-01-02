@@ -48,19 +48,6 @@ object BrandColors {
     val OnData = Color(0xFF0B0F14)
 }
 
-/** The colour the top of the home screen takes from the day's recovery. White reads on it: large text at [top], any from the middle down. */
-data class DayTone(val top: Color, val bottom: Color)
-
-internal val NoRecoveryTone = DayTone(Color(0xFF55757F), Color(0xFF2A434B))
-
-/** The tone of a day with this recovery, or of one without a score. */
-fun RecoveryBand?.dayTone(): DayTone = when (this) {
-    RecoveryBand.GREEN -> DayTone(Color(0xFF009E47), Color(0xFF00563A))
-    RecoveryBand.YELLOW -> DayTone(Color(0xFFB87000), Color(0xFF6B3E00))
-    RecoveryBand.RED -> DayTone(Color(0xFFE2403C), Color(0xFF85182A))
-    null -> NoRecoveryTone
-}
-
 fun RecoveryBand.color(): Color = when (this) {
     RecoveryBand.GREEN -> BrandColors.Good
     RecoveryBand.YELLOW -> BrandColors.Medium
@@ -73,4 +60,6 @@ private const val LightThemeDarkening = 0.5f
 @Composable
 @ReadOnlyComposable
 fun Color.asText(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) lerp(this, Color.Black, LightThemeDarkening) else this
+    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) onLight() else this
+
+internal fun Color.onLight(): Color = lerp(this, Color.Black, LightThemeDarkening)

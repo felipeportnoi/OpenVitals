@@ -44,7 +44,6 @@ import tech.mmarca.openvitals.features.caffeine.CaffeineDrinkScreen
 import tech.mmarca.openvitals.features.caffeine.CaffeineViewModel
 import tech.mmarca.openvitals.features.dashboard.DashboardScreen
 import tech.mmarca.openvitals.features.journal.JournalScreen
-import tech.mmarca.openvitals.features.stats.StatsScreen
 import tech.mmarca.openvitals.features.areas.AreaNavigation
 import tech.mmarca.openvitals.features.areas.AreaScreen
 import tech.mmarca.openvitals.features.areas.AreaTab
@@ -269,7 +268,6 @@ fun AppNavigation(
         navigationContentDescription = stringResource(R.string.cd_back),
         action = addEntryAction,
         containerColor = screenAppBar?.containerColor,
-        topBarContentColor = screenAppBar?.contentColor,
         topBarActions = {
             // The hydration screen's app-bar add-drink shortcut.
             if (currentRoute == Screen.Metric.route &&
@@ -323,7 +321,10 @@ fun AppNavigation(
             val areaNavigation = AreaNavigation(
                 onOpenMetric = { metric -> navController.navigate(dashboardTileDestination(metric, LocalDate.now())) },
                 onOpenBodyProfile = { navController.navigate(Screen.SettingsBodyProfile.route) },
-                onOpenStats = { navController.navigate(Screen.Stats.route) },
+                onOpenStats = {
+                    // The area screens open from that tab, so it is usually right behind.
+                    if (!navController.popBackStack(Screen.Stats.route, inclusive = false)) navController.navigate(Screen.Stats.route)
+                },
                 onOpenTrends = { navController.navigate(Screen.Trends.route) },
                 onOpenJournal = { navController.navigate(Screen.Journal.route) },
             )
@@ -350,15 +351,6 @@ fun AppNavigation(
 
             composable(Screen.Journal.route) {
                 JournalScreen(viewModel = hiltViewModel<JournalViewModel>())
-            }
-
-            composable(Screen.Stats.route) {
-                StatsScreen(
-                    onOpenMetric = { metric ->
-                        navController.navigate(dashboardTileDestination(metric, LocalDate.now()))
-                    },
-                    onOpenSummary = { navController.navigate(Screen.Dashboard.route) },
-                )
             }
 
             composable(Screen.Dashboard.route) {

@@ -1,4 +1,4 @@
-package tech.mmarca.openvitals.features.today
+package tech.mmarca.openvitals.features.stats
 
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test

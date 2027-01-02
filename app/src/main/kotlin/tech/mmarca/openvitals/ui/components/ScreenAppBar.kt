@@ -37,8 +37,6 @@ data class ScreenAppBar(
     val actions: List<AppBarAction> = emptyList(),
     /** Repaints the chrome, for a screen that takes over the display's colours. */
     val containerColor: Color? = null,
-    /** The title and icons on [containerColor], where the theme's own ink would not read. */
-    val contentColor: Color? = null,
     /** The screen wants the whole display: no app bar at all. */
     val hidesAppBar: Boolean = false,
 )
